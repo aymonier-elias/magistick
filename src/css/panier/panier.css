@@ -1,0 +1,33 @@
+.panier {
+    display: flex;
+}
+.listePanier {
+    display: flex;
+    align-items: center;
+    margin: 24px;
+    padding: 24px;
+    border: 1px solid white;
+    border-radius: 16px;
+}
+.listePanierImg {
+    margin: 8px;
+    width: 25%;
+}
+.listePanierImg>img {
+    width: 100%;
+}
+.listePanierInfos {
+    display: flex;
+    width: 75%;
+}
+.listePanierInfosPrix {
+    margin-left: auto;
+}
+.recapPanier {
+    margin: 16px;
+    padding: 16px;
+}
+.recapTexte {
+    display: flex;
+    justify-content: space-between;
+}

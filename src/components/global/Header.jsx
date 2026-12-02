@@ -7,6 +7,7 @@ import styles from "@/css/global/header.module.css";
 const LIENS = [
     { href: "/", libelle: "Accueil" },
     { href: "/catalogue", libelle: "Catalogue" },
+    { href: "/panier", libelle: "Panier" },
     { href: "#", libelle: "A Propos" },
     { href: "#", libelle: "Avis" },
     { href: "#", libelle: "Contact" },
