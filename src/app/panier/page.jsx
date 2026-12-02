@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getPanier, enEuros } from "@/bdd/panier";
+import { enEuros, getPanierDetailed } from "@/bdd/panier";
 import { formatPrix } from "@/utils/format";
 
 export const metadata = {
@@ -8,7 +8,7 @@ export const metadata = {
 
 // Page panier (version de test) : liste des articles et total.
 export default async function Panier() {
-    const panier = await getPanier();
+    const panier = await getPanierDetailed();
     console.log(panier);
 
     if (!panier || panier.items_count === 0) {

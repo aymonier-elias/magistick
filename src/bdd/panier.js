@@ -13,6 +13,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { wc } from './woocommerce';
+import { urlModele3d } from './modeles3d';
 import { urlWordPress, optionsCookie } from './utils';
 
 const COOKIE = 'panier_token';
@@ -78,9 +79,25 @@ export async function getPanier() {
     return null;
   }
 }
-// ------------------------ Ajouter un getPanietDetail pour récupérer les infos en plus --------------------------------------- //
-// Les infos qu'il manque : 3d, 
+// Panier avec, pour chaque article, son modèle 3D (modele3d) et ses attributs.
+export async function getPanierDetailed() {
+  const panier = await getPanier();
+  if (!panier?.items?.length) return panier;
 
+  const ids = panier.items.map((a) => a.id).join(',');
+  const produits = await wc((api) => api.get('products', { include: ids }));
+
+  panier.items = panier.items.map((article) => {
+    const produit = produits.find((p) => p.id === article.id);
+    return {
+      ...article,
+      modele3d: produit ? urlModele3d(produit) : null,
+      attributs: produit?.attributes ?? [],
+      categories: produit?.categories ?? []
+    };
+  });
+  return panier;
+}
 
 // Nombre d'articles dans le panier (pour le compteur du Header), 0 si erreur ou vide.
 export async function getNombreArticles() {
