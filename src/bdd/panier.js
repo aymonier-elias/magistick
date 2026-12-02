@@ -78,6 +78,9 @@ export async function getPanier() {
     return null;
   }
 }
+// ------------------------ Ajouter un getPanietDetail pour récupérer les infos en plus --------------------------------------- //
+// Les infos qu'il manque : 3d, 
+
 
 // Nombre d'articles dans le panier (pour le compteur du Header), 0 si erreur ou vide.
 export async function getNombreArticles() {

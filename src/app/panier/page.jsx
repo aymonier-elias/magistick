@@ -9,6 +9,7 @@ export const metadata = {
 // Page panier (version de test) : liste des articles et total.
 export default async function Panier() {
     const panier = await getPanier();
+    console.log(panier);
 
     if (!panier || panier.items_count === 0) {
         return <p>Votre panier est vide.</p>;
