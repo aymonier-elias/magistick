@@ -7,6 +7,7 @@ import ProduitCard from "@/components/catalogue/ProduitCard";
 import FormulaireFiltres, { CurseurPrix } from "@/components/catalogue/FormulaireFiltres";
 
 import '@/css/catalogue/catalogue.css';
+import { getFavoris } from "@/bdd/favoris";
 
 const PAR_PAGE = 12;
 const NOMS_FILTRES = ["recherche", "categorie", "prixMin", "prixMax", "disponibilite"];
@@ -194,6 +195,8 @@ async function ResultatsProduits({ filtres, filtresCatalogue, page }) {
         getUtilisateurConnecte(),
     ]);
 
+    const favoris = await getFavoris();
+
     // Lien vers une autre page en gardant la recherche et les filtres
     const lienPage = (n) => ({ pathname: "/catalogue", query: { ...filtres, page: n } });
 
@@ -217,7 +220,7 @@ async function ResultatsProduits({ filtres, filtresCatalogue, page }) {
             ) : (
                 <div className="catalogue-grille">
                     {produits.map((produit) => (
-                        <ProduitCard key={produit.id} produit={produit} connecte={Boolean(utilisateur)} />
+                        <ProduitCard key={produit.id} produit={produit} connecte={Boolean(utilisateur)} isFavoris={favoris.includes(produit.id)}/>
                     ))}
                 </div>
             )}
