@@ -3,7 +3,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { urlWordPress, optionsCookie } from './utils';
+import { urlWordPress, optionsCookie } from '../utils';
 
 const COOKIE = 'auth_token';
 const DUREE_COOKIE = 60 * 60 * 24 * 7; // 7 jours

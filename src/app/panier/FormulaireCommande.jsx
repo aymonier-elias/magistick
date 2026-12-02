@@ -5,7 +5,7 @@
 // panier_token, et WooCommerce recalcule lui-même les prix.
 
 import { useActionState } from "react";
-import { passerCommande } from "@/bdd/actions-panier";
+import { passerCommande } from "@/bdd/panier/actions";
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
 export default function FormulaireCommande() {

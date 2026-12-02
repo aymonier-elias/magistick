@@ -6,7 +6,7 @@ import { useState, useActionState } from 'react';
 import Link from 'next/link';
 
 import { Champ, ChampMotDePasse, BoutonPrincipal } from '@/components/form/Champ';
-import { connexion, inscription } from '@/bdd/actions-auth';
+import { connexion, inscription } from '@/bdd/auth/actions';
 import styles from '@/css/connexion/connexion.module.css';
 
 function Messages({ etat }) {

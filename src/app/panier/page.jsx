@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { enEuros, getPanierDetailed } from "@/bdd/panier";
+import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
 import { formatPrix } from "@/utils/format";
 
 export const metadata = {

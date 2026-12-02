@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getUtilisateurConnecte } from "@/bdd/auth";
-import { deconnexion } from "@/bdd/actions-auth";
+import { getUtilisateurConnecte } from "@/bdd/auth/session";
+import { deconnexion } from "@/bdd/auth/actions";
 import styles from "@/css/global/header.module.css";
 
 // Liens de navigation (href "#" : pages pas encore créées)

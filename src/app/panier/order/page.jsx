@@ -1,6 +1,6 @@
 // Page /panier/order : formulaire pour passer commande.
 import Link from 'next/link';
-import { getPanier } from '@/bdd/panier';
+import { getPanier } from '@/bdd/panier/panier';
 import FormulaireCommande from '../FormulaireCommande';
 
 export const metadata = {

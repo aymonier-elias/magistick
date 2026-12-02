@@ -4,7 +4,7 @@
 // sans passer par la fiche produit.
 
 import { useActionState } from 'react';
-import { ajouterAuPanier } from '@/bdd/actions-panier';
+import { ajouterAuPanier } from '@/bdd/panier/actions';
 
 export default function BoutonPanier({ idProduit, indisponible = false }) {
     // useActionState appelle (etatPrecedent, formData) : on ajoute 1 exemplaire

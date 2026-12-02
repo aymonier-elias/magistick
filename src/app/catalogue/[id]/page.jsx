@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import sanitizeHtml from 'sanitize-html';
-import { getProduitPublie } from '@/bdd/produits';
-import { getUtilisateurConnecte } from '@/bdd/auth';
+import { getProduitPublie } from '@/bdd/produits/produits';
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import { formatPrix } from '@/utils/format';
 import '@/css/catalogue/produit.css';

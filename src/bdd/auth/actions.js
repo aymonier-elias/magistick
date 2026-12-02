@@ -8,8 +8,8 @@
 import { randomUUID } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { creerClient } from './clients';
-import { demanderToken, ouvrirSession, fermerSession } from './auth';
-import { texte, EMAIL_VALIDE } from './utils';
+import { demanderToken, ouvrirSession, fermerSession } from './session';
+import { texte, EMAIL_VALIDE } from '../utils';
 
 const EMAIL_DEJA_UTILISE = [
   'registration-error-email-exists',

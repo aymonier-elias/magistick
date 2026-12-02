@@ -1,10 +1,45 @@
 // Commandes WooCommerce (REST API v3, clés admin) — serveur uniquement.
 // Lecture seule : pour CRÉER une commande, utiliser passerCommande
-// (actions-panier.js), qui passe par la Store API et recalcule les prix.
+// (panier/actions.js), qui passe par la Store API et recalcule les prix.
 import 'server-only';
-import { wc } from './woocommerce';
+import { wc } from '../woocommerce';
 
-// Les 10 dernières commandes, tous statuts confondus
+// Commande passée, pour la page de confirmation, ou null.
+// La clé de commande (order_key, renvoyée au checkout) est obligatoire :
+// sans elle, impossible de lire la commande de quelqu'un d'autre en changeant l'ID.
+export async function getCommande(id, cle) {
+  const idCommande = Number(id);
+  if (!Number.isInteger(idCommande) || idCommande <= 0 || typeof cle !== 'string' || !cle) return null;
+
+  try {
+    const commande = await wc((api) => api.get(`orders/${idCommande}`));
+    if (commande.order_key !== cle) return null;
+    return {
+      id: commande.id,
+      numero: commande.number,
+      statut: commande.status,
+      date: commande.date_created,
+      total: commande.total,
+      devise: commande.currency,
+      livraison: commande.shipping_total,
+      paiement: commande.payment_method_title,
+      facturation: commande.billing,
+      adresseLivraison: commande.shipping,
+      lignes: commande.line_items.map((l) => ({
+        id: l.product_id,
+        nom: l.name,
+        quantite: l.quantity,
+        total: l.total,
+        sku: l.sku,
+      })),
+    };
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
+}
+
+// Les 10 dernières commandes, tous statuts confondus (test)
 export function getCommandes() {
   return wc((api) => api.get('orders'));
 }
