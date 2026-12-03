@@ -1,4 +1,7 @@
 .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -23,7 +26,7 @@
         text-decoration: none;
         font-family: var(--texte);
         position: relative;
-        padding-bottom: 6px;
+        padding-bottom: 4px;
         transition: text-shadow 0.3s ease, color 0.3s ease;
     }
 }
@@ -60,8 +63,9 @@
     content: "✦";
     position: absolute;
     bottom: -7px;
-    right: -6px;
+    right: -7px;
     font-size: 12px;
+    line-height: 1.5;
     color: #ffffff;
     text-shadow: 0 0 6px #ffffff, 0 0 12px var(--rose);
     pointer-events: none;
@@ -102,4 +106,39 @@
     color: var(--rose);
     transform: scale(1.2);
     filter: drop-shadow(0 0 8px var(--rose));
+}
+
+
+/* Animation du header pavec le scroll et un style magique */
+/* Le rail de fond de la jauge tout en bas du header */
+.jaugeConteneur {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.08); /* Très discret quand vide */
+    pointer-events: none;
+}
+
+/* La barre d'énergie qui se remplit */
+.jaugeBarre {
+    position: relative;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--indigo) 75%, #ffffff);
+    box-shadow: 0 0 8px var(--indigo), 0 0 15px var(--indigo);
+    transition: width 0.1s ease-out; /* Fluidifie le mouvement */
+}
+
+/* L'étincelle brillante à l'extrémité de la barre */
+.jaugeBarre::after {
+    content: "✦";
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 6px #ffffff, 0 0 14px var(--indigo);
 }
