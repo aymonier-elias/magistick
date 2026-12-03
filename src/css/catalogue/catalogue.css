@@ -23,7 +23,7 @@
     flex-direction: column;
     gap: 20px;
     padding: 16px 16px 24px;
-    background-color: #140D33;
+    background-color: var(--indigo);
     border-radius: 16px;
 }
 
@@ -113,7 +113,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    background-color: #140D33;
+    background-color: var(--indigo);
     border-radius: 16px;
 }
 

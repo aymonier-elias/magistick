@@ -1,5 +1,5 @@
 :root {
-    --nuit: #101A23;
+    --nuit: #07051A;
     --indigo: #161650;
     --violet: #4E299C;
     --pourpre: #9D3CC0;
@@ -12,6 +12,7 @@
     --bordure-douce: rgba(248, 247, 244, 0.12);
     /* Police des titres (--audiowide est défini par next/font dans layout.jsx) */
     --titre: var(--audiowide);
+    --texte: var(--fira-sans);
 }
 
 * {
@@ -24,7 +25,7 @@ body {
     margin: 0;
     background: var(--nuit);
     color: var(--blanc);
-    font-family: var(--average-sans);
+    font-family: var(--fira-sans);
     font-size: 16px;
     line-height: 1.6;
 }
