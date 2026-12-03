@@ -22,6 +22,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { modifierPanier, oublierPanier } from './panier';
 import { texte, EMAIL_VALIDE } from '../utils';
+import { getUtilisateurConnecte } from '../auth/session';
+import { wc } from '../woocommerce';
 
 // Messages lisibles pour les erreurs courantes de la Store API
 const MESSAGES = {
@@ -117,6 +119,7 @@ export async function passerCommande(etatPrecedent, formData) {
     phone: texte(formData, 'telephone'),
   };
   const email = texte(formData, 'email').toLowerCase();
+  const user = await getUtilisateurConnecte();
 
   const manquants = ['first_name', 'last_name', 'address_1', 'postcode', 'city'].filter((c) => !adresse[c]);
   if (manquants.length || !email) return { erreur: 'Merci de remplir tous les champs obligatoires.' };
@@ -131,6 +134,9 @@ export async function passerCommande(etatPrecedent, formData) {
       payment_method: texte(formData, 'paiement') || 'cheque',
       customer_note: texte(formData, 'note'),
     });
+    if (user) {
+      await wc((api) => api.put(`orders/${commande.order_id}`, { customer_id: user.id }));
+    }
   } catch (e) {
     console.error('Erreur commande :', e);
     return { erreur: message(e) };

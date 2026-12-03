@@ -58,7 +58,7 @@ export default async function Panier() {
                         <p>Offerte</p>
                     </div>
                     <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-                    <Link href={"/commande"}>Passer commande</Link>
+                    <Link href={"/panier/order"}>Passer commande</Link>
                 </div>
             </div>
             <Link href={"/catalogue"}>Continuer vos achats ?</Link>

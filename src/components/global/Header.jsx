@@ -30,6 +30,7 @@ export default async function Header() {
                 <div>
                     <p>{utilisateur.first_name}</p>
                     <form action={deconnexion}>
+                        <a href="/profile">Profile</a>
                         <button type="submit">Déconnexion</button>
                     </form>
                 </div>

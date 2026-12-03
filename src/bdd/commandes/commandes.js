@@ -42,4 +42,8 @@ export async function getCommande(id, cle) {
 // Les 10 dernières commandes, tous statuts confondus (test)
 export function getCommandes() {
   return wc((api) => api.get('orders'));
+} 
+
+export function getUserCommande(iduser) {
+  return wc((api) => api.get('orders', {customer: iduser, per_page:20, orderby: 'date'}));
 }
