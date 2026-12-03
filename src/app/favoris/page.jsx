@@ -5,20 +5,21 @@ import ProduitCard from "@/components/catalogue/ProduitCard";
 import '@/css/favoris/favoris.css';
 
 export default async function favoris() {
-    const favoris = await getFavorisDetailed();
+    const favorisDetailed = await getFavorisDetailed();
+    const favoris = favorisDetailed.favoris;
+    console.log(favorisDetailed)
 
     const utilisateur = await getUtilisateurConnecte();
-    console.log(favoris);
 
     return(
         <div>
             <h1>MES FAVORIS</h1>
             <div>
-                <p>Vous avez { favoris.length } favoris</p>
-                <button>Tout ajouter au panier : prix a rajouter</button>
+                <p>Vous avez { favorisDetailed.favoris_count } favoris</p>
+                <button>Tout ajouter au panier : { favorisDetailed.prix_total }</button>
             </div>
             <div className="listeFavoris">
-                { favoris.length > 0 ? (
+                { favorisDetailed.favoris_count > 0 ? (
                     favoris.map((fav) => (
                         <ProduitCard key={fav.id} produit={fav} connecte={Boolean(utilisateur)} />
                     ))

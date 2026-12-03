@@ -9,6 +9,8 @@ import 'server-only';
 import { getUtilisateurConnecte } from '../auth/session';
 import { getProduitsParIds } from '../produits/produits';
 import { wc } from '../woocommerce';
+import { formatPrix } from '@/utils/format';
+import favoris from '@/app/favoris/page';
 
 const CLE = 'favoris';
 
@@ -27,7 +29,10 @@ export async function getFavoris() {
 
 // Produits favoris complets (pour la page /favoris), avec modele3d.
 export async function getFavorisDetailed() {
-  return getProduitsParIds(await getFavoris());
+  const favoris = await getProduitsParIds(await getFavoris());
+  let prix_total = favoris.reduce((somme, p) => somme + (Number(p.price) || 0), 0);
+  prix_total = formatPrix(prix_total);
+  return { favoris, prix_total, favoris_count: favoris.length };
 }
 
 // Enregistre la liste des favoris de l'utilisateur (à appeler depuis favoris/actions.js).
