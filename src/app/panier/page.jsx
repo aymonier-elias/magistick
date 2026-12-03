@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
 import { formatPrix } from "@/utils/format";
+import Apercu3D from "@/components/catalogue/Apercu3D";
 
 import '@/css/panier/panier.css';
 
@@ -11,7 +12,6 @@ export const metadata = {
 // Page panier (version de test) : liste des articles et total.
 export default async function Panier() {
     const panier = await getPanierDetailed();
-    console.log(panier);
 
     if (!panier || panier.items_count === 0) {
         return <p>Votre panier est vide.</p>;
@@ -29,12 +29,22 @@ export default async function Panier() {
                     {panier.items.map((article) => (
                         <li className="listePanier" key={article.key}>
                             <div className="listePanierImg">
-                                <img src={article.images[0] && article.images[0].src} alt={article.images[0] ? (article.images[0].alt) : ("Image indisponible")} />
+                                {/* Présentation : modèle 3D du produit, sinon placeholder */}
+                                {article.modele3d ? (
+                                    <Apercu3D url={article.modele3d} nom={article.name} />
+                                ) : (
+                                    <div className="apercu3d apercu3d-vide">
+                                        <span>Aperçu 3D bientôt disponible</span>
+                                    </div>
+                                )}
                             </div>
                             <div className="listePanierInfos">
                                 <div>
                                     <div>
-                                        {article.name}
+                                        {article.categories[0].name}
+                                    </div>
+                                    <div>
+                                        <h3>{article.name}</h3>
                                     </div>
                                     <div>
                                         <p><span>-</span> {article.quantity} <span>+</span></p>
@@ -58,7 +68,7 @@ export default async function Panier() {
                         <p>Offerte</p>
                     </div>
                     <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-                    <Link href={"/commande"}>Passer commande</Link>
+                    <Link href={"/panier/order"}>Passer commande</Link>
                 </div>
             </div>
             <Link href={"/catalogue"}>Continuer vos achats ?</Link>
