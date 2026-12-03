@@ -27,7 +27,6 @@ export const getUtilisateurConnecte = cache(async () => {
       email: data.email,
       first_name: data.first_name || '',
       last_name: data.last_name || '',
-      meta_data: data.meta_data || '',
     };
   } catch {
     return null;

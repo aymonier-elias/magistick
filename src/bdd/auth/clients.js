@@ -16,3 +16,7 @@ export function creerClient({ email, motDePasse, prenom, nom, identifiant }) {
 
   return wc((api) => api.post('customers', client));
 }
+
+export function getClients() {
+  return wc((api) => api.get('customers'));
+} 
