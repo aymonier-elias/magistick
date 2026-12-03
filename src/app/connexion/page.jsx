@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getUtilisateurConnecte } from '@/bdd/auth';
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import CercleMagique from '@/components/svg/CercleMagique';
 import styles from '@/css/connexion/connexion.module.css';
 import Formulaire from './Formulaire';

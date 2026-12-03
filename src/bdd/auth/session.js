@@ -3,14 +3,13 @@
 import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
-import { urlWordPress, optionsCookie } from './utils';
+import { urlWordPress, optionsCookie } from '../utils';
 
 const COOKIE = 'auth_token';
 const DUREE_COOKIE = 60 * 60 * 24 * 7; // 7 jours
 
 // Utilisateur connecté { id, email, first_name, last_name }, ou null.
-// React.cache : un seul appel à WordPress par requête, même si le Header
-// et la page le demandent tous les deux.
+// React.cache : un seul appel à WordPress par requête, même si le Header et la page le demandent tous les deux.
 export const getUtilisateurConnecte = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
@@ -28,6 +27,7 @@ export const getUtilisateurConnecte = cache(async () => {
       email: data.email,
       first_name: data.first_name || '',
       last_name: data.last_name || '',
+      meta_data: data.meta_data || '',
     };
   } catch {
     return null;

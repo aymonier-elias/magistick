@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import sanitizeHtml from 'sanitize-html';
-import { getProduitPublie } from '@/bdd/produits';
-import { getUtilisateurConnecte } from '@/bdd/auth';
+import { getProduitPublie } from '@/bdd/produits/produits';
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import { formatPrix } from '@/utils/format';
 import '@/css/catalogue/produit.css';
+import { getAvisByProduct } from '@/bdd/avis/avis';
+import FormulaireAvis from './FormulaireAvis';
 
 // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
 // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
@@ -50,6 +52,9 @@ export default async function Produit({ params }) {
   const description = sanitizeHtml(produit.description, OPTIONS_SANITIZE);
   const image = produit.images[0];
   const prix = formatPrix(produit.price);
+
+  const avis = await getAvisByProduct(id);
+  console.log(avis)
 
   return (
     <div>
@@ -104,6 +109,12 @@ export default async function Produit({ params }) {
           )}
         </div>
       </div>
+
+      {utilisateur ? (
+        <FormulaireAvis idProduit={produit.id} />
+      ) : (
+        <p>Connectez-vous pour donner votre avis.</p>
+      )}
     </div>
   );
 }

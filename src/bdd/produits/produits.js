@@ -4,7 +4,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
-import { wc, wcAvecTotal } from './woocommerce';
+import { wc, wcAvecTotal } from '../woocommerce';
 import { urlModele3d } from './modeles3d';
 
 // Valeurs acceptées pour le filtre de disponibilité
@@ -86,8 +86,7 @@ export async function getCatalogue({ page = 1, parPage = 20, ...filtres } = {}) 
   }
 }
 
-// Données qui changent rarement (attributs, prix max) : gardées en cache entre
-// les requêtes au lieu d'interroger WooCommerce à chaque changement de filtre.
+// Données qui changent rarement (attributs, prix max) : gardées en cache entre les requêtes au lieu d'interroger WooCommerce à chaque changement de filtre.
 // Pour forcer la mise à jour : revalidateTag(TAG_CATALOGUE).
 // (Next 16 recommande « use cache », qui exige d'activer cacheComponents.)
 export const TAG_CATALOGUE = 'catalogue';
@@ -197,6 +196,19 @@ export async function getFiltresDisponibles(filtres = {}) {
     console.error('Erreur filtres disponibles :', e);
     return { categories: [], attributs: [], prixMaximum: 0 };
   }
+}
+
+// Produits publiés dont l'ID est dans `ids`, en un seul appel, avec leur champ modele3d.
+// Utilisé par le panier et les favoris. Renvoie [] si `ids` est vide
+// (un include vide renverrait tout le catalogue).
+export async function getProduitsParIds(ids) {
+  const uniques = [...new Set(ids.map(Number).filter((id) => Number.isInteger(id) && id > 0))];
+  if (!uniques.length) return [];
+
+  const produits = await wc((api) =>
+    api.get('products', { include: uniques.join(','), per_page: Math.min(100, uniques.length), status: 'publish' })
+  );
+  return produits.map((p) => ({ ...p, modele3d: urlModele3d(p) }));
 }
 
 // Un produit publié, ou null s'il n'existe pas / n'est pas publié.

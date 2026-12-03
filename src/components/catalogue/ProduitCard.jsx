@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatPrix } from "@/utils/format";
 import Apercu3D from "./Apercu3D";
 import BoutonPanier from "./BoutonPanier";
+import BoutonFavoris from "./BoutonFavoris";
 
 // Note sur 5 en étoiles pleines / vides (ex. 3,6 -> ★★★★☆)
 function Etoiles({ note, nombreAvis }) {
@@ -16,7 +17,7 @@ function Etoiles({ note, nombreAvis }) {
 // Carte produit du catalogue :
 // badge de puissance, aperçu 3D (ou placeholder), nom, prix, note, boutons.
 // connecte : affiche « Ajouter au panier » (réservé aux utilisateurs connectés).
-export default function ProduitCard({ produit, connecte = false }) {
+export default function ProduitCard({ produit, connecte = false, isFavoris = false}) {
     const lien = `/catalogue/${produit.id}`;
     const puissance = produit.categories?.[0]?.name;
     const indisponible = produit.stock_status === "outofstock";
@@ -50,6 +51,7 @@ export default function ProduitCard({ produit, connecte = false }) {
             <Link href={lien} className="carte-bouton">Voir le produit</Link>
 
             {connecte ? <BoutonPanier idProduit={produit.id} indisponible={indisponible} /> : null}
+            {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris}/> : null}
         </article>
     );
 }

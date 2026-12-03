@@ -21,7 +21,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { modifierPanier, oublierPanier } from './panier';
-import { texte, EMAIL_VALIDE } from './utils';
+import { texte, EMAIL_VALIDE } from '../utils';
 
 // Messages lisibles pour les erreurs courantes de la Store API
 const MESSAGES = {

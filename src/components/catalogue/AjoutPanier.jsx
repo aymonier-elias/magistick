@@ -3,7 +3,7 @@
 // Sélecteur de quantité (- / +) et bouton « Ajouter au panier » d'une fiche produit.
 
 import { useActionState, useState } from 'react';
-import { ajouterAuPanier } from '@/bdd/actions-panier';
+import { ajouterAuPanier } from '@/bdd/panier/actions';
 
 const QUANTITE_MAX = 99; // même limite que la Server Action
 
