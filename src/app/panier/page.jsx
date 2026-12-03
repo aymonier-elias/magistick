@@ -22,17 +22,46 @@ export default async function Panier() {
 
     return (
         <div>
-            <p>{panier.items_count} article{panier.items_count > 1 ? "s" : ""}</p>
-            <ul>
-                {panier.items.map((article) => (
-                    <li key={article.key}>
-                        {article.name} × {article.quantity} :{" "}
-                        {formatPrix(enEuros(article.totals.line_total, unite))}
-                    </li>
-                ))}
-            </ul>
-            <p>Total : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-            <Link href="/panier/order">Passer commande</Link>
+            <h1>VOTRE PANIER</h1>
+            <div className="panier">
+                <ul>
+                    <h2>Vos articles</h2>
+                    {panier.items.map((article) => (
+                        <li className="listePanier" key={article.key}>
+                            <div className="listePanierImg">
+                                <img src={article.images[0] && article.images[0].src} alt={article.images[0] ? (article.images[0].alt) : ("Image indisponible")} />
+                            </div>
+                            <div className="listePanierInfos">
+                                <div>
+                                    <div>
+                                        {article.name}
+                                    </div>
+                                    <div>
+                                        <p><span>-</span> {article.quantity} <span>+</span></p>
+                                    </div>
+                                </div>
+                                <div className="listePanierInfosPrix">
+                                    {formatPrix(enEuros(article.totals.line_total, unite))}
+                                </div>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+                <div className="recapPanier">
+                    <h2>Récapitulatif</h2>
+                    <div className="recapTexte">
+                        <p>Sous total ({panier.items_count} article{panier.items_count > 1 ? "s" : ""}) </p>
+                        <p>{formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                    </div>
+                    <div className="recapTexte">
+                        <p>Livraison</p>
+                        <p>Offerte</p>
+                    </div>
+                    <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                    <Link href={"/commande"}>Passer commande</Link>
+                </div>
+            </div>
+            <Link href={"/catalogue"}>Continuer vos achats ?</Link>
         </div>
     );
 }
