@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { deconnexion } from "@/bdd/auth/actions";
 import styles from "@/css/global/header.module.css";
+import NavLinks from "./NavLinks";
+import { Heart } from "lucide-react";
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
@@ -9,8 +11,8 @@ const LIENS = [
     { href: "/catalogue", libelle: "Catalogue" },
     { href: "/panier", libelle: "Panier" },
     { href: "#", libelle: "A Propos" },
-    { href: "#", libelle: "Avis" },
     { href: "#", libelle: "Contact" },
+    { href: "/favoris", libelle: "Favoris", icone: <Heart size={20} /> },
 ];
 
 export default async function Header() {
@@ -20,11 +22,7 @@ export default async function Header() {
         <header className={styles.header}>
             <Link href="/">MagiStick</Link>
 
-            <nav className={styles.nav} aria-label="Navigation principale">
-                {LIENS.map(({ href, libelle }) => (
-                    <Link key={libelle} href={href}>{libelle}</Link>
-                ))}
-            </nav>
+            <NavLinks liens={LIENS} />
 
             {utilisateur ? (
                 <div>
