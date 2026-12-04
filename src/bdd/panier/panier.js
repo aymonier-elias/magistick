@@ -93,6 +93,7 @@ export async function getPanierDetailed() {
       modele3d: produit?.modele3d ?? null,
       attributs: produit?.attributes ?? [],
       categories: produit?.categories ?? [],
+      stock_quantity: produit?.stock_quantity,
     };
   });
   return panier;
