@@ -7,7 +7,6 @@ import { useActionState } from 'react';
 import { ajouterFavoris, retirerFavoris } from '@/bdd/favoris/actions';
 
 export default function BoutonFavoris({ idProduit, isFavoris }) {
-    // useActionState appelle (etatPrecedent, formData) : on ajoute 1 exemplaire
     const [etat, action, enCours] = useActionState(() => isFavoris ? retirerFavoris(idProduit) : ajouterFavoris(idProduit), null);
 
     return (

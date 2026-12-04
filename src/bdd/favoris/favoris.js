@@ -32,7 +32,14 @@ export async function getFavorisDetailed() {
   const favoris = await getProduitsParIds(await getFavoris());
   let prix_total = favoris.reduce((somme, p) => somme + (Number(p.price) || 0), 0);
   prix_total = formatPrix(prix_total);
-  return { favoris, prix_total, favoris_count: favoris.length };
+  let ids = [];
+  favoris.forEach(fav => {
+    if (fav.stock_status == "instock") {
+      const id = Number(fav.id)
+      ids.push(id);
+    }
+  });
+  return { favoris, prix_total, favoris_count: favoris.length, ids };
 }
 
 // Enregistre la liste des favoris de l'utilisateur (à appeler depuis favoris/actions.js).

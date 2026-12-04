@@ -1,7 +1,7 @@
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
 import ProduitCard from "@/components/catalogue/ProduitCard";
-
+import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
 import '@/css/favoris/favoris.css';
 
 export default async function favoris() {
@@ -10,13 +10,12 @@ export default async function favoris() {
     console.log(favorisDetailed)
 
     const utilisateur = await getUtilisateurConnecte();
-
     return(
         <div>
             <h1>MES FAVORIS</h1>
             <div>
                 <p>Vous avez { favorisDetailed.favoris_count } favoris</p>
-                <button>Tout ajouter au panier : { favorisDetailed.prix_total }</button>
+                <BoutonToutPanier ids={favorisDetailed.ids} prixTotal={favorisDetailed.prix_total}/>
             </div>
             <div className="listeFavoris">
                 { favorisDetailed.favoris_count > 0 ? (

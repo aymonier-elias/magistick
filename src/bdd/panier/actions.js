@@ -74,6 +74,17 @@ export async function ajouterAuPanier(idProduit, quantiteOuFormData) {
   return executer('cart/add-item', { id, quantity: quantite });
 }
 
+export async function ajouterToutPanier(idsProduits = []) {
+  if (!Array.isArray(idsProduits) || !idsProduits.length) return { erreur: 'Aucun produit à ajouter.' };
+
+  let panier;
+  for (const id of idsProduits) {
+    panier = await ajouterAuPanier(id, 1);
+    if (panier.erreur) return panier;
+  }
+  return panier; // { panier } du dernier ajout
+}
+
 // Changer la quantité d'une ligne (cle = items[].key du panier)
 export async function changerQuantite(cle, quantite) {
   if (typeof cle !== 'string' || !cle) return { erreur: 'Article invalide.' };
