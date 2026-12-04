@@ -47,3 +47,7 @@ export function getCommandes() {
 export function getUserCommande(iduser) {
   return wc((api) => api.get('orders', {customer: iduser, per_page:20, orderby: 'date'}));
 }
+
+export function getUserCommandeByStatus(iduser, status) {
+  return wc((api) => api.get('orders', {customer: iduser, status: status, per_page:20, orderby: 'date'}));
+}

@@ -1,10 +1,11 @@
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
-import { getUserCommande } from "@/bdd/commandes/commandes";
+import { getUserCommande, getUserCommandeByStatus } from "@/bdd/commandes/commandes";
 
 export default async function profile() {
     const user = await getUtilisateurConnecte();
     const commandes = await getUserCommande(user.id);
-    console.log(commandes);
+    const commandesStatus = await getUserCommandeByStatus(user.id, "completed");
+    console.log(commandesStatus);
 
     return (
         <>
