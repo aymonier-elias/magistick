@@ -2,6 +2,7 @@ import Link from "next/link";
 import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
 import { formatPrix } from "@/utils/format";
 import Apercu3D from "@/components/catalogue/Apercu3D";
+import QuantitePanier from "@/components/panier/QuantitePanier";
 
 import '@/css/panier/panier.css';
 import { getShippingZones, getZoneMethods } from "@/bdd/shipping/shipping";
@@ -50,9 +51,7 @@ export default async function Panier() {
                                     <div>
                                         <h3>{article.name}</h3>
                                     </div>
-                                    <div>
-                                        <p><span>-</span> {article.quantity} <span>+</span></p>
-                                    </div>
+                                    <QuantitePanier cle={article.key} quantite={article.quantity} />
                                 </div>
                                 <div className="listePanierInfosPrix">
                                     {formatPrix(enEuros(article.totals.line_total, unite))}
