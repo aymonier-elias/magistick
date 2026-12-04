@@ -4,6 +4,7 @@ import { formatPrix } from "@/utils/format";
 import Apercu3D from "@/components/catalogue/Apercu3D";
 
 import '@/css/panier/panier.css';
+import { getShippingZones, getZoneMethods } from "@/bdd/shipping/shipping";
 
 export const metadata = {
     title: "Panier | Magistick",
@@ -12,13 +13,16 @@ export const metadata = {
 // Page panier (version de test) : liste des articles et total.
 export default async function Panier() {
     const panier = await getPanierDetailed();
+    const shippingZones = await getShippingZones();
+    const zoneMethods = await getZoneMethods(1);
+    console.log(shippingZones);
+    console.log(zoneMethods);
 
     if (!panier || panier.items_count === 0) {
         return <p>Votre panier est vide.</p>;
     }
 
     const unite = panier.totals.currency_minor_unit;
-    console.log(panier);
 
     return (
         <div>
