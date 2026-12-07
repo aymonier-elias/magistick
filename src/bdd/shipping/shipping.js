@@ -1,4 +1,5 @@
-import 'server-only';
+"use server"
+// import 'server-only';
 import { wc } from '../woocommerce';
 
 export async function getShippingZones() {

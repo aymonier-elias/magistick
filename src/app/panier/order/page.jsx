@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { getPanier } from '@/bdd/panier/panier';
 import { getShippingZones, getZoneMethods } from '@/bdd/shipping/shipping';
 import FormulaireCommande from '../FormulaireCommande';
+import ShippingZones from '@/components/panier/ShippingZones';
+
+import '@/css/panier/order.css';
 
 export const metadata = {
     title: 'Commande | Magistick',
@@ -20,9 +23,15 @@ export default async function Commande() {
         );
     }
 
+    const zones = await getShippingZones();
+
+    // console.log(zones);
+
     return (
-        <div>
+        <div className='formulairesShipping'>
             <FormulaireCommande />
+
+            <ShippingZones zones={ zones } />
         </div>
     );
 }
