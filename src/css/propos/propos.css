@@ -1,0 +1,241 @@
+/* Page À propos : scène 3D fixe en fond, sections par-dessus */
+
+.propos {
+    position: relative;
+    isolation: isolate; /* la scène (z-index: -1) reste derrière le contenu de la page */
+    color: #f3eefc;
+    background: #07050c;
+    font-family: var(--fira-sans), sans-serif;
+}
+
+/* ---------- Scène 3D ---------- */
+
+.propos-scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+}
+
+.propos-scene-prete {
+    opacity: 1;
+}
+
+/* ---------- Sections ---------- */
+
+.propos-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 6rem clamp(1.5rem, 6vw, 7rem);
+}
+
+.propos-gauche {
+    justify-content: flex-start;
+}
+
+.propos-droite {
+    justify-content: flex-end;
+}
+
+.propos h1,
+.propos h2,
+.propos h3 {
+    font-family: var(--audiowide), sans-serif;
+    font-weight: 400;
+    margin: 0;
+}
+
+.propos h2 {
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    line-height: 1.15;
+    margin-bottom: 1.2rem;
+}
+
+.propos p {
+    line-height: 1.7;
+    color: #cfc4e4;
+}
+
+.propos-surtitre {
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    font-size: 0.8rem;
+    color: #c9a8ff !important;
+    margin: 0 0 1rem;
+}
+
+/* Panneau en verre dépoli : lisible même quand le sceptre passe derrière */
+.propos-panneau {
+    max-width: 520px;
+    padding: 2.5rem;
+    border-radius: 24px;
+    background: rgba(18, 12, 30, 0.35);
+    border: 1px solid rgba(201, 168, 255, 0.15);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Accroche ---------- */
+
+.propos-hero {
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: center;
+    padding-bottom: 4rem;
+}
+
+.propos-hero h1 {
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    line-height: 1.05;
+    max-width: 14ch;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #ffffff 30%, #b998f0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 60px rgba(164, 107, 255, 0.25);
+}
+
+.propos-defiler {
+    margin-top: 3rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #8f82a8;
+    animation: propos-flotter 2.4s ease-in-out infinite;
+}
+
+@keyframes propos-flotter {
+    50% { transform: translateY(8px); opacity: 0.5; }
+}
+
+/* ---------- Savoir-faire ---------- */
+
+.propos-etapes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+}
+
+.propos-etapes h3 {
+    font-size: 1.15rem;
+    margin: 0.2rem 0 0.4rem;
+}
+
+.propos-etapes p {
+    margin: 0;
+}
+
+.propos-numero {
+    font-family: var(--audiowide), sans-serif;
+    font-size: 0.85rem;
+    color: #d8aa55;
+}
+
+/* ---------- Chiffres ---------- */
+
+.propos-chiffres {
+    margin: 0;
+    display: grid;
+    gap: 2rem;
+}
+
+.propos-chiffres dt {
+    font-family: var(--audiowide), sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    background: linear-gradient(90deg, #f6dca0, #d8aa55);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.propos-chiffres dd {
+    margin: 0;
+    color: #cfc4e4;
+}
+
+/* ---------- Appel à l'action ---------- */
+
+.propos-cta {
+    justify-content: center;
+    align-items: flex-start;
+    text-align: center;
+    padding-top: 10vh;
+}
+
+.propos-cta-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.propos-bouton {
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(201, 168, 255, 0.5);
+    color: #f3eefc;
+    text-decoration: none;
+    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.propos-bouton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(164, 107, 255, 0.45);
+}
+
+.propos-bouton-plein {
+    background: linear-gradient(135deg, #8f5bff, #c9a8ff);
+    border-color: transparent;
+    color: #0b0712;
+}
+
+/* ---------- Apparition au défilement ---------- */
+
+.apparition {
+    opacity: 0;
+    transform: translateY(40px);
+    filter: blur(6px);
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1s ease;
+}
+
+.apparition-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 900px) {
+    .propos-gauche,
+    .propos-droite {
+        justify-content: center;
+    }
+
+    .propos-panneau {
+        padding: 1.8rem;
+        background: rgba(18, 12, 30, 0.6);
+    }
+}
+
+/* Mouvements réduits si l'utilisateur l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+    .apparition,
+    .propos-scene {
+        transition: none;
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+
+    .propos-defiler {
+        animation: none;
+    }
+}
