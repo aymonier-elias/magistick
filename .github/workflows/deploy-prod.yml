@@ -36,10 +36,10 @@ jobs:
             echo "Écriture du fichier .env.local..."
             umask 077
             printf 'WC_URL=%s\nWC_CONSUMER_KEY=%s\nWC_CONSUMER_SECRET=%s\nNODE_ENV=%s\n' \
-              "$WC_URL" "$WC_CONSUMER_KEY" "$WC_CONSUMER_SECRET" "NODE_ENV" > .env.local
+              "$WC_URL" "$WC_CONSUMER_KEY" "$WC_CONSUMER_SECRET" "$NODE_ENV" > .env.local
 
             echo "Installation des dépendances..."
-            npm ci
+            npm ci --omit=dev
 
             echo "Build Next.js..."
             npm run build

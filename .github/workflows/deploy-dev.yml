@@ -38,7 +38,7 @@ jobs:
               "$WC_URL" "$WC_CONSUMER_KEY" "$WC_CONSUMER_SECRET" > .env.local
 
             echo "Installation des dépendances..."
-            npm ci
+            npm ci --omit=dev
 
             echo "Build Next.js..."
             npm run build
