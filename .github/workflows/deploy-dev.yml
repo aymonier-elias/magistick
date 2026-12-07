@@ -44,6 +44,7 @@ jobs:
             npm run build
 
             echo "Redémarrage de l'application..."
-            pm2 restart magistick
+            pm2 restart magistick || pm2 start npm --name magistick -- start
+            pm2 save
 
             echo "Déploiement DEV terminé !"

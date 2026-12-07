@@ -19,4 +19,17 @@ export function creerClient({ email, motDePasse, prenom, nom, identifiant }) {
 
 export function getClients() {
   return wc((api) => api.get('customers'));
-} 
+}
+
+export function getClientById(id) {
+  return wc((api) => api.get(`customers/${id}`));
+}
+
+export function updateClient(id, {prenom, nom, email}) {
+  let client = {};
+  if (prenom) client.first_name = prenom; 
+  if (nom) client.first_name = nom; 
+  if (email) client.first_name = email; 
+
+  return wc((api) => api.put(`customers/${id}`, {client}))
+}
