@@ -1,6 +1,7 @@
 import { Audiowide, Fira_Sans } from "next/font/google";
 import "../css/global.css";
 import Header from "@/components/global/Header";
+import BackToTopBtn from "@/components/global/BackToTopBtn";
 
 const audiowide = Audiowide({
   variable: "--audiowide",
@@ -21,9 +22,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={`${audiowide.variable} ${fira_sans.variable}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
       <body>
         <Header />
+        <BackToTopBtn />
         {children}
       </body>
     </html>

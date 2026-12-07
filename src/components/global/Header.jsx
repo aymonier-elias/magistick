@@ -4,6 +4,7 @@ import { deconnexion } from "@/bdd/auth/actions";
 import styles from "@/css/global/header.module.css";
 import NavLinks from "./NavLinks";
 import { Heart } from "lucide-react";
+import AnimationHeader from "./AnimationHeader";
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
@@ -23,6 +24,8 @@ export default async function Header() {
             <Link href="/">MagiStick</Link>
 
             <NavLinks liens={LIENS} />
+
+            <AnimationHeader />
 
             {utilisateur ? (
                 <div>
