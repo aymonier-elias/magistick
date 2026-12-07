@@ -4,8 +4,10 @@
 // ne l'affiche que pour eux). Le nom et l'email sont ajoutés côté serveur.
 
 import { useActionState } from "react";
-import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 import { ajoutAvis } from "@/bdd/avis/actions";
+
+// Composants
+import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
 export default function FormulaireAvis({ idProduit }) {
     // bind : l'action reçoit l'ID du produit en premier argument

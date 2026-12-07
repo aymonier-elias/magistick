@@ -1,8 +1,12 @@
 import { redirect } from 'next/navigation';
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
+
+// Composants
 import CercleMagique from '@/components/svg/CercleMagique';
+import Formulaire from '@/components/connexion/Formulaire';
+
+// Style
 import styles from '@/css/connexion/connexion.module.css';
-import Formulaire from './Formulaire';
 
 export const metadata = {
     title: 'Connexion | Magistick',
