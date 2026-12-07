@@ -36,7 +36,8 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
             )}
 
             <h2 className="carte-nom">
-                <Link href={lien}>{produit.name}</Link>
+                {produit.name}
+                <Link href={lien} className="carte-lien"></Link>
             </h2>
 
             <div className="carte-ligne">
@@ -47,8 +48,6 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
             </div>
 
             {indisponible ? <p className="carte-indisponible">Indisponible</p> : null}
-
-            <Link href={lien} className="carte-bouton">Voir le produit</Link>
 
             {connecte ? <BoutonPanier idProduit={produit.id} indisponible={indisponible} /> : null}
             {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris}/> : null}

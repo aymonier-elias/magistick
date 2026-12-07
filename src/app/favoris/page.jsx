@@ -14,7 +14,7 @@ export default async function favoris() {
         <div>
             <h1>MES FAVORIS</h1>
             <div>
-                <p>Vous avez { favorisDetailed.favoris_count } favoris</p>
+                <p>Vous avez { favorisDetailed.favoris_count } produit(s) en favoris</p>
                 <BoutonToutPanier ids={favorisDetailed.ids} prixTotal={favorisDetailed.prix_total}/>
             </div>
             <div className="listeFavoris">

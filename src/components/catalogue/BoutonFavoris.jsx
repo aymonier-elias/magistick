@@ -3,16 +3,25 @@
 // Bouton « Ajouter au panier » des cartes du catalogue : ajoute 1 exemplaire,
 // sans passer par la fiche produit.
 
-import { useActionState } from 'react';
+import { useActionState, useOptimistic } from 'react';
 import { ajouterFavoris, retirerFavoris } from '@/bdd/favoris/actions';
+import { Heart } from "lucide-react";
+import '@/css/catalogue/catalogue.css';
 
 export default function BoutonFavoris({ idProduit, isFavoris }) {
-    const [etat, action, enCours] = useActionState(() => isFavoris ? retirerFavoris(idProduit) : ajouterFavoris(idProduit), null);
+    const [favoriOptimiste, setFavoriOptimiste] = useOptimistic(isFavoris);
+
+    const [etat, action, enCours] = useActionState(async () => {
+        const nouveauFavori = !favoriOptimiste;
+        setFavoriOptimiste(nouveauFavori);
+        return isFavoris ? await retirerFavoris(idProduit) : await ajouterFavoris(idProduit);
+    }, null);
 
     return (
-        <form action={action} className="carte-panier">
-            <button type="submit" className="carte-bouton-panier" disabled={enCours}>
-                {isFavoris ? 'Retirer des Favoris' : enCours ? 'Ajout...' : 'Ajouter au Favoris <3'}
+        <form action={action} className="carte-favori">
+            <button type="submit" className={`carte-bouton-favori ${favoriOptimiste ? "actif" : ""} ${enCours ? "chargement" : ""}`}
+                disabled={enCours} aria-label={favoriOptimiste ? "Retirer des favoris" : "Ajouter aux favoris"}>
+                <Heart size={20} className="icone-coeur" fill={favoriOptimiste ? 'var(--rose)' : 'none'} color='var(--rose)' />
             </button>
 
             {etat?.erreur ? <p role="alert" className="carte-panier-message">{etat.erreur}</p> : null}
