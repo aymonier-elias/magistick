@@ -1,6 +1,7 @@
 // Page /panier/order : formulaire pour passer commande.
 import Link from 'next/link';
 import { getPanier } from '@/bdd/panier/panier';
+import { getShippingZones, getZoneMethods } from '@/bdd/shipping/shipping';
 import FormulaireCommande from '../FormulaireCommande';
 
 export const metadata = {
@@ -19,5 +20,9 @@ export default async function Commande() {
         );
     }
 
-    return <FormulaireCommande />;
+    return (
+        <div>
+            <FormulaireCommande />
+        </div>
+    );
 }
