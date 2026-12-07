@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { getPanier } from '@/bdd/panier/panier';
 import { getShippingZones, getZoneMethods } from '@/bdd/shipping/shipping';
-import FormulaireCommande from '../FormulaireCommande';
-import ShippingZones from '@/components/panier/ShippingZones';
+import FormulaireCommande from '@/components/panier/order/FormulaireCommande';
+import ShippingZones from '@/components/panier/order/ShippingZones';
 
 import '@/css/panier/order.css';
 
@@ -29,8 +29,10 @@ export default async function Commande() {
 
     return (
         <div className='formulairesShipping'>
+            {/* Formulaire d'informations client */}
             <FormulaireCommande />
 
+            {/* Choix de zone de livraison composant ShippingZones + ShippingZoneRadio à l'intérieur */}
             <ShippingZones zones={ zones } />
         </div>
     );

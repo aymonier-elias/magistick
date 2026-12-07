@@ -23,14 +23,17 @@ export default async function Panier() {
         <div>
             <h1>VOTRE PANIER</h1>
             <div className="panier">
-                <ul>
+                <div>
                     <h2>Vos articles</h2>
-                    {panier.items.map((article) => (
+                    <ul>
+                        {panier.items.map((article) => (
 
-                        <ArticlePanier key={article.id} article={article} unite={unite} />
-                        
-                    ))}
-                </ul>
+                            <ArticlePanier key={article.id} article={article} unite={unite} />
+
+                        ))}
+                    </ul>
+                </div>
+
                 <div className="recapPanier">
                     <h2>Récapitulatif</h2>
                     <div className="recapTexte">

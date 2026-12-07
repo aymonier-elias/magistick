@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react";
-import ShippingZoneRadio from "@/components/panier/ShippingZoneRadio";
+import ShippingZoneRadio from "@/components/panier/order/ShippingZoneRadio";
 
 export default function ShippingZones({ zones }) {
     const [pays, setPays] = useState("");
