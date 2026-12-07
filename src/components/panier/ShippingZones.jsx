@@ -29,15 +29,6 @@ export default function ShippingZones({ zones }) {
                 </select>
             </label>
 
-            <div className="methodeZone">Méthode
-                <label>1
-                    <input name="methode" type="radio" value="1" />
-                </label>
-                <label>2
-                    <input name="methode" type="radio" value="2" />
-                </label>
-            </div>
-
             <ShippingZoneRadio id={IDPays} />
 
         </form>
