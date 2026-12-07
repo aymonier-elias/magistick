@@ -3,28 +3,32 @@ import { formatPrix } from "@/utils/format";
 import Apercu3D from "./Apercu3D";
 import BoutonPanier from "./BoutonPanier";
 import BoutonFavoris from "./BoutonFavoris";
+import Etoiles from "./Etoiles";
 
-// Note sur 5 en étoiles pleines / vides (ex. 3,6 -> ★★★★☆)
-function Etoiles({ note, nombreAvis }) {
-    const pleines = Math.round(Number(note) || 0);
-    return (
-        <span className="carte-etoiles" title={nombreAvis ? `${note} / 5 (${nombreAvis} avis)` : "Pas encore d'avis"}>
-            {"★".repeat(pleines)}{"☆".repeat(5 - pleines)}
-        </span>
-    );
-}
+const couleurs_puissance = {
+    apprenti: "#4ade80",   // Vert (Commun)
+    adepte: "#38bdf8",     // Bleu cyan (Rare)
+    maitre: "#c084fc",     // Violet (Épique)
+    archimage: "#fbbf24",  // Or / Ambre (Légendaire)
+};
 
 // Carte produit du catalogue :
 // badge de puissance, aperçu 3D (ou placeholder), nom, prix, note, boutons.
 // connecte : affiche « Ajouter au panier » (réservé aux utilisateurs connectés).
-export default function ProduitCard({ produit, connecte = false, isFavoris = false}) {
+export default function ProduitCard({ produit, connecte = false, isFavoris = false }) {
     const lien = `/catalogue/${produit.id}`;
     const puissance = produit.categories?.[0]?.name;
     const indisponible = produit.stock_status === "outofstock";
 
+    const clePuissance = puissance
+        ?.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const couleurBadge = couleurs_puissance[clePuissance] || "var(--blanc)";
+
     return (
         <article className="carte-produit">
-            {puissance && <span className="carte-badge">{puissance}</span>}
+            {puissance && <span className="carte-badge" style={{ "--couleur-badge": couleurBadge }}>{puissance}</span>}
 
             {/* Présentation : modèle 3D du produit, sinon placeholder */}
             {produit.modele3d ? (
@@ -36,7 +40,8 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
             )}
 
             <h2 className="carte-nom">
-                <Link href={lien}>{produit.name}</Link>
+                {produit.name}
+                <Link href={lien} className="carte-lien"></Link>
             </h2>
 
             <div className="carte-ligne">
@@ -48,10 +53,8 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
 
             {indisponible ? <p className="carte-indisponible">Indisponible</p> : null}
 
-            <Link href={lien} className="carte-bouton">Voir le produit</Link>
-
             {connecte ? <BoutonPanier idProduit={produit.id} indisponible={indisponible} /> : null}
-            {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris}/> : null}
+            {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris} /> : null}
         </article>
     );
 }

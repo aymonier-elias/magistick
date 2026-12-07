@@ -98,6 +98,8 @@
 
 /* Grille de 3 cartes par ligne */
 .catalogue-grille {
+    position: relative;
+    cursor: pointer;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
@@ -117,12 +119,33 @@
     border-radius: 16px;
 }
 
+.carte-lien {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
 /* Badge de puissance en haut à gauche, par-dessus l'aperçu */
 .carte-badge {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    top: 18px;
+    left: 18px;
     z-index: 1;
+    border: 1px solid;
+    border-radius: 32px;
+    padding: 3px 18px;
+
+    color: var(--couleur-badge, var(--blanc));
+    background-color: color-mix(in srgb, var(--couleur-badge, var(--blanc)) 14%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--couleur-badge, var(--blanc)) 25%, transparent);
+}
+
+.carte-nom {
+    font-size: 22px;
+    font-family: var(--texte);
+    font-weight: 700;
+    margin-left: 18px;
 }
 
 /* Prix à gauche, note à droite */
@@ -130,32 +153,162 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    .carte-prix {
+        font-size: 20px;
+        font-weight: bold;
+        margin-left: 18px;
+    }
+
+    .carte-etoiles {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin-right: 18px;
+    }
 }
 
-/* Bouton pleine largeur en bas de la carte */
-.carte-bouton {
-    display: block;
-    margin-top: auto;
-    text-align: center;
+.etoile {
+    flex-shrink: 0;
 }
 
-/* Ajout au panier depuis la carte (utilisateurs connectés) */
+.etoile.pleine,
+.etoile.partielle {
+    filter: drop-shadow(0 0 4px rgba(255, 42, 133, 0.55));
+}
+
+.etoile.vide {
+    opacity: 0.75;
+}
+
+/* Ajout au panier / favoridepuis la carte (utilisateurs connectés) */
+.carte-favori {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+}
+
 .carte-panier {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin-top: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 6px;
 }
 
 .carte-bouton-panier {
-    padding: 8px 12px;
+    display: block;
+    width: 80%;
+    padding: 10px 16px;
+    margin: 16px 0 16px 0;
     border: none;
-    border-radius: 999px;
+    border-radius: 32px;
     background: var(--rose);
     color: var(--nuit);
     font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    font-weight: bold;
 }
+
+.carte-bouton-favori {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 12px;
+    border: none;
+    border-radius: 32px;
+    background: var(--nuit);
+    cursor: pointer;
+    transition:
+        transform 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        border-color 0.2s ease-out,
+        background-color 0.2s ease-out;
+}
+
+.carte-bouton-favori:hover {
+    transform: scale(1.12);
+}
+
+/* Animation pour lajout en favori d'un prodiuit*/
+.carte-bouton-favori:active {
+    transform: scale(0.9);
+}
+
+/* Quand le produit est en favori on mets un joli halo néon */
+.carte-bouton-favori.actif {
+    border-color: var(--rose);
+    background: rgba(255, 42, 133, 0.18);
+    box-shadow: 0 0 16px rgba(255, 42, 133, 0.6);
+}
+
+.carte-bouton-favori.actif .icone-coeur {
+    animation: popCoeur 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+    filter: drop-shadow(0 0 6px var(--rose));
+}
+
+/* Onde magique qui s'étend au moment de l'ajout */
+.carte-bouton-favori.actif::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--rose);
+    box-shadow: 0 0 12px var(--rose), inset 0 0 8px var(--rose);
+    pointer-events: none;
+    animation: ondeMagique 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animation pendant la requête serveur (enCours) */
+.carte-bouton-favori.actif.chargement {
+    cursor: wait;
+    animation: pulsationChargement 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes popCoeur {
+    0% {
+        transform: scale(0.6);
+    }
+
+    55% {
+        transform: scale(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes ondeMagique {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.85;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+
+    100% {
+        transform: scale(1.95);
+        opacity: 0;
+    }
+}
+
+@keyframes pulsationChargement {
+    0% {
+        box-shadow: 0 0 8px rgba(255, 42, 133, 0.5);
+    }
+
+    100% {
+        box-shadow: 0 0 22px var(--rose), 0 0 32px rgba(255, 255, 255, 0.4);
+    }
+}
+
+
 
 .carte-bouton-panier:disabled {
     cursor: not-allowed;
@@ -178,7 +331,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px dashed currentColor;
     border-radius: 12px;
     opacity: 0.6;
     text-align: center;
