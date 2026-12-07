@@ -31,5 +31,5 @@ export function updateClient(id, {prenom, nom, email}) {
   if (nom) client.first_name = nom; 
   if (email) client.first_name = email; 
 
-  return wc((api) => api.put(`customers/${id}`, {client}))
+  return wc((api) => api.put(`customers/${id}`, client))
 }

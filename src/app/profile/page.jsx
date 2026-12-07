@@ -1,8 +1,7 @@
-'user client';
-
 import { getClientById } from "@/bdd/auth/clients";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getUserCommande, getUserCommandeByStatus } from "@/bdd/commandes/commandes";
+import FormProfile from './FormulaireProfile';
 
 export default async function profile() {
     const user = await getUtilisateurConnecte();
@@ -15,6 +14,8 @@ export default async function profile() {
     return (
         <>
             <h1>Bonjour {user.first_name}</h1>
+
+            <FormProfile user={user}/>
         </>
     );
 }
