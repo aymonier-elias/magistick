@@ -20,29 +20,70 @@
     margin: 0;
     box-sizing: border-box;
     scroll-behavior: smooth;
-    scrollbar-width: none;
 }
-
-/* scrollbar pour edge chrome etc */
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-    display: none;
-}
-
-
 
 body {
     margin: 0;
+    min-height: 100vh;
     background: var(--nuit);
     color: var(--blanc);
     font-family: var(--fira-sans);
     font-size: 16px;
     line-height: 1.6;
+    overflow-x: clip;
 }
 
 h1 {
     font-family: var(--audiowide);
 }
+
+/*Barre de scroll stylisée */
+
+/* Masquer la scrollbar native en attendant le bouton accessibilité */
+html:not(.a11y-scrollbar) {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html:not(.a11y-scrollbar)::-webkit-scrollbar,
+html:not(.a11y-scrollbar) body::-webkit-scrollbar {
+    display: none;
+}
+
+.jauge-scroll-conteneur {
+    position: fixed;
+    top: 16px;
+    right: 2px;
+    width: 14px; /* Zone cliquable confortable */
+    height: calc(100vh - 32px);
+    z-index: 9999;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.jauge-scroll-barre {
+    position: absolute;
+    right: 4px;
+    width: 6px;
+    border-radius: 999px;
+    cursor: grab;
+    background: linear-gradient(
+        180deg,
+        var(--rose, #ff2a85) 0%,
+        #ff66c4 50%,
+        #ffffff 100%
+    );
+    box-shadow:
+        0 0 10px var(--rose, #ff2a85),
+        0 0 22px var(--rose, #ff2a85);
+}
+
+.jauge-scroll-barre:active {
+    cursor: grabbing;
+    width: 8px;
+}
+
+
 
 /*Style du bouton pour retourner en haut */
 .back-to-top {
