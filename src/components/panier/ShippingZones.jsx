@@ -38,7 +38,7 @@ export default function ShippingZones({ zones }) {
                 </label>
             </div>
 
-            {/* <ShippingZoneRadio id={IDPays} /> */}
+            <ShippingZoneRadio id={IDPays} />
 
         </form>
         </div >
