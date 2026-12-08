@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { formatPrix } from "@/utils/format";
+
+// Composants
 import Apercu3D from "./Apercu3D";
 import BoutonPanier from "./BoutonPanier";
 import BoutonFavoris from "./BoutonFavoris";
 import Etoiles from "./Etoiles";
+
 
 const couleurs_puissance = {
     apprenti: "#4ade80",   // Vert (Commun)

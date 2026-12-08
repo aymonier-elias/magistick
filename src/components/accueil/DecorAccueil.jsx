@@ -5,6 +5,7 @@
 // possible pour un canvas WebGL).
 import dynamic from "next/dynamic";
 
+
 const Sceptre3D = dynamic(() => import("./Sceptre3D"), { ssr: false });
 
 export default function DecorAccueil() {

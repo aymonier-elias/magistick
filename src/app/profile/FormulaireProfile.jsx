@@ -4,9 +4,15 @@
 // Pas besoin d'envoyer le panier : le serveur le retrouve grâce au cookie
 // panier_token, et WooCommerce recalcule lui-même les prix.
 
+// React
 import { useActionState } from "react";
-import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+
+// bdd
 import { updateProfil } from "@/bdd/auth/profile";
+
+// Composants
+import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+
 
 export default function FormProfile({user}) {
     // passerCommande est une Server Action ('use server') : le navigateur

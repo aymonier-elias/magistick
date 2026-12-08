@@ -2,7 +2,9 @@
 
 // Fait apparaître son contenu (fondu + montée) quand il entre dans l'écran.
 
+// React
 import { useEffect, useRef, useState } from "react";
+
 
 export default function Apparition({ children, className = "", delai = 0 }) {
     const ref = useRef(null);

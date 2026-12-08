@@ -3,12 +3,15 @@
 // Sceptre 3D en arrière-plan de l'accueil : il tourne et se décale pendant le scroll.
 // Chargé uniquement côté client (voir DecorAccueil.jsx).
 
-import { useRef } from "react";
-import { Canvas } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+
+// React
+import { Canvas } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { useRef } from "react";
+
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 

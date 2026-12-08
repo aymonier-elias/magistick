@@ -1,5 +1,9 @@
+// React
 import { useId } from "react";
+
+// Style
 import '@/css/connexion/cercleMagique.css';
+
 
 const C = 272; // centre du viewBox 544x544
 

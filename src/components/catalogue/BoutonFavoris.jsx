@@ -3,10 +3,16 @@
 // Bouton « Ajouter au panier » des cartes du catalogue : ajoute 1 exemplaire,
 // sans passer par la fiche produit.
 
+// React
 import { useActionState, useOptimistic } from 'react';
-import { ajouterFavoris, retirerFavoris } from '@/bdd/favoris/actions';
 import { Heart } from "lucide-react";
+
+// bdd
+import { ajouterFavoris, retirerFavoris } from '@/bdd/favoris/actions';
+
+// Style
 import '@/css/catalogue/catalogue.css';
+
 
 export default function BoutonFavoris({ idProduit, isFavoris }) {
     const [favoriOptimiste, setFavoriOptimiste] = useOptimistic(isFavoris);

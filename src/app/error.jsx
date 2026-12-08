@@ -3,8 +3,11 @@
 // Affiché quand une page plante (ex. WooCommerce injoignable).
 // Le Header (layout) reste affiché.
 
-import { useEffect } from 'react';
 import Link from 'next/link';
+
+// React
+import { useEffect } from 'react';
+
 
 export default function Erreur({ error, retry }) {
   useEffect(() => {

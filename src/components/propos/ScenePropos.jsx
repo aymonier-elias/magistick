@@ -5,12 +5,18 @@
 // déplace et fait tourner le sceptre (étapes ETAPES ci-dessous),
 // la souris l'incline légèrement.
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+
+// React
 import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
+import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+
+// Composants
 import Sceptre from "./Sceptre";
+
+
 // import SceptreBlender from "./SceptreBlender";
 
 // Une « pose » par section (t : 0 = haut de page, 1 = bas).

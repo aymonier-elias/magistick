@@ -3,8 +3,12 @@
 // Boutons - / + d'une ligne du panier : modifient la quantité dans WooCommerce.
 // changerQuantite revalide la page, qui se réaffiche avec la nouvelle quantité et le nouveau total.
 
+// React
 import { useState, useTransition } from 'react';
+
+// bdd
 import { changerQuantite } from '@/bdd/panier/actions';
+
 
 export default function QuantitePanier({ cle, quantite }) {
     const [enCours, demarrer] = useTransition();

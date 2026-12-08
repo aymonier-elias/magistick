@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+
 export const metadata = {
   title: 'Page introuvable | Magistick',
 };

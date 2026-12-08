@@ -1,7 +1,12 @@
 import { formatPrix } from "@/utils/format";
+
+// bdd
 import { enEuros } from "@/bdd/panier/panier";
-import Apercu3D from "../catalogue/Apercu3D";
+
+// Composants
 import QuantitePanier from "./QuantitePanier";
+import Apercu3D from "../catalogue/Apercu3D";
+
 
 export default function ArticlePanier({ article, unite }) {
     return (

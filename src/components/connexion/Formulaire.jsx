@@ -2,12 +2,20 @@
 
 // Colonne de droite de /connexion : onglets et formulaires connexion / inscription.
 
-import { useState, useActionState } from 'react';
 import Link from 'next/link';
 
-import { Champ, ChampMotDePasse, BoutonPrincipal } from '@/components/form/Champ';
+// React
+import { useState, useActionState } from 'react';
+
+// bdd
 import { connexion, inscription } from '@/bdd/auth/actions';
+
+// Composants
+import { Champ, ChampMotDePasse, BoutonPrincipal } from '@/components/form/Champ';
+
+// Style
 import styles from '@/css/connexion/connexion.module.css';
+
 
 function Messages({ etat }) {
     return (

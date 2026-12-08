@@ -1,14 +1,22 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import Form from "next/form";
+
+// React
+import { Suspense } from "react";
+
+// bdd
 import { getCatalogue, getFiltresDisponibles, DISPONIBILITES } from "@/bdd/produits/produits";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
-import ProduitCard from "@/components/catalogue/ProduitCard";
+import { getFavoris } from "@/bdd/favoris/favoris";
+
+// Composants
 import FormulaireFiltres, { CurseurPrix } from "@/components/catalogue/FormulaireFiltres";
+import ProduitCard from "@/components/catalogue/ProduitCard";
 import Hero from "@/components/global/Hero";
 
+// Style
 import '@/css/catalogue/catalogue.css';
-import { getFavoris } from "@/bdd/favoris/favoris";
+
 
 const PAR_PAGE = 12;
 const NOMS_FILTRES = ["recherche", "categorie", "prixMin", "prixMax", "disponibilite"];

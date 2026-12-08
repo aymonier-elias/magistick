@@ -1,6 +1,9 @@
+// Composants
 import DecorAccueil from "@/components/accueil/DecorAccueil";
 
+// Style
 import "@/css/accueil/accueil.css";
+
 
 export default function Accueil() {
   return (

@@ -1,7 +1,11 @@
 "use client";
 
+// React
 import { useId } from 'react';
+
+// Style
 import '@/css/catalogue/catalogue.css';
+
 
 function EtoileQuatreBranches({ tauxRemplissage }) {
     const idGradient = useId();

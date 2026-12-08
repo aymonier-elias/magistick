@@ -1,10 +1,19 @@
 import Link from "next/link";
+
+// React
+import { Heart } from "lucide-react";
+
+// bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { deconnexion } from "@/bdd/auth/actions";
-import styles from "@/css/global/header.module.css";
-import NavLinks from "./NavLinks";
-import { Heart } from "lucide-react";
+
+// Composants
 import AnimationHeader from "./AnimationHeader";
+import NavLinks from "./NavLinks";
+
+// Style
+import styles from "@/css/global/header.module.css";
+
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [

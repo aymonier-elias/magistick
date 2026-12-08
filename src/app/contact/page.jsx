@@ -4,6 +4,7 @@ import FormulaireContact from "@/components/contact/FormulaireContact";
 // Style
 import '@/css/contact/contact.css';
 
+
 export default function Contact() {
     return(
         <div>

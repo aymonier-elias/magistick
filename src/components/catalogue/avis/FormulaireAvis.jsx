@@ -3,11 +3,15 @@
 // Formulaire d'avis d'un produit (réservé aux utilisateurs connectés : la page
 // ne l'affiche que pour eux). Le nom et l'email sont ajoutés côté serveur.
 
+// React
 import { useActionState } from "react";
+
+// bdd
 import { ajoutAvis } from "@/bdd/avis/actions";
 
 // Composants
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+
 
 export default function FormulaireAvis({ idProduit }) {
     // bind : l'action reçoit l'ID du produit en premier argument

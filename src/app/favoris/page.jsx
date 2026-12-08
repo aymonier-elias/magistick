@@ -1,8 +1,14 @@
+// bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
-import ProduitCard from "@/components/catalogue/ProduitCard";
+
+// Composants
 import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
+import ProduitCard from "@/components/catalogue/ProduitCard";
+
+// Style
 import '@/css/favoris/favoris.css';
+
 
 export default async function favoris() {
     const favorisDetailed = await getFavorisDetailed();

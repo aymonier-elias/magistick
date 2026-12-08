@@ -3,8 +3,12 @@
 // Bouton « Ajouter au panier » des cartes du catalogue : ajoute 1 exemplaire,
 // sans passer par la fiche produit.
 
+// React
 import { useActionState } from 'react';
+
+// bdd
 import { ajouterAuPanier } from '@/bdd/panier/actions';
+
 
 export default function BoutonPanier({ idProduit, indisponible = false }) {
     // useActionState appelle (etatPrecedent, formData) : on ajoute 1 exemplaire

@@ -4,11 +4,16 @@
 // manche tourné (LatheGeometry), bagues en or, griffes (TubeGeometry),
 // cristal en verre réfractif et cœur lumineux qui alimente le bloom.
 
-import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+
+// React
 import { MeshTransmissionMaterial } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+
+// Composants
 import { appliquerEclatement } from "./eclatement";
+
 
 // Profil du manche [rayon, hauteur], tourné autour de l'axe Y comme au tour à bois
 const PROFIL_MANCHE = [

@@ -11,10 +11,12 @@
 // - Le modèle n'est téléchargé et décodé qu'une fois (cache de useGLTF),
 //   même s'il apparaît dans plusieurs cartes.
 
+// React
 import { Suspense, useEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
-import { Canvas, useFrame } from "@react-three/fiber";
 import { Clone, Stage, useGLTF } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { preload } from "react-dom";
+
 
 function Modele({ url }) {
     const { scene } = useGLTF(url);

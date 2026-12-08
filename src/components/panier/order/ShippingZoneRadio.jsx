@@ -1,7 +1,11 @@
 "use client"
 
+// React
 import { useState, useEffect } from "react";
+
+// bdd
 import { getZoneMethods } from "@/bdd/shipping/shipping";
+
 
 export default function ShippingZoneRadio({ id }) {
     const [methodes, setMethodes] = useState([]);

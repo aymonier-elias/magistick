@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+
+// Style
 import styles from "@/css/global/header.module.css";
+
 
 export default function NavLinks({ liens }) {
     const pathname = usePathname();

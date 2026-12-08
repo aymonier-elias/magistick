@@ -1,7 +1,11 @@
 "use client";
 
+// React
 import { useEffect, useRef, useState } from "react";
+
+// Style
 import styles from "@/css/global/header.module.css";
+
 
 export default function AnimationHeader() {
     const [progression, setProgression] = useState(0);

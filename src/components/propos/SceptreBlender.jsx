@@ -11,11 +11,16 @@
 //     environ 4,6 unités de haut, centré à l'origine
 //   - un objet vide nommé Coeur placé au centre du cristal (pour la lumière)
 
-import { useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
+
+// React
 import { MeshTransmissionMaterial, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+
+// Composants
 import { appliquerEclatement } from "./eclatement";
+
 
 const URL_MODELE = "/modeles/sceptre.glb";
 

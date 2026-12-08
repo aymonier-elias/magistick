@@ -1,7 +1,12 @@
 import { Audiowide, Fira_Sans } from "next/font/google";
-import "../css/global.css";
-import Header from "@/components/global/Header";
+
+// Composants
 import BackToTopBtn from "@/components/global/BackToTopBtn";
+import Header from "@/components/global/Header";
+
+// Style
+import "@/css/global.css";
+
 
 const audiowide = Audiowide({
   variable: "--audiowide",

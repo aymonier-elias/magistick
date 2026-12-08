@@ -1,8 +1,15 @@
 import Link from 'next/link';
+
+// bdd
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
+
+// Composants
 import ScenePropos from '@/components/propos/ScenePropos';
 import Apparition from '@/components/propos/Apparition';
+
+// Style
 import '@/css/propos/propos.css';
+
 
 export const metadata = {
     title: 'À propos | Magistick',

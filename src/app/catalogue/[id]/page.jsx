@@ -1,14 +1,22 @@
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import sanitizeHtml from 'sanitize-html';
-import { getProduitPublie } from '@/bdd/produits/produits';
-import { getUtilisateurConnecte } from '@/bdd/auth/session';
-import AjoutPanier from '@/components/catalogue/AjoutPanier';
+import Image from 'next/image';
+
 import { formatPrix } from '@/utils/format';
-import '@/css/catalogue/produit.css';
+import sanitizeHtml from 'sanitize-html';
+
+// bdd
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
+import { getProduitPublie } from '@/bdd/produits/produits';
 import { getAvisByProduct } from '@/bdd/avis/avis';
-import Hero from "@/components/global/Hero";
+
+// Composants
 import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
+import AjoutPanier from '@/components/catalogue/AjoutPanier';
+import Hero from "@/components/global/Hero";
+
+// Style
+import '@/css/catalogue/produit.css';
+
 
 // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
 // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).

@@ -1,10 +1,16 @@
 import Link from "next/link";
-import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
 import { formatPrix } from "@/utils/format";
+
+// bdd
+import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
+
+// Composants
 import ArticlePanier from "@/components/panier/ArticlePanier";
 import Hero from "@/components/global/Hero";
 
+// Style
 import '@/css/panier/panier.css';
+
 
 export const metadata = {
     title: "Panier | Magistick",

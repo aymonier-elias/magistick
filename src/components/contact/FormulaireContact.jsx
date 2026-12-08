@@ -1,6 +1,16 @@
 export default function FormulaireContact() {
     return (
         <form className="formulaireContact">
+            <div className="nomPrenom">
+                <label>Votre prénom
+                    <input type="text" name="prenom" placeholder="Votre prénom" />
+                </label>
+
+                <label>Votre nom
+                    <input type="text" name="nom" placeholder="Votre nom" />
+                </label>
+            </div>
+
             <label>Votre Email
                 <input type="email" name="email" placeholder="Votre email" />
             </label>
@@ -10,7 +20,7 @@ export default function FormulaireContact() {
             </label>
 
             <label>Description
-                <textarea name="description" placeholder="Décrivez votre demande"/>
+                <textarea name="description" placeholder="Décrivez votre demande" maxLength="500" />
             </label>
 
             <button type="submit">Envoyer</button>

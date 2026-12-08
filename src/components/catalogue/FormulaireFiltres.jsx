@@ -5,8 +5,11 @@
 // recharger la page (<Form> de next/form).
 // Sans JavaScript, le bouton « Appliquer » (dans <noscript>) prend le relais.
 
-import { useEffect, useRef, useState } from "react";
 import Form from "next/form";
+
+// React
+import { useEffect, useRef, useState } from "react";
+
 
 export default function FormulaireFiltres({ children, className }) {
     const formulaire = useRef(null);

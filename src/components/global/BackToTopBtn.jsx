@@ -1,7 +1,9 @@
 "use client";
 
+// React
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+
 
 export default function BackToTopBtn() {
     const [visible, setVisible] = useState(false);

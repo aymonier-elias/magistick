@@ -2,8 +2,12 @@
 
 // Champs de formulaire réutilisables.
 
+// React
 import { useState } from "react";
+
+// Style
 import styles from "@/css/form/champs.module.css";
+
 
 // Champ texte / email / etc. avec son libellé
 export function Champ({ label, name, type = "text", autoComplete = name, required = false, placeholder = label}) {

@@ -1,8 +1,12 @@
 'use client';
 
+// React
 import { useEffect, useRef, useState } from 'react';
 import { useProgress } from '@react-three/drei';
+
+// Style
 import '@/css/chargement/chargement.css';
+
 
 // Les trois étapes reprennent la section « Savoir-faire » de la page À propos.
 // debut / fin = la plage de pourcentage pendant laquelle chaque partie du sceptre se dessine.

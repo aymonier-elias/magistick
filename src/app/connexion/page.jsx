@@ -1,4 +1,6 @@
 import { redirect } from 'next/navigation';
+
+// bdd
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
 
 // Composants
@@ -7,6 +9,7 @@ import Formulaire from '@/components/connexion/Formulaire';
 
 // Style
 import styles from '@/css/connexion/connexion.module.css';
+
 
 export const metadata = {
     title: 'Connexion | Magistick',

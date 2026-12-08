@@ -3,6 +3,7 @@
 
 import * as THREE from "three";
 
+
 // Décalage vertical de chaque partie en vue éclatée (unités de la scène)
 export const DECALAGES = {
     bois: -0.55,

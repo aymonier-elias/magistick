@@ -1,4 +1,6 @@
+// Style
 import styles from "@/css/global/hero.module.css";
+
 
 export default function Hero({
     surtitre,
