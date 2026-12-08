@@ -26,7 +26,7 @@ export default async function Panier() {
                 surtitre="Panier"
                 titrePlein="Votre"
                 titreContour="Panier"
-                description="opehjfioefh"
+                description="Vos sceptres sont presque à vous. Un dernier coup d'œil avant de sceller le pacte."
             />
             <div className="panier">
                 <div>
