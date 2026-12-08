@@ -7,8 +7,8 @@ import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import { formatPrix } from '@/utils/format';
 import '@/css/catalogue/produit.css';
 import { getAvisByProduct } from '@/bdd/avis/avis';
-import FormulaireAvis from './FormulaireAvis';
 import Hero from "@/components/global/Hero";
+import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
 
 // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
 // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
