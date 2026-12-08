@@ -10,11 +10,11 @@
     margin: 0 auto;
     border-radius: 0px;
     overflow: hidden;
-    padding: 22px 24px;
-    background-color: var(--fond-header, #161650);
+    padding: 22px 48px;
+    background-color: var(--nuit);  
     border: 1px solid transparent;
 
-    /* Transition lente pour le header*/
+    /* Transition lente pour le header */
     transition:
         top 0.6s cubic-bezier(0.16, 1, 0.3, 1),
         max-width 0.6s cubic-bezier(0.16, 1, 0.3, 1),
@@ -33,7 +33,7 @@
 .header.scroll {
     top: 6px;
     max-width: 1200px;
-    padding: 16px 24px;
+    padding: 16px 48px;
     border-radius: 50px;
     background-color: rgba(15, 18, 41, 0.6);
     backdrop-filter: blur(12px);

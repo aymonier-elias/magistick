@@ -1,4 +1,7 @@
 import Link from "next/link";
+import Logo from "@/components/svg/Logo";
+import '@/css/global/logo.css';
+
 
 // React
 import { Heart } from "lucide-react";
@@ -29,14 +32,16 @@ export default async function Header() {
 
     return (
         <header className={styles.header}>
-            <Link href="/">MagiStick</Link>
+            <Link href="/" className="logo">
+                <Logo width={46} />
+            </Link>
 
             <NavLinks liens={LIENS} />
 
             <AnimationHeader />
 
             {utilisateur ? (
-                <User user={utilisateur}/>
+                <User user={utilisateur} />
             ) : (
                 <div>
                     <Link href="/connexion">Connexion</Link>

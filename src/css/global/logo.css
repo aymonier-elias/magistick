@@ -1,0 +1,169 @@
+/* === CONTENEUR DU LOGO === */
+.logo {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+    text-decoration: none;
+    /* Transition douce sur l'espace quand on remonte */
+    transition: transform 0.25s ease, gap 0.35s ease, filter 0.3s ease;
+}
+
+.logo:hover {
+    filter: drop-shadow(0 0 4px rgba(227, 92, 152, 0.35));
+    transform: scale(1.02);
+}
+
+/* === TEXTE "agiStick" (état normal + retour quand on remonte en haut) === */
+.logo::after {
+    content: "agiStick";
+    font-family: var(--titre, inherit);
+    font-weight: 800;
+    font-size: 1.35rem;
+    line-height: 0.85;
+    letter-spacing: 0.03em;
+    color: var(--rose, #E35C98);
+    text-shadow: 0 0 4px rgba(227, 92, 152, 0.25);
+
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: 140px;
+    opacity: 1;
+
+    /* Même animation lettre par lettre quand on remonte en haut de la page */
+    transition:
+        max-width 0.55s steps(8, end),
+        opacity 0.05s linear;
+}
+
+/* Quand le header est réduit au scroll (.header.scroll) */
+.header.scroll .logo {
+    gap: 0px;
+}
+
+.header.scroll .logo::after {
+    max-width: 0;
+    opacity: 0;
+    transition: max-width 0.25s ease, opacity 0.2s ease;
+}
+
+.header.scroll .logo:hover {
+    gap: 4px;
+}
+
+.header.scroll .logo:hover::after {
+    max-width: 140px;
+    opacity: 1;
+    transition:
+        max-width 0.55s steps(8, end),
+        opacity 0.05s linear;
+}
+
+.logo svg path[fill],
+.logo svg path[stroke="#E35C98"] {
+    transition: fill 0.4s ease, stroke 0.4s ease, filter 0.4s ease;
+}
+
+/* Facettes les plus sombres -> montée douce vers le rose framboise */
+.logo:hover svg path[fill="#860B5B"] {
+    fill: #b70f5f;
+    animation: refletRoseSombre 1.1s ease-in-out infinite alternate;
+}
+
+/* Facettes ombrées -> oscillation entre framboise et rose vif */
+.logo:hover svg path[fill="#B70F5F"] {
+    fill: #df166c;
+    animation: refletRoseMoyen 0.9s ease-in-out 0.15s infinite alternate;
+}
+
+/* Facettes intermédiaires -> oscillation entre rose vif et ton --rose */
+.logo:hover svg path[fill="#DF166C"] {
+    fill: var(--rose, #E35C98);
+    animation: refletRoseVif 0.75s ease-in-out 0.3s infinite alternate;
+}
+
+/* Facettes claires -> oscillation douce entre --rose et --rose-clair (pas de blanc pur) */
+.logo:hover svg path[fill="#FFB5D6"] {
+    fill: var(--rose, #E35C98);
+    animation: refletRoseTendre 0.85s ease-in-out 0.1s infinite alternate;
+}
+
+/* Le petit losange central -> seul point lumineux rose très pâle */
+.logo:hover svg path[fill="#F8F7F4"] {
+    fill: var(--rose-clair, #FFB5D6);
+    animation: eclatCentralRose 0.7s ease-in-out infinite alternate;
+}
+
+/* Les arêtes principales restent dans le rose lumineux */
+.logo:hover svg path[stroke="#E35C98"] {
+    stroke: var(--rose-clair, #FFB5D6);
+}
+
+@keyframes refletRoseSombre {
+    0% {
+        fill: #860B5B;
+    }
+    100% {
+        fill: #b70f5f;
+    }
+}
+
+@keyframes refletRoseMoyen {
+    0% {
+        fill: #b70f5f;
+    }
+    100% {
+        fill: #df166c;
+    }
+}
+
+@keyframes refletRoseVif {
+    0% {
+        fill: #df166c;
+    }
+    100% {
+        fill: var(--rose, #E35C98);
+    }
+}
+
+@keyframes refletRoseTendre {
+    0% {
+        fill: var(--rose, #E35C98);
+    }
+    100% {
+        fill: var(--rose-clair, #FFB5D6);
+    }
+}
+
+@keyframes eclatCentralRose {
+    0% {
+        fill: var(--rose, #E35C98);
+        filter: drop-shadow(0 0 4px var(--rose, #E35C98));
+    }
+    100% {
+        fill: var(--rose-clair, #FFB5D6);
+        filter: drop-shadow(0 0 8px var(--rose, #E35C98));
+    }
+}
+
+header[class*="scroll"] .logo {
+    gap: 0px;
+}
+
+header[class*="scroll"] .logo::after {
+    max-width: 0;
+    opacity: 0;
+    transition: max-width 0.25s ease, opacity 0.2s ease;
+}
+
+header[class*="scroll"] .logo:hover {
+    gap: 4px;
+}
+
+header[class*="scroll"] .logo:hover::after {
+    max-width: 140px;
+    opacity: 1;
+    transition:
+        max-width 0.55s steps(8, end),
+        opacity 0.05s linear;
+}
