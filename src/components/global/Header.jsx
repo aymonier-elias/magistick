@@ -12,7 +12,7 @@ const LIENS = [
     { href: "/catalogue", libelle: "Catalogue" },
     { href: "/panier", libelle: "Panier" },
     { href: "#", libelle: "A Propos" },
-    { href: "#", libelle: "Contact" },
+    { href: "/contact", libelle: "Contact" },
     { href: "/favoris", libelle: "Favoris", icone: <Heart size={20} /> },
 ];
 
