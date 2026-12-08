@@ -5,15 +5,14 @@ import { Heart } from "lucide-react";
 
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
-import { deconnexion } from "@/bdd/auth/actions";
 
 // Composants
 import AnimationHeader from "./AnimationHeader";
 import NavLinks from "./NavLinks";
+import User from "./User";
 
 // Style
 import styles from "@/css/global/header.module.css";
-
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
@@ -37,13 +36,7 @@ export default async function Header() {
             <AnimationHeader />
 
             {utilisateur ? (
-                <div>
-                    <p>{utilisateur.first_name}</p>
-                    <form action={deconnexion}>
-                        <a href="/profile">Profile</a>
-                        <button type="submit">Déconnexion</button>
-                    </form>
-                </div>
+                <User user={utilisateur}/>
             ) : (
                 <div>
                     <Link href="/connexion">Connexion</Link>
