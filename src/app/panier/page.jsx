@@ -2,6 +2,7 @@ import Link from "next/link";
 import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
 import { formatPrix } from "@/utils/format";
 import ArticlePanier from "@/components/panier/ArticlePanier";
+import Hero from "@/components/global/Hero";
 
 import '@/css/panier/panier.css';
 
@@ -21,7 +22,12 @@ export default async function Panier() {
 
     return (
         <div>
-            <h1>VOTRE PANIER</h1>
+            <Hero
+                surtitre="Panier"
+                titrePlein="Votre"
+                titreContour="Panier"
+                description="opehjfioefh"
+            />
             <div className="panier">
                 <div>
                     <h2>Vos articles</h2>

@@ -1,0 +1,82 @@
+.hero {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    padding: 120px 24px 90px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+/* Fondu progressif vers le fond du site en bas + assombrissement avec filtre pour lire le texte */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* Voile sombre uniforme pour assombrir légèrement toute l'image */
+        linear-gradient(rgba(172, 36, 160, 0.24), rgba(11, 11, 34, 0.35)),
+        /* Dégradé latéral pour la lisibilité du texte à gauche */
+        linear-gradient(90deg,
+            rgba(11, 11, 34, 0.72) 0%,
+            rgba(11, 11, 34, 0.25) 55%,
+            transparent 100%),
+        /* Fondu progressif vers le bas de la section */
+        linear-gradient(180deg,
+            rgba(11, 11, 34, 0.2) 0%,
+            rgba(11, 11, 34, 0) 45%,
+            var(--nuit, #0b0b22) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.contenu {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.surtitre {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--rose);
+    text-shadow: 0 0 10px rgba(255, 42, 133, 0.5);
+}
+
+.titre {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.95;
+    text-transform: uppercase;
+    font-size: 86px;
+    letter-spacing: 0.02em;
+}
+
+.titrePlein {
+    color: var(--blanc);
+}
+
+.titreContour {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.78);
+}
+
+.description {
+    position: relative;
+    max-width: 640px;
+    margin-top: 8px;
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+}

@@ -2,9 +2,6 @@
    Page produit — fiche d'un produit (image, informations, attributs)
    ========================================================================= */
 
-.produit-titre {
-    font-size: 54px;
-}
 
 /* Image à gauche, informations à droite */
 .produit-corps {

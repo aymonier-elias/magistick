@@ -8,6 +8,7 @@ import { formatPrix } from '@/utils/format';
 import '@/css/catalogue/produit.css';
 import { getAvisByProduct } from '@/bdd/avis/avis';
 import FormulaireAvis from './FormulaireAvis';
+import Hero from "@/components/global/Hero";
 
 // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
 // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
@@ -58,7 +59,12 @@ export default async function Produit({ params }) {
 
   return (
     <div>
-      <h1 className="produit-titre">{produit.name}</h1>
+      <Hero
+      surtitre="Catalogue > Page produit"
+        titrePlein={produit.name}
+        description="Description personnalisée du produit"
+      />
+
       <div className="produit-corps">
 
         <div className="produit-image">

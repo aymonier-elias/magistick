@@ -5,6 +5,7 @@ import { getCatalogue, getFiltresDisponibles, DISPONIBILITES } from "@/bdd/produ
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import ProduitCard from "@/components/catalogue/ProduitCard";
 import FormulaireFiltres, { CurseurPrix } from "@/components/catalogue/FormulaireFiltres";
+import Hero from "@/components/global/Hero";
 
 import '@/css/catalogue/catalogue.css';
 import { getFavoris } from "@/bdd/favoris/favoris";
@@ -46,22 +47,14 @@ export default async function Produits({ searchParams }) {
 
     return (
         <div>
-            <div>
-                <h1>LA COLLECTION  </h1>
-            </div>
+            <Hero
+                surtitre="Catalogue"
+                titrePlein="LA"
+                titreContour="COLLECTION"
+                description="Ici, ce n'est pas vous qui choisissez le sceptre. Parcourez la collection et trouvez celui qui vous répond."  
+            />
 
-            {/* Filtres à gauche, résultats à droite */}
-            <div className="catalogue-corps">
-                <aside>
-                    {/* Pas de key : l'ancien formulaire reste affiché pendant le calcul du nouveau */}
-                    <Suspense fallback={<div className="catalogue-filtres"><p>Filtres</p></div>}>
-                        <FiltresProduits filtres={filtres} filtresCatalogue={filtresCatalogue} cle={cleFiltres} />
-                    </Suspense>
-                </aside>
-
-                {/* Colonne de droite : recherche, nombre de résultats, grille, pagination */}
-                <section className="catalogue-resultats">
-                    {/* Barre de recherche : met à jour l'URL (?recherche=...) */}
+            {/* Barre de recherche : met à jour l'URL (?recherche=...) */}
                     <Form action="/catalogue" key={cleFiltres} className="catalogue-recherche">
                         {champsCaches(filtres, Object.keys(filtres).filter((nom) => nom !== "recherche"))}
                         <input
@@ -75,6 +68,18 @@ export default async function Produits({ searchParams }) {
                             Rechercher
                         </button>
                     </Form>
+
+            {/* Filtres à gauche, résultats à droite */}
+            <div className="catalogue-corps">
+                <aside>
+                    {/* Pas de key : l'ancien formulaire reste affiché pendant le calcul du nouveau */}
+                    <Suspense fallback={<div className="catalogue-filtres"><p>Filtres</p></div>}>
+                        <FiltresProduits filtres={filtres} filtresCatalogue={filtresCatalogue} cle={cleFiltres} />
+                    </Suspense>
+                </aside>
+
+                {/* Colonne de droite : recherche, nombre de résultats, grille, pagination */}
+                <section className="catalogue-resultats">
 
                     {/* key : la zone produits affiche « Chargement » à chaque changement */}
                     <Suspense
@@ -220,7 +225,7 @@ async function ResultatsProduits({ filtres, filtresCatalogue, page }) {
             ) : (
                 <div className="catalogue-grille">
                     {produits.map((produit) => (
-                        <ProduitCard key={produit.id} produit={produit} connecte={Boolean(utilisateur)} isFavoris={favoris.includes(produit.id)}/>
+                        <ProduitCard key={produit.id} produit={produit} connecte={Boolean(utilisateur)} isFavoris={favoris.includes(produit.id)} />
                     ))}
                 </div>
             )}
