@@ -64,7 +64,7 @@ if [ "$ENV" = "prod" ]; then
 else
     SERVER_HOST="ip87-106-123-60.pbiaas.com"
     SERVER_IP="87.106.123.60"
-    PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINpWKssLMEpUK54808dDQc/w1aUR0WuItrg/yv18OiWt github-actions-magistick-dev"
+    PUBKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINrxpUqHrcPS3Ag2qhi2LvsDo0nv17By0MVwaWSvA8UX github-actions-magistick-dev"
     echo "Configuration pour l'environnement DEV (${SERVER_HOST})..."
 fi
 
@@ -152,7 +152,34 @@ sudo -u admin bash -c "
 cd /home/admin
 rm -rf magistick
 git clone https://github.com/aymonier-elias/magistick.git
-cd magistick
+"
+
+#Création du .env.local selon l'environnement (mêmes noms que les secrets GitHub : DEV_* ou PROD_*)
+echo "Création du fichier .env.local (${ENV})..."
+if [ "$ENV" = "prod" ]; then PREFIXE="PROD"; else PREFIXE="DEV"; fi
+
+#Demande les valeurs manquantes sans les afficher à l'écran
+for CLE in WC_URL WC_CONSUMER_KEY WC_CONSUMER_SECRET; do
+    NOM="${PREFIXE}_${CLE}"
+    if [ -z "${!NOM}" ]; then
+        read -rsp "Valeur de ${NOM} : " "$NOM"; echo
+    fi
+done
+
+FICHIER_ENV="/home/admin/magistick/.env.local"
+URL_VAR="${PREFIXE}_WC_URL"; KEY_VAR="${PREFIXE}_WC_CONSUMER_KEY"; SECRET_VAR="${PREFIXE}_WC_CONSUMER_SECRET"
+(
+    umask 077 #fichier lisible uniquement par son propriétaire
+    printf 'WC_URL=%s\nWC_CONSUMER_KEY=%s\nWC_CONSUMER_SECRET=%s\n' \
+        "${!URL_VAR}" "${!KEY_VAR}" "${!SECRET_VAR}" > "$FICHIER_ENV"
+    if [ "$ENV" = "prod" ]; then
+        echo "NODE_ENV=production" >> "$FICHIER_ENV"
+    fi
+)
+chown admin:admin "$FICHIER_ENV"
+
+sudo -u admin bash -c "
+cd /home/admin/magistick
 npm i
 npm run build
 pm2 start npm --name 'magistick' -- start
