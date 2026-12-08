@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
-import { deconnexion } from "@/bdd/auth/actions";
 import styles from "@/css/global/header.module.css";
 import NavLinks from "./NavLinks";
 import { Heart } from "lucide-react";
 import AnimationHeader from "./AnimationHeader";
+import User from "./User";
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
@@ -28,13 +28,7 @@ export default async function Header() {
             <AnimationHeader />
 
             {utilisateur ? (
-                <div>
-                    <p>{utilisateur.first_name}</p>
-                    <form action={deconnexion}>
-                        <a href="/profile">Profile</a>
-                        <button type="submit">Déconnexion</button>
-                    </form>
-                </div>
+                <User user={utilisateur}/>
             ) : (
                 <div>
                     <Link href="/connexion">Connexion</Link>
