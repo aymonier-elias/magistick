@@ -1,13 +1,20 @@
 'use client';
 
+// bdd
 import { deconnexion } from "@/bdd/auth/actions";
-import { ChevronDown, Settings, User } from "lucide-react";
+
+// React
+import { ChevronDown, Settings, User, ShoppingCart } from "lucide-react";
 import { useState } from "react";
+
+// Style
+import "@/css/global/userCard.css";
 
 function DropDown() {
 
     return (
-        <div>
+        <div className="dropDown">
+            <ShoppingCart />
             <a href="/profile"><User />Mon Profile</a>
             <a href="/profile"><Settings />Paramèretre</a>
             <form action={deconnexion}>
@@ -22,7 +29,7 @@ export default function UserCard({ user }) {
 
     return (
         <>
-            <button onClick={() => setDropDown((dropDown) => !dropDown)}>
+            <button className="userCard" onClick={() => setDropDown((dropDown) => !dropDown)}>
                 <p>{user.first_name} {user.last_name}</p>
                 <ChevronDown />
             </button>
