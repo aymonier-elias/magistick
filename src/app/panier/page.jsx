@@ -10,6 +10,7 @@ import Hero from "@/components/global/Hero";
 
 // Style
 import '@/css/panier/panier.css';
+import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 
 export const metadata = {
@@ -19,6 +20,7 @@ export const metadata = {
 // Page panier (version de test) : liste des articles et total.
 export default async function Panier() {
     const panier = await getPanierDetailed();
+    const user = await getUtilisateurConnecte();
 
     if (!panier || panier.items_count === 0) {
         return <p>Votre panier est vide.</p>;
@@ -57,9 +59,11 @@ export default async function Panier() {
                         <p>Offerte</p>
                     </div>
                     <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-                    <Link href={"/panier/order"}>Passer commande</Link>
+                    {user ? <Link href={"/panier/order"}>Passer commande</Link> : <Link href={"/connexion"}>Se connectée</Link>}
+                    
                 </div>
             </div>
+            
             <Link href={"/catalogue"}>Continuer vos achats ?</Link>
         </div>
     );
