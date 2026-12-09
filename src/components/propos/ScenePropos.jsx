@@ -14,10 +14,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
 // Composants
-import Sceptre from "./Sceptre";
-
-
-// import SceptreBlender from "./SceptreBlender";
+// Ancien sceptre fait en code : import Sceptre from "./Sceptre";
+import SceptreBlender from "./SceptreBlender";
 
 // Une « pose » par section (t : 0 = haut de page, 1 = bas).
 // Chaque pose a son propre angle, sa propre caméra et sa propre animation au repos,
@@ -238,8 +236,8 @@ export default function ScenePropos() {
 
                     <Rig progression={progression} pointeur={pointeur} etat={etat}>
                         <Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}>
-                            {/* Dès que le modèle Blender existe : remplacer par <SceptreBlender ... /> */}
-                            <Sceptre progression={progression} etat={etat} />
+                            {/* Modèle Blender : public/modeles/sceptre.glb */}
+                            <SceptreBlender progression={progression} etat={etat} />
                         </Float>
                     </Rig>
 
