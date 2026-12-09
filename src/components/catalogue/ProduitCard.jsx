@@ -30,7 +30,7 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
     const couleurBadge = couleurs_puissance[clePuissance] || "var(--blanc)";
 
     return (
-        <article className="carte-produit">
+        <article className="carte-produit aura-bordure">
             {puissance && <span className="carte-badge" style={{ "--couleur-badge": couleurBadge }}>{puissance}</span>}
 
             {/* Présentation : modèle 3D du produit, sinon placeholder */}

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { formatPrix } from '@/utils/format';
 import sanitizeHtml from 'sanitize-html';
@@ -66,9 +67,26 @@ export default async function Produit({ params }) {
   console.log(avis)
 
   return (
-    <div>
+    <div className="produit-page">
+      <Link href="/catalogue" className="bouton-retour aura-bordure">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Retour au catalogue
+      </Link>
       <Hero
-      surtitre="Catalogue > Page produit"
+        surtitre="Page produit"
         titrePlein={produit.name}
         description="Description personnalisée du produit"
       />

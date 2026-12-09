@@ -12,10 +12,13 @@ export default function Hero({
 }) {
     return (
         <section
-            className={styles.hero}
-            style={{ backgroundImage: `url(${image})` }}
-            {...(alt ? {role: "img", "aria-label": alt} : {})}
-        >
+            className={styles.hero}>
+            <img
+                src={image}
+                alt={alt}
+                className={styles.fond}
+                fetchPriority="high"
+            />
             <div className={styles.contenu}>
                 {surtitre && <span className={styles.surtitre}>{surtitre}</span>}
 

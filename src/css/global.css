@@ -54,7 +54,8 @@ html:not(.a11y-scrollbar) body::-webkit-scrollbar {
     position: fixed;
     top: 16px;
     right: 2px;
-    width: 14px; /* Zone cliquable confortable */
+    width: 14px;
+    /* Zone cliquable confortable */
     height: calc(100vh - 32px);
     z-index: 9999;
     pointer-events: auto;
@@ -67,12 +68,10 @@ html:not(.a11y-scrollbar) body::-webkit-scrollbar {
     width: 6px;
     border-radius: 999px;
     cursor: grab;
-    background: linear-gradient(
-        180deg,
-        var(--rose, #ff2a85) 0%,
-        #ff66c4 50%,
-        #ffffff 100%
-    );
+    background: linear-gradient(180deg,
+            var(--rose, #ff2a85) 0%,
+            #ff66c4 50%,
+            #ffffff 100%);
     box-shadow:
         0 0 10px var(--rose, #ff2a85),
         0 0 22px var(--rose, #ff2a85);
@@ -81,6 +80,39 @@ html:not(.a11y-scrollbar) body::-webkit-scrollbar {
 .jauge-scroll-barre:active {
     cursor: grabbing;
     width: 8px;
+}
+
+
+/* Effet Aura de proximité */
+.aura-bordure {
+    position: relative;
+    isolation: isolate;
+    /* Crée un contexte d'empilement propre */
+}
+
+.aura-bordure::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+
+    background: radial-gradient(260px circle at var(--curseur-x, -9999px) var(--curseur-y, -9999px),
+            var(--rose-clair, #FFB5D6) 0%,
+            var(--rose, #E35C98) 45%,
+            rgba(227, 92, 152, 0.15) 75%,
+            transparent 100%);
+    background-attachment: fixed;
+    /* Cale le halo directement sur les coordonnées de l'écran */
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    pointer-events: none;
+    z-index: 10;
 }
 
 

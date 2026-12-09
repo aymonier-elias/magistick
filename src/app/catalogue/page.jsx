@@ -66,7 +66,7 @@ export default async function Produits({ searchParams }) {
             <Form action="/catalogue" key={cleFiltres} className="catalogue-recherche">
                 {champsCaches(filtres, Object.keys(filtres).filter((nom) => nom !== "recherche"))}
 
-                <div className="champ-recherche">
+                <div className="champ-recherche aura-bordure">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E35C98" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <input
                         type="search"
@@ -155,7 +155,7 @@ async function FiltresProduits({ filtres, filtresCatalogue, cle }) {
     const lienReinitialiser = { pathname: "/catalogue", query: filtres.recherche ? { recherche: filtres.recherche } : {} };
 
     return (
-        <FormulaireFiltres className="catalogue-filtres" key={cle}>
+        <FormulaireFiltres className="catalogue-filtres aura-bordure" key={cle}>
             {champsCaches(filtres, ["recherche", "prixMin"])}
 
             <GroupeFiltre

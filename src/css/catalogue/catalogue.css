@@ -7,14 +7,16 @@
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 24px;
-    align-items: start;
+    align-items: stretch;
     margin-top: 20px;
-    margin: 0 64px;
+    margin: 20px 64px 0;
 }
 
 /* min-width : la grille peut rétrécir (sinon les canvas 3D l'élargissent) */
 .catalogue-resultats {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* ----- Colonne de filtres ----- */
@@ -25,8 +27,8 @@
     gap: 22px;
     padding: 22px 18px 24px;
     background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
-    border: 1px solid var(--rose);
     border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -257,6 +259,8 @@
         max-width: 600px;
         display: flex;
         align-items: center;
+        border-radius: 32px;
+
 
         svg {
             position: absolute;
@@ -274,8 +278,7 @@
             padding: 10px 18px 10px 54px;
             border-radius: 32px;
             background: var(--indigo);
-            border: 1px solid var(--rose);
-            box-shadow: 0 0 6px var(--rose);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             color: var(--blanc);
             outline: none;
             animation: auraMagique 4s ease-in-out infinite alternate;
@@ -315,8 +318,6 @@
 
             input {
                 animation: none;
-                border-color: var(--rose, #E35C98);
-                box-shadow: 0 0 16px rgba(227, 92, 152, 0.45), inset 0 0 8px rgba(227, 92, 152, 0.15);
             }
         }
     }
@@ -382,6 +383,7 @@
     padding: 10px;
     background-color: var(--indigo);
     border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .carte-lien {
@@ -615,7 +617,9 @@
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 40px 0 32px;
+    margin-top: auto;
+    padding-top: 32px;
+    margin-bottom: 16px;
     transform: translateX(-132px);
 }
 
