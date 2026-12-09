@@ -72,7 +72,7 @@ export default async function Produits({ searchParams }) {
                         type="search"
                         name="recherche"
                         defaultValue={filtres.recherche}
-                        placeholder="Rechercher un sceptre..."
+                        placeholder="Rechercher un produit..."
                         aria-label="Rechercher un produit"
                     />
                 </div>

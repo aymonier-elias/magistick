@@ -19,7 +19,7 @@
     font-family: var(--titre, inherit);
     font-weight: 800;
     font-size: 1.35rem;
-    line-height: 0.85;
+    line-height: 1.5;
     letter-spacing: 0.03em;
     color: var(--rose, #E35C98);
     text-shadow: 0 0 4px rgba(227, 92, 152, 0.25);

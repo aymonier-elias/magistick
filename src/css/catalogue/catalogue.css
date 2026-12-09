@@ -21,58 +21,224 @@
 .catalogue-filtres {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 16px 16px 24px;
-    background-color: var(--indigo);
-    border-radius: 16px;
+    gap: 22px;
+    padding: 22px 18px 24px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid var(--rose);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .groupe-filtre {
     border: 0;
+    padding: 0 0 20px 0;
+    margin: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Retire la ligne sous le dernier groupe avant le bouton réinitialiser */
+.groupe-filtre:last-of-type {
+    border-bottom: none;
+    padding-bottom: 4px;
 }
 
 .groupe-filtre legend {
-    margin-bottom: 8px;
-    font-weight: bold;
+    width: 100%;
+    margin-bottom: 12px;
+    font-family: var(--titre, var(--texte));
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rose-clair, #FFB5D6);
 }
 
 .groupe-filtre ul {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
     list-style: none;
 }
 
-/* Choix : bouton + libellé à gauche, nombre de produits à droite */
+/* Ligne cliquable de chaque choix */
 .groupe-filtre label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    padding: 6px 10px;
+    margin: 0 -10px;
+    border-radius: 10px;
     cursor: pointer;
+    color: rgba(255, 255, 255, 0.8);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.groupe-filtre label:hover {
+    background-color: rgba(227, 92, 152, 0.12);
+    color: var(--blanc);
+}
+
+/* Mise en avant de la ligne sélectionnée */
+.groupe-filtre label:has(input:checked) {
+    background-color: rgba(227, 92, 152, 0.18);
+    color: var(--blanc);
+    font-weight: 600;
+}
+
+/* Bouton radio personnalisé */
+.groupe-filtre input[type="radio"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background-color: rgba(7, 5, 26, 0.65);
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.groupe-filtre input[type="radio"]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--rose, #E35C98);
+    box-shadow: 0 0 6px var(--rose, #E35C98);
+    transform: scale(0);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.groupe-filtre label:hover input[type="radio"] {
+    border-color: var(--rose, #E35C98);
+}
+
+.groupe-filtre input[type="radio"]:checked {
+    border-color: var(--rose, #E35C98);
+    box-shadow: 0 0 10px rgba(227, 92, 152, 0.45);
+}
+
+.groupe-filtre input[type="radio"]:checked::before {
+    transform: scale(1);
 }
 
 .groupe-filtre-libelle {
     flex: 1;
+    font-size: 0.94rem;
 }
 
+/* Badge compteur à droite */
 .groupe-filtre-nombre {
-    opacity: 0.6;
-    font-size: 0.85em;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background-color: rgba(7, 5, 26, 0.55);
+    color: var(--gris);
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.curseur-prix input {
-    width: 100%;
+.groupe-filtre label:has(input:checked) .groupe-filtre-nombre {
+    background-color: var(--rose, #E35C98);
+    color: var(--nuit, #07051A);
+}
+
+/* ----- Curseur de prix personnalisé ----- */
+
+.curseur-prix {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .curseur-prix-bornes {
     display: flex;
     justify-content: space-between;
-    font-size: 0.85em;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--gris);
 }
+
+.curseur-prix-bornes span:last-child {
+    padding: 2px 9px;
+    border-radius: 12px;
+    background-color: rgba(227, 92, 152, 0.16);
+    border: 1px solid rgba(227, 92, 152, 0.35);
+    color: var(--rose-clair, #FFB5D6);
+    font-weight: 700;
+}
+
+.curseur-prix input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(7, 5, 26, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    outline: none;
+    cursor: pointer;
+}
+
+/* Pouce du slider (Chrome, Edge, Safari) */
+.curseur-prix input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--rose, #E35C98);
+    border: 2px solid var(--rose-clair, #FFB5D6);
+    box-shadow: 0 0 10px rgba(227, 92, 152, 0.75);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.curseur-prix input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+    box-shadow: 0 0 15px var(--rose, #E35C98);
+}
+
+/* Pouce du slider (Firefox) */
+.curseur-prix input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--rose, #E35C98);
+    border: 2px solid var(--rose-clair, #FFB5D6);
+    box-shadow: 0 0 10px rgba(227, 92, 152, 0.75);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ----- Bouton Réinitialiser ----- */
 
 .bouton-reinitialiser {
     display: block;
+    margin-top: 4px;
+    padding: 10px 16px;
+    border-radius: 32px;
+    border: 1px solid rgba(227, 92, 152, 0.45);
+    background-color: rgba(7, 5, 26, 0.45);
+    color: var(--rose-clair, #FFB5D6);
+    text-decoration: none;
     text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bouton-reinitialiser:hover {
+    background-color: var(--rose, #E35C98);
+    border-color: var(--rose, #E35C98);
+    color: var(--nuit, #07051A);
+    box-shadow: 0 0 14px rgba(227, 92, 152, 0.5);
 }
 
 /* ----- Colonne de résultats ----- */
@@ -82,7 +248,7 @@
     justify-content: center;
     align-items: center;
     gap: 10px;
-    margin: 16px 0;
+    margin: 26px 0;
 
     .champ-recherche {
         position: relative;
@@ -106,8 +272,9 @@
             font-family: var(--texte);
             padding: 10px 18px 10px 54px;
             border-radius: 32px;
-            background: var(--indigo, #161650);
-            border: 1px solid rgba(227, 92, 152, 0.3);
+            background: var(--indigo);
+            border: 1px solid var(--rose);
+            box-shadow: 0 0 6px var(--rose);
             color: var(--blanc);
             outline: none;
             animation: auraMagique 4s ease-in-out infinite alternate;
