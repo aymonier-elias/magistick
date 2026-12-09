@@ -1,0 +1,379 @@
+/* ============================================================
+   Écran de chargement Magistick
+   Remplacez les variables ci-dessous par celles de propos.css
+   pour que le loader colle exactement à la DA du Figma.
+   ============================================================ */
+
+.chargement {
+    --charg-fond: #07060d;
+    --charg-fond-clair: #1a1430;
+    --charg-or: #d9b25f;
+    --charg-bois: #b98a5e;
+    --charg-cristal: #8fd3ff;
+    --charg-violet: #9b7bff;
+    --charg-texte: #efe9dc;
+    --charg-police-titre: inherit;
+    --charg-police-texte: inherit;
+
+    --cx: 50vw;
+    --cy: 40vh;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--charg-texte);
+    font-family: var(--charg-police-texte);
+    background: radial-gradient(ellipse at 50% 35%, var(--charg-fond-clair) 0%, var(--charg-fond) 65%);
+    transition: opacity 1.1s ease, filter 1.1s ease;
+}
+
+.chargement-particules {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ---------- Mise en page ---------- */
+
+.chargement-scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    text-align: center;
+    transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.chargement-surtitre {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--charg-or);
+    opacity: 0;
+    animation: chargement-apparition 1.2s 0.2s ease forwards;
+}
+
+/* ---------- Le sceptre ---------- */
+
+.chargement-sceptre {
+    position: relative;
+    height: min(44vh, 360px);
+    aspect-ratio: 120 / 400;
+}
+
+.chargement-dessin {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.chargement-dessin path {
+    fill: none;
+    stroke: var(--charg-or);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--trace, 0));
+    filter: drop-shadow(0 0 3px var(--charg-or));
+}
+
+.chargement-bois path {
+    stroke: var(--charg-bois);
+    filter: drop-shadow(0 0 2px var(--charg-bois));
+}
+
+.chargement-pierre path {
+    stroke: var(--charg-cristal);
+    filter: drop-shadow(0 0 5px var(--charg-cristal));
+}
+
+/* Le cristal se remplit de lumière à mesure qu'il se dessine */
+.chargement-pierre .chargement-cristal {
+    fill: var(--charg-cristal);
+    fill-opacity: calc(var(--trace, 0) * var(--trace, 0) * 0.3);
+    transition: fill-opacity 0.4s ease;
+}
+
+/* Halo derrière le cristal (centré sur la pierre : 65/400 = 16.25 %) */
+.chargement-halo {
+    position: absolute;
+    left: 50%;
+    top: 16.25%;
+    width: 160%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--charg-cristal) 0%, var(--charg-violet) 30%, transparent 65%);
+    opacity: calc(0.08 + var(--avance, 0) * 0.4);
+    filter: blur(14px);
+    mix-blend-mode: screen;
+    animation: chargement-pulsation 2.4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* Anneau de runes qui tourne autour de la pierre */
+.chargement-runes {
+    position: absolute;
+    left: 50%;
+    top: 16.25%;
+    width: 240%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    opacity: calc(0.15 + var(--avance, 0) * 0.65);
+    overflow: visible;
+    pointer-events: none;
+}
+
+.chargement-runes text {
+    fill: var(--charg-or);
+    font-family: 'Segoe UI Historic', 'Noto Sans Runic', serif;
+    font-size: 15px;
+    letter-spacing: 6px;
+}
+
+.chargement-runes,
+.chargement-runes-cercle {
+    transform-origin: 50% 50%;
+}
+
+.chargement-runes text {
+    transform-origin: 150px 150px;
+    animation: chargement-rotation 28s linear infinite;
+}
+
+.chargement-runes-cercle {
+    fill: none;
+    stroke: var(--charg-or);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 7;
+    opacity: 0.6;
+    transform-origin: 150px 150px;
+    animation: chargement-rotation 18s linear infinite reverse;
+}
+
+/* ---------- Compteur et étapes ---------- */
+
+.chargement-compteur {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    font-family: var(--charg-police-titre);
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.chargement-compteur small {
+    font-size: 0.35em;
+    color: var(--charg-or);
+}
+
+.chargement-etapes {
+    display: flex;
+    gap: clamp(1rem, 4vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.chargement-etapes li {
+    position: relative;
+    padding-bottom: 0.5rem;
+    opacity: 0.3;
+    transition: opacity 0.5s ease;
+}
+
+.chargement-etapes li.est-active {
+    opacity: 1;
+}
+
+/* Barre de progression sous chaque étape */
+.chargement-etapes li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--charg-or);
+    transform: scaleX(var(--trace, 0));
+    transform-origin: left;
+    box-shadow: 0 0 6px var(--charg-or);
+}
+
+.chargement-numero {
+    margin-right: 0.45em;
+    color: var(--charg-or);
+}
+
+.chargement-message {
+    min-height: 1.5em;
+    margin: 0;
+    font-style: italic;
+    opacity: 0.75;
+    animation: chargement-message 0.6s ease;
+}
+
+/* ---------- Fin : éveil du cristal puis sortie ---------- */
+
+.chargement-eclair {
+    position: fixed;
+    left: var(--cx);
+    top: var(--cy);
+    width: 24px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, #fff 0%, var(--charg-cristal) 35%, var(--charg-violet) 60%, transparent 72%);
+    pointer-events: none;
+}
+
+.chargement--eveil .chargement-cristal {
+    fill-opacity: 0.95;
+}
+
+.chargement--eveil .chargement-pierre path {
+    filter: drop-shadow(0 0 14px var(--charg-cristal)) drop-shadow(0 0 30px var(--charg-violet));
+}
+
+.chargement--eveil .chargement-scene {
+    animation: chargement-tremblement 0.5s ease-in-out;
+}
+
+.chargement--eveil .chargement-eclair {
+    animation: chargement-eclair 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.35s forwards;
+}
+
+.chargement--eveil .chargement-runes text,
+.chargement--eveil .chargement-runes-cercle {
+    animation-duration: 1.5s;
+}
+
+.chargement--sortie {
+    opacity: 0;
+    filter: blur(10px);
+    pointer-events: none;
+}
+
+.chargement--sortie .chargement-scene {
+    transform: scale(1.2) translateY(-3vh);
+}
+
+.chargement--sortie .chargement-eclair {
+    transform: translate(-50%, -50%) scale(180);
+}
+
+/* ============================================================
+   Version légère pour les changements de page (app/loading.jsx)
+   ============================================================ */
+
+.chargement--route {
+    z-index: 50;
+}
+
+.chargement--route .chargement-sceptre {
+    height: 140px;
+    aspect-ratio: 1;
+}
+
+.chargement--route .chargement-runes {
+    top: 50%;
+    width: 200%;
+    opacity: 0.7;
+}
+
+.chargement--route .chargement-halo {
+    top: 50%;
+    opacity: 0.35;
+}
+
+.chargement--route .chargement-dessin path {
+    animation: chargement-trace-boucle 2.4s ease-in-out infinite;
+}
+
+.chargement--route .chargement-cristal {
+    fill-opacity: 0.15;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes chargement-apparition {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes chargement-message {
+    from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+    to { opacity: 0.75; transform: none; filter: none; }
+}
+
+@keyframes chargement-pulsation {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); }
+    50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes chargement-rotation {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes chargement-tremblement {
+    0%, 100% { transform: none; }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    60% { transform: translate(-1px, -1px); }
+    80% { transform: translate(1px, 1px); }
+}
+
+@keyframes chargement-eclair {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(180); opacity: 1; }
+}
+
+@keyframes chargement-trace-boucle {
+    0% { stroke-dashoffset: 1; }
+    50% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -1; }
+}
+
+/* ---------- Accessibilité : mouvements réduits ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .chargement-halo,
+    .chargement-runes text,
+    .chargement-runes-cercle,
+    .chargement--eveil .chargement-scene,
+    .chargement--route .chargement-dessin path {
+        animation: none;
+    }
+
+    /* Pas d'éclair ni de zoom : simple fondu */
+    .chargement--eveil .chargement-eclair {
+        animation: none;
+    }
+
+    .chargement--sortie .chargement-eclair {
+        transform: translate(-50%, -50%) scale(0);
+    }
+
+    .chargement--sortie .chargement-scene {
+        transform: none;
+    }
+
+    .chargement--route .chargement-dessin path {
+        stroke-dashoffset: 0;
+    }
+}

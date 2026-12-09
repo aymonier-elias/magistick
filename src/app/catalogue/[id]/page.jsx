@@ -1,65 +1,134 @@
 import { notFound } from 'next/navigation';
+import Image from 'next/image';
+
+import { formatPrix } from '@/utils/format';
 import sanitizeHtml from 'sanitize-html';
-import { getProduitPublie } from '@/bdd/produits';
-import '@/css/produits/produits.css';
+
+// bdd
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
+import { getProduitPublie } from '@/bdd/produits/produits';
+import { getAvisByProduct } from '@/bdd/avis/avis';
+
+// Composants
+import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
+import AjoutPanier from '@/components/catalogue/AjoutPanier';
+import Hero from "@/components/global/Hero";
+
+// Style
+import '@/css/catalogue/produit.css';
+
+
+// La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
+// sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
+// Par défaut : pas de <script>, <style>, formulaires, attributs style / on* / data-*.
+const OPTIONS_SANITIZE = {
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
+  allowedAttributes: {
+    a: ['href', 'name', 'target', 'rel'],
+    img: ['src', 'alt', 'width', 'height'],
+  },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  // Un lien qui ouvre un nouvel onglet ne doit pas donner accès à notre page (window.opener)
+  transformTags: {
+    a: (tagName, attribs) => ({
+      tagName,
+      attribs: attribs.target === '_blank' ? { ...attribs, rel: 'noopener noreferrer' } : attribs,
+    }),
+  },
+};
+
+// Texte brut d'une description HTML, pour la balise meta
+const texteBrut = (html) => sanitizeHtml(html ?? '', { allowedTags: [], allowedAttributes: {} }).trim();
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const produit = await getProduitPublie(id);
+  if (!produit) return {};
+
+  return {
+    title: `${produit.name} | Magistick`,
+    description: texteBrut(produit.short_description || produit.description).slice(0, 160),
+  };
+}
 
 export default async function Produit({ params }) {
   const { id } = await params;
 
-  const produit = await getProduitPublie(id);
+  // Les deux appels sont indépendants : on les lance en même temps
+  const [produit, utilisateur] = await Promise.all([getProduitPublie(id), getUtilisateurConnecte()]);
   if (!produit) notFound();
 
-  // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
-  // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
-  // Par défaut : pas de <script>, <style>, formulaires, attributs style / on* / data-*.
-  const descriptionClean = sanitizeHtml(produit.description, {
-    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
-    allowedAttributes: {
-      a: ['href', 'name', 'target', 'rel'],
-      img: ['src', 'alt', 'width', 'height'],
-    },
-    allowedSchemes: ['http', 'https', 'mailto'],
-  });
-
+  const description = sanitizeHtml(produit.description, OPTIONS_SANITIZE);
   const image = produit.images[0];
+  const prix = formatPrix(produit.price);
+
+  const avis = await getAvisByProduct(id);
+  console.log(avis)
 
   return (
-    <div className="resultatProduit">
+    <div>
+      <Hero
+      surtitre="Catalogue > Page produit"
+        titrePlein={produit.name}
+        description="Description personnalisée du produit"
+      />
 
-      <div className="imageProduit">
-        {image ? (
-          <img src={image.src} alt={image.alt || produit.name} />
-        ) : (
-          <p>Aucune image disponible</p>
-        )}
-      </div>
+      <div className="produit-corps">
 
-      <div className="infosProduit">
-        <h1>{produit.name}</h1>
-        <div>{produit.price} €</div>
-        <div dangerouslySetInnerHTML={{ __html: descriptionClean }} />
+        <div className="produit-image">
+          {image ? (
+            <Image
+              src={image.src}
+              alt={image.alt || produit.name}
+              width={800}
+              height={800}
+              sizes="(max-width: 900px) 100vw, 40vw"
+              preload
+            />
+          ) : (
+            <p>Aucune image disponible</p>
+          )}
+        </div>
 
-        {/* Vérification des attributs et affichage */}
-        <div className="attributsProduits">{produit.attributes.length > 0 ? (
-          produit.attributes.map(attribut => (
-            <div key={attribut.id || attribut.name}>
-              {attribut.name}
+        <div className="produit-infos">
+          <span>Description</span>
+          <div dangerouslySetInnerHTML={{ __html: description }} />
 
-              {/* Vérification des options et affichage */}
-              {attribut.options.length > 0 ? (
-                <div>
-                  <ul>
-                    {attribut.options.map(option => (
-                      <li key={option}>{option}</li>
-                    ))}
-                  </ul>
+          <div className="produit-attributs">
+            {produit.attributes.length > 0 ? (
+              produit.attributes.map((attribut) => (
+                <div key={attribut.id || attribut.name}>
+                  {attribut.name}
+                  {attribut.options.length > 0 ? (
+                    <ul>
+                      {attribut.options.map((option) => (
+                        <li key={option}>{option}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
-              ) : ("")}
+              ))
+            ) : (
+              <p>Aucun Attribut</p>
+            )}
+          </div>
 
-            </div>
-          ))) : ("Aucun Attribut")
-        }</div>
+          <p>{prix ?? 'Prix non renseigné'}</p>
+
+          {/* Ajout au panier réservé aux utilisateurs connectés */}
+          {utilisateur ? (
+            <AjoutPanier idProduit={produit.id} indisponible={produit.stock_status === 'outofstock'} />
+          ) : (
+            <p>Veuillez vous connecter pour ajouter cet objet dans votre panier</p>
+          )}
+        </div>
       </div>
+
+      {utilisateur ? (
+        <FormulaireAvis idProduit={produit.id} />
+      ) : (
+        <p>Connectez-vous pour donner votre avis.</p>
+      )}
     </div>
   );
 }

@@ -1,29 +1,53 @@
 import Link from "next/link";
-import { getUtilisateurConnecte } from "@/bdd/auth";
-import { deconnexion } from "@/bdd/actions-auth";
+import Logo from "@/components/svg/Logo";
+import '@/css/global/logo.css';
+
+
+// React
+import { Heart } from "lucide-react";
+
+// bdd
+import { getUtilisateurConnecte } from "@/bdd/auth/session";
+
+// Composants
+import AnimationHeader from "./AnimationHeader";
+import NavLinks from "./NavLinks";
+import User from "./User";
+
+// Style
+import styles from "@/css/global/header.module.css";
+
+// Liens de navigation (href "#" : pages pas encore créées)
+const LIENS = [
+    { href: "/", libelle: "Accueil" },
+    { href: "/catalogue", libelle: "Catalogue" },
+    { href: "/panier", libelle: "Panier" },
+    { href: "#", libelle: "A Propos" },
+    { href: "/contact", libelle: "Contact" },
+    { href: "/favoris", libelle: "Favoris", icone: <Heart size={20} /> },
+];
 
 export default async function Header() {
-    const user = await getUtilisateurConnecte();
+    const utilisateur = await getUtilisateurConnecte();
 
     return (
-        <header style={{ display: "flex", justifyContent: "space-around" }}>
-            <Link href="/" className="titre">MagiStick</Link>
-            <Link href="/">Accueil</Link>
-            <Link href="/catalogue">Catalogue</Link>
-            <a href="#">A Propos</a>
-            <a href="#">Avis</a>
-            <a href="#">Contact</a>
-            {user ?
-                <div className="user">
-                    <p>{user.first_name}</p>
-                    <form action={deconnexion}>
-                        <button type="submit">Déconnexion</button>
-                    </form>
-                </div> :
-                <div className="connexion">
+        <header className={styles.header}>
+            <Link href="/" className="logo">
+                <Logo width={46} />
+            </Link>
+
+            <NavLinks liens={LIENS} />
+
+            <AnimationHeader />
+
+            {utilisateur ? (
+                <User user={utilisateur} />
+            ) : (
+                <div>
                     <Link href="/connexion">Connexion</Link>
                     <Link href="/connexion?mode=register">Register</Link>
-                </div>}
+                </div>
+            )}
         </header>
     );
 }

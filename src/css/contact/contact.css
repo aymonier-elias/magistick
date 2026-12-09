@@ -1,0 +1,9 @@
+.formulaireContact>label>input, .formulaireContact>label>textarea {
+    display: block;
+    resize: none;
+}
+
+.nomPrenom {
+    display: flex;
+    gap: 16px;
+}

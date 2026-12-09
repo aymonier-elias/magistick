@@ -1,5 +1,5 @@
 :root {
-    --nuit: #101A23;
+    --nuit: #07051A;
     --indigo: #161650;
     --violet: #4E299C;
     --pourpre: #9D3CC0;
@@ -10,23 +10,144 @@
     --gris: #BDB8D6;
     --bordure: rgba(248, 247, 244, 0.2);
     --bordure-douce: rgba(248, 247, 244, 0.12);
+    /* Police des titres (--audiowide est défini par next/font dans layout.jsx) */
+    --titre: var(--audiowide);
+    --texte: var(--fira-sans);
 }
 
 * {
     padding: 0;
     margin: 0;
     box-sizing: border-box;
+    scroll-behavior: smooth;
 }
 
 body {
     margin: 0;
+    min-height: 100vh;
     background: var(--nuit);
     color: var(--blanc);
-    font-family: var(--average-sans);
+    font-family: var(--fira-sans);
     font-size: 16px;
     line-height: 1.6;
+    overflow-x: clip;
 }
 
 h1 {
     font-family: var(--audiowide);
+}
+
+/*Barre de scroll stylisée */
+
+/* Masquer la scrollbar native en attendant le bouton accessibilité */
+html:not(.a11y-scrollbar) {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html:not(.a11y-scrollbar)::-webkit-scrollbar,
+html:not(.a11y-scrollbar) body::-webkit-scrollbar {
+    display: none;
+}
+
+.jauge-scroll-conteneur {
+    position: fixed;
+    top: 16px;
+    right: 2px;
+    width: 14px; /* Zone cliquable confortable */
+    height: calc(100vh - 32px);
+    z-index: 9999;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.jauge-scroll-barre {
+    position: absolute;
+    right: 4px;
+    width: 6px;
+    border-radius: 999px;
+    cursor: grab;
+    background: linear-gradient(
+        180deg,
+        var(--rose, #ff2a85) 0%,
+        #ff66c4 50%,
+        #ffffff 100%
+    );
+    box-shadow:
+        0 0 10px var(--rose, #ff2a85),
+        0 0 22px var(--rose, #ff2a85);
+}
+
+.jauge-scroll-barre:active {
+    cursor: grabbing;
+    width: 8px;
+}
+
+
+
+/*Style du bouton pour retourner en haut */
+.back-to-top {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    width: 50px;
+    height: 50px;
+    background-color: var(--rose);
+    border: none;
+    /* Enlève la bordure grise par défaut du <button> */
+    cursor: pointer;
+    /* Affiche la main au survol */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    text-decoration: none;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(220, 92, 203, 0.4);
+    transition: all 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top:hover {
+    background-color: var(--rose);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px var(--rose);
+}
+
+.back-to-top_arrow {
+    width: 24px;
+    height: 24px;
+}
+
+/* Pages d'erreur (error.jsx, not-found.jsx) */
+.page-erreur {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.page-erreur-actions {
+    display: flex;
+    gap: 24px;
+}
+
+.page-erreur-actions a,
+.page-erreur-actions button {
+    color: var(--cyan);
+    background: none;
+    border: none;
+    font: inherit;
+    cursor: pointer;
 }

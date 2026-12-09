@@ -1,0 +1,255 @@
+/* =========================================================================
+   Page connexion / inscription (CSS Module : classes propres à cette page)
+   Les champs et le bouton principal sont dans css/form/champs.module.css.
+   ========================================================================= */
+
+.conteneur {
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* ── Colonne de gauche : cercle magique + accroche ── */
+
+.gauche {
+    flex: 1 1 600px;
+    min-width: 0;
+    min-height: 760px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, var(--violet) 0%, var(--indigo) 45%, var(--nuit) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 56px 0 56px;
+}
+
+.cercle {
+    position: absolute;
+    left: 10%;
+    top: 10%;
+    width: 0;
+    height: 0;
+}
+
+.texte {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 560px;
+}
+
+.texte h1 {
+    margin: 0;
+    font-family: var(--titre);
+    font-weight: 900;
+    font-size: 54px;
+    line-height: 1.08;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.texte h1 span {
+    color: var(--cyan);
+}
+
+/* ── Colonne de droite : formulaires ── */
+
+.droite {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 40px 48px 0 46px;
+}
+
+.retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--gris);
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.retour:hover {
+    color: var(--blanc);
+}
+
+.boite {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* ── Onglets Connexion / Inscription ── */
+
+.boutons {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 28px;
+    background: var(--indigo);
+    border: 1px solid var(--bordure-douce);
+}
+
+/* Pastille qui glisse sous l'onglet actif */
+.pastille {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 24px;
+    background: var(--rose);
+    box-shadow: 0 0 24px rgba(227, 92, 152, 0.55);
+    transition: transform .35s cubic-bezier(.6, .05, .3, 1);
+}
+
+.pastilleDroite {
+    transform: translateX(100%);
+}
+
+.onglet {
+    position: relative;
+    z-index: 1;
+    height: 48px;
+    border: none;
+    background: transparent;
+    color: var(--blanc);
+    font-family: var(--titre);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: color .3s;
+}
+
+.actif {
+    color: var(--nuit);
+}
+
+/* ── Formulaires ── */
+
+.formConnexion,
+.formInscription {
+    display: flex;
+    flex-direction: column;
+}
+
+.formConnexion {
+    gap: 20px;
+}
+
+.formInscription {
+    gap: 18px;
+}
+
+.entete {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.entete h2 {
+    margin: 0;
+    font-family: var(--titre);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.entete p {
+    margin: 0;
+    color: var(--gris);
+}
+
+.grille {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.mdpOublie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.mdpOublie a {
+    color: var(--cyan);
+}
+
+.accepter {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 4px;
+    font-size: 14px;
+}
+
+.accepter input {
+    margin-top: 3px;
+    accent-color: var(--rose);
+}
+
+.accepter a {
+    color: var(--cyan);
+}
+
+.bascule {
+    margin: 0;
+    text-align: center;
+    color: var(--gris);
+    font-size: 15px;
+}
+
+.lienBtn {
+    min-height: 44px;
+    padding: 0 4px;
+    border: none;
+    background: transparent;
+    color: var(--rose);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lienBtn:hover {
+    color: var(--rose-clair);
+}
+
+/* ── Messages ── */
+
+.erreur {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(227, 92, 152, 0.14);
+    border: 1px solid var(--rose);
+    color: var(--rose-clair);
+    font-size: 14px;
+}
+
+.succes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    padding: 48px 32px;
+    border-radius: 28px;
+    background: var(--indigo);
+    border: 1px solid rgba(120, 238, 251, 0.35);
+}

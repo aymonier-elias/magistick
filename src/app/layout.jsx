@@ -1,6 +1,12 @@
-import { Audiowide, Average_Sans } from "next/font/google";
-import "../css/global.css";
+import { Audiowide, Fira_Sans } from "next/font/google";
+
+// Composants
+import BackToTopBtn from "@/components/global/BackToTopBtn";
 import Header from "@/components/global/Header";
+
+// Style
+import "@/css/global.css";
+
 
 const audiowide = Audiowide({
   variable: "--audiowide",
@@ -8,8 +14,8 @@ const audiowide = Audiowide({
   weight: "400",
 });
 
-const averageSans = Average_Sans({
-  variable: "--average-sans",
+const fira_sans = Fira_Sans({
+  variable: "--fira-sans",
   subsets: ["latin"],
   weight: "400",
 });
@@ -21,9 +27,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" className={`${audiowide.variable} ${averageSans.variable}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
       <body>
         <Header />
+        <BackToTopBtn />
         {children}
       </body>
     </html>
