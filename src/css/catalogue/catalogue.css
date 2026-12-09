@@ -9,6 +9,7 @@
     gap: 24px;
     align-items: start;
     margin-top: 20px;
+    margin: 0 64px;
 }
 
 /* min-width : la grille peut rétrécir (sinon les canvas 3D l'élargissent) */
@@ -48,9 +49,9 @@
     font-family: var(--titre, var(--texte));
     font-size: 0.95rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--rose-clair, #FFB5D6);
+    color: var(--rose-clair);
 }
 
 .groupe-filtre ul {
@@ -360,15 +361,15 @@
     margin: 12px 0;
 }
 
-/* Grille de 3 cartes par ligne */
+/* Grille de 4 cartes par ligne */
 .catalogue-grille {
     position: relative;
     cursor: pointer;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    row-gap: 64px;
-    margin: 24px 0;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    row-gap: 28px;
+    margin: 20px 0;
 }
 
 /* ----- Carte produit ----- */
@@ -377,8 +378,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px;
+    gap: 6px;
+    padding: 10px;
     background-color: var(--indigo);
     border-radius: 16px;
 }
@@ -406,9 +407,9 @@
 }
 
 .carte-nom {
-    font-size: 22px;
+    font-size: 20px;
     font-family: var(--texte);
-    font-weight: 700;
+    font-weight: bold;
     margin-left: 18px;
 }
 
@@ -419,16 +420,22 @@
     align-items: center;
 
     .carte-prix {
-        font-size: 20px;
-        font-weight: bold;
+        font-size: 18px;
         margin-left: 18px;
+
+        font-family: var(--titre, var(--texte));
+        font-size: 20px;
+        letter-spacing: 0.02em;
+        color: var(--rose-clair);
     }
 
     .carte-etoiles {
         display: inline-flex;
         align-items: center;
-        gap: 3px;
-        margin-right: 18px;
+        gap: 2px;
+        margin-right: 8px;
+        transform: scale(0.82);
+        transform-origin: right center;
     }
 }
 
@@ -466,7 +473,7 @@
 
 .carte-bouton-panier {
     display: block;
-    width: 80%;
+    width: 95%;
     padding: 10px 16px;
     margin: 16px 0 16px 0;
     border: none;
@@ -475,6 +482,7 @@
     color: var(--nuit);
     font: inherit;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .carte-bouton-favori {
@@ -600,18 +608,71 @@
     text-align: center;
 }
 
-/* ----- Pagination centrée ----- */
+/* ----- Pagination centrée et stylisée ----- */
 
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 24px 0;
+    margin: 40px 0 32px;
+    transform: translateX(-132px);
 }
 
-.pagination-actuelle {
+/* Liens de pages, flèches et page active : pastilles rondes identiques */
+.pagination a,
+.pagination .pagination-actuelle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 50%;
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Pages cliquables et flèches ← / → */
+.pagination a {
+    background-color: var(--indigo);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--blanc);
+}
+
+.pagination a:hover {
+    border-color: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* Page active */
+.pagination .pagination-actuelle {
+    background-color: var(--rose);
+    border: 1px solid var(--rose-clair);
+    color: var(--nuit);
+    font-weight: 800;
+    box-shadow: 0 0 16px rgba(227, 92, 152, 0.65);
+    cursor: default;
+}
+
+/* Points de suspension (…) */
+.pagination span:not(.pagination-actuelle) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 40px;
+    color: var(--gris);
     font-weight: bold;
+    letter-spacing: 2px;
 }
 
 /* ----- Écrans étroits : filtres au-dessus, 2 puis 1 carte par ligne ----- */

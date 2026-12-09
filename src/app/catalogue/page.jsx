@@ -18,7 +18,7 @@ import Hero from "@/components/global/Hero";
 import '@/css/catalogue/catalogue.css';
 
 
-const PAR_PAGE = 12;
+const PAR_PAGE = 8;
 const NOMS_FILTRES = ["recherche", "categorie", "prixMin", "prixMax", "disponibilite"];
 
 // Disposition : filtres à gauche, résultats en grille à droite, pagination en bas.
@@ -67,7 +67,7 @@ export default async function Produits({ searchParams }) {
                 {champsCaches(filtres, Object.keys(filtres).filter((nom) => nom !== "recherche"))}
 
                 <div className="champ-recherche">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E35C98" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E35C98" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <input
                         type="search"
                         name="recherche"

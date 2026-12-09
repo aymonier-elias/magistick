@@ -8,11 +8,13 @@ export default function Hero({
     titreContour,
     description,
     image = "/object3D/images/hero.jpeg",
+    alt = "Illustration de style magique",
 }) {
     return (
         <section
             className={styles.hero}
             style={{ backgroundImage: `url(${image})` }}
+            {...(alt ? {role: "img", "aria-label": alt} : {})}
         >
             <div className={styles.contenu}>
                 {surtitre && <span className={styles.surtitre}>{surtitre}</span>}
