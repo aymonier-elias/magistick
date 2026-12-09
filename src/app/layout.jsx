@@ -3,6 +3,7 @@ import { Audiowide, Fira_Sans } from "next/font/google";
 // Composants
 import BackToTopBtn from "@/components/global/BackToTopBtn";
 import Header from "@/components/global/Header";
+import Footer from "@/components/global/Footer";
 
 // Style
 import "@/css/global.css";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }) {
         <Header />
         <BackToTopBtn />
         {children}
+        <Footer />
       </body>
     </html>
   );

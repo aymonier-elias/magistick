@@ -10,7 +10,7 @@ export default function MentionsLegales() {
             <h2>1. ÉDITEUR DU SITE</h2>
             <ul>
                 <li>Nom de la boutique : MagiStick</li>
-                <li>Adresse du siège : 42 rue de la Vérité, 68100 Mulhouse]</li>
+                <li>Adresse du siège : 42 rue de la Vérité, 76430 Tancarville</li>
                 <li>Email : contact@magistick.fr</li>
                 <li>Téléphone : 01 23 45 67 89</li>
                 <li>SIRET : 012 345 678 94242</li>
