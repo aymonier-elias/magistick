@@ -20,7 +20,7 @@ import { useFrame } from "@react-three/fiber";
 import { Billboard, useGLTF } from "@react-three/drei";
 
 // Chemin du modèle : public/object3D/sceptre_propos/sceptre_amethyste.glb
-const CHEMIN = "/object3D/sceptre_propos/sceptre_amethyste.glb";
+const CHEMIN = "/object3D/sceptre_propos/sceptre_amethyste2.glb";
 
 // Hauteur du sceptre dans la scène
 const HAUTEUR = 4;
@@ -33,7 +33,7 @@ const REFLET = {
     periode: 5, // un passage toutes les 5 s
     duree: 1.8, // temps pour aller du pied à la pierre (s)
     largeur: 0.05, // largeur de la bande (fraction de la hauteur du sceptre)
-    intensite: 3, // > 1 : le Bloom la fait briller
+    intensite: 2, // > 1 : le Bloom la fait briller
 };
 
 // Éclat de la pierre quand le reflet arrive en haut : halo doux + fine traînée horizontale
@@ -124,9 +124,9 @@ function ajouterEffets(materiau, uniforms, multContour) {
             .replace(
                 "#include <emissivemap_fragment>",
                 `#include <emissivemap_fragment>
-                // Contour : plus la surface est vue de biais, plus elle brille
+                // Contour : seule la silhouette (surface vue très de biais) s'allume, pas les arêtes fines
                 float fresnel = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
-                totalEmissiveRadiance += uContour * pow(fresnel, 3.0) * uForceContour * uMultContour;
+                totalEmissiveRadiance += uContour * pow(fresnel, 5.0) * uForceContour * uMultContour;
                 // Reflet : bande lumineuse qui glisse le long de l'axe du sceptre
                 float tAxe = dot(vPosMonde - uOrigine, uAxe) / uLongueur;
                 float bande = exp(-pow((tAxe - uReflet) / uLargeur, 2.0));
@@ -150,39 +150,39 @@ function creerMateriaux(uniforms) {
                 envMapIntensity: 1.8,
             }),
             uniforms,
-            0.7,
+            0.35, // liseré discret : plus fort, chaque cannelure fait une ligne
         ),
         or: ajouterEffets(
             new THREE.MeshStandardMaterial({
                 name: "or",
-                color: "#e8bb66",
+                color: "#e2b462",
                 metalness: 1,
-                roughness: 0.14,
-                envMapIntensity: 1.8,
+                roughness: 0.18,
+                envMapIntensity: 1.2,
             }),
             uniforms,
-            0.5,
+            0, // pas de contour sur l'or : il soulignait chaque bord de pétale
         ),
         // Pierre opaque (pas de transmission : sur fond noir, du verre devient invisible).
         // Facettes nettes + reflets irisés + lueur intérieure.
         cristal: ajouterEffets(
             new THREE.MeshPhysicalMaterial({
                 name: "cristal",
-                color: "#9a5cff",
+                color: "#7a3fe0",
                 roughness: 0.04,
                 metalness: 0,
                 clearcoat: 1,
                 clearcoatRoughness: 0,
-                iridescence: 0.8,
+                iridescence: 0.6,
                 iridescenceIOR: 1.3,
-                envMapIntensity: 2.5,
+                envMapIntensity: 3, // reflets forts sur les facettes
                 flatShading: true,
                 emissive: new THREE.Color(COULEUR_CRISTAL),
-                emissiveIntensity: 0.8,
+                emissiveIntensity: 0.3, // lueur légère : plus forte, elle efface les facettes
                 toneMapped: false, // permet au Bloom de faire briller la pierre
             }),
             uniforms,
-            1.2,
+            0.6,
         ),
         cabochon: ajouterEffets(
             new THREE.MeshPhysicalMaterial({
@@ -192,10 +192,10 @@ function creerMateriaux(uniforms) {
                 clearcoat: 1,
                 clearcoatRoughness: 0.02,
                 emissive: new THREE.Color(COULEUR_CRISTAL),
-                emissiveIntensity: 0.4,
+                emissiveIntensity: 0.3,
             }),
             uniforms,
-            0.8,
+            0.3,
         ),
     };
 }
@@ -330,9 +330,9 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
 
         // Lueur de la pierre : pulsation douce, éclat, puis forte illumination en bas de page
         const fin = THREE.MathUtils.smoothstep(progression.current, 0.8, 1);
-        const pulsation = Math.sin(temps * 2.2) * 0.25;
-        const cible = 0.8 + pulsation + fin * 2.5;
-        const lissee = THREE.MathUtils.damp(materiaux.cristal.userData.base ?? 0.8, cible, 4, delta);
+        const pulsation = Math.sin(temps * 2.2) * 0.1;
+        const cible = 0.3 + pulsation + fin * 2.5;
+        const lissee = THREE.MathUtils.damp(materiaux.cristal.userData.base ?? 0.3, cible, 4, delta);
         materiaux.cristal.userData.base = lissee;
         materiaux.cristal.emissiveIntensity = lissee + eclat * 3;
         uniforms.uForceContour.value = 1 + fin * 0.8;

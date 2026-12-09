@@ -45,12 +45,12 @@ const ETAPES = [
     //    (vue éclatée désactivée : mettre eclatement à 1 pour séparer pierre / or / manche)
     {
         t: 0.5,
-        x: -2.1,
+        x: -1.6,
         y: 0.1,
         rotX: 0.15,
         rotY: 0.4,
         rotZ: Math.PI / 2,
-        echelle: 0.78,
+        echelle: 1.1, // plus besoin de place pour la vue éclatée : taille normale
         cam: [-0.6, 0.5, 7.6],
         eclatement: 0,
         repos: "fixe",
