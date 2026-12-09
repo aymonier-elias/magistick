@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
       <body>
-        <EcranChargement />
+        {/* <EcranChargement /> */}
         <Header />
         <BackToTopBtn />
         {children}
