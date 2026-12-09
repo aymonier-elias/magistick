@@ -79,17 +79,114 @@
 
 .catalogue-recherche {
     display: flex;
-    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+
+    .champ-recherche {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        display: flex;
+        align-items: center;
+
+        svg {
+            position: absolute;
+            left: 16px;
+            color: var(--gris);
+            pointer-events: none;
+            transition: color 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        input {
+            width: 100%;
+            height: 54px;
+            font-size: 16px;
+            font-family: var(--texte);
+            padding: 10px 18px 10px 54px;
+            border-radius: 32px;
+            background: var(--indigo, #161650);
+            border: 1px solid rgba(227, 92, 152, 0.3);
+            color: var(--blanc);
+            outline: none;
+            animation: auraMagique 4s ease-in-out infinite alternate;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+
+            &::placeholder {
+                color: var(--gris);
+                opacity: 1;
+            }
+        }
+
+        input::-webkit-search-cancel-button {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            cursor: pointer;
+            opacity: 0.75;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            /* Croix SVG en --rose (#E35C98) */
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E35C98' stroke-width='2.5' stroke-linecap='round'><path d='M18 6L6 18M6 6l12 12'/></svg>");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        input::-webkit-search-cancel-button:hover {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+
+        /* Effet magique au clic / écriture */
+        &:focus-within {
+            svg {
+                color: var(--rose, #E35C98);
+                transform: scale(1.15) rotate(-10deg);
+            }
+
+            input {
+                animation: none;
+                border-color: var(--rose, #E35C98);
+                box-shadow: 0 0 16px rgba(227, 92, 152, 0.45), inset 0 0 8px rgba(227, 92, 152, 0.15);
+            }
+        }
+    }
+
+    button {
+        padding: 10px 22px;
+        border-radius: 32px;
+        background: var(--rose, #E35C98);
+        color: var(--nuit, #07051A);
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        transition:
+            transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+            box-shadow 0.3s ease,
+            background-color 0.3s ease;
+
+        &:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 16px rgba(227, 92, 152, 0.65);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
 }
 
-.catalogue-recherche input {
-    flex: 1;
-    max-width: 400px;
-    height: 32px;
-    padding-left: 12px;
-    border: none;
-    border-radius: 32px;
-    font-size: 16px;
+/* Respiration lumineuse très douce au repos */
+@keyframes auraMagique {
+    0% {
+        box-shadow: 0 0 6px rgba(157, 60, 192, 0.15);
+    }
+
+    100% {
+        box-shadow: 0 0 14px rgba(227, 92, 152, 0.3);
+    }
 }
 
 .catalogue-compte {

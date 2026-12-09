@@ -17,20 +17,31 @@
     position: absolute;
     inset: 0;
     background:
-        /* Voile sombre uniforme pour assombrir légèrement toute l'image */
-        linear-gradient(rgba(172, 36, 160, 0.24), rgba(11, 11, 34, 0.35)),
-        /* Dégradé latéral pour la lisibilité du texte à gauche */
-        linear-gradient(90deg,
-            rgba(11, 11, 34, 0.72) 0%,
-            rgba(11, 11, 34, 0.25) 55%,
-            transparent 100%),
-        /* Fondu progressif vers le bas de la section */
+        /* fondu vertical progressif */
         linear-gradient(180deg,
-            rgba(11, 11, 34, 0.2) 0%,
-            rgba(11, 11, 34, 0) 45%,
-            var(--nuit, #0b0b22) 100%);
+            var(--nuit, #07051A) 0%,
+            rgba(7, 5, 26, 0.55) 10%,
+            transparent 28%,
+            transparent 50%,
+            rgba(7, 5, 26, 0.25) 68%,
+            rgba(7, 5, 26, 0.72) 85%,
+            var(--nuit, #07051A) 100%),
+        /* dégradé latéral pour lisibilité du texte à gauche */
+        linear-gradient(90deg,
+            rgba(7, 5, 26, 0.78) 0%,
+            rgba(7, 5, 26, 0.3) 55%,
+            transparent 100%),
+        /* transition image et reste du site */
+        linear-gradient(rgba(172, 36, 160, 0.22),
+            rgba(7, 5, 26, 0.35));
     pointer-events: none;
     z-index: 1;
+}
+
+/* Faire en sorte que le texte passe au dessus du dégradé*/
+.hero>* {
+    position: relative;
+    z-index: 2;
 }
 
 .contenu {
