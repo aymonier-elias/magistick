@@ -7,7 +7,8 @@
 // Effets :
 //   - reflet de lumière qui parcourt le sceptre du pied à la pierre, à intervalle régulier
 //   - contour lumineux violet sur les bords (selon l'angle de vue) : le sceptre se détache du fond
-//   - pierre à facettes irisées avec une lueur intérieure qui pulse, et des paillettes autour
+//   - pierre à facettes irisées avec une lueur intérieure qui pulse
+//   - éclat (halo + traînée de lumière) quand le reflet arrive sur la pierre
 //   - vue éclatée (section « Savoir-faire ») : la pierre, la monture en or et le manche s'écartent
 //   - la pierre s'illumine fortement en bas de page (section « Votre sceptre vous attend »)
 
@@ -16,7 +17,7 @@ import * as THREE from "three";
 // React
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Sparkles, useGLTF } from "@react-three/drei";
+import { Billboard, useGLTF } from "@react-three/drei";
 
 // Chemin du modèle : public/object3D/sceptre_propos/sceptre_amethyste.glb
 const CHEMIN = "/object3D/sceptre_propos/sceptre_amethyste.glb";
@@ -35,7 +36,37 @@ const REFLET = {
     intensite: 3, // > 1 : le Bloom la fait briller
 };
 
+// Éclat de la pierre quand le reflet arrive en haut : halo doux + fine traînée horizontale
+const ECLAT = {
+    couleurHalo: "#e6d4ff",
+    couleurTrainee: "#ffe9c4",
+    tailleHalo: 0.32, // en unités du modèle (la pierre fait ~0.1 de haut)
+    longueurTrainee: 0.6,
+    duree: 0.9, // temps de disparition (s)
+};
+
+// Dégradé radial très progressif (pas de bord visible)
+function creerTextureLueur() {
+    const taille = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = taille;
+    const ctx = canvas.getContext("2d");
+    const c = taille / 2;
+    const degrade = ctx.createRadialGradient(c, c, 0, c, c, c);
+    degrade.addColorStop(0, "rgba(255,255,255,1)");
+    degrade.addColorStop(0.12, "rgba(255,255,255,0.7)");
+    degrade.addColorStop(0.3, "rgba(255,255,255,0.22)");
+    degrade.addColorStop(0.55, "rgba(255,255,255,0.06)");
+    degrade.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = degrade;
+    ctx.fillRect(0, 0, taille, taille);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+}
+
 // Vue éclatée : chaque objet est rangé selon le début de son nom dans Blender.
+// (Elle n'est utilisée que si une étape de ScenePropos a « eclatement » > 0.)
 const GROUPES = {
     pierre: ["pierre_amethyste"],
     metal: ["griffe", "petale", "col_tulipe", "cabochon", "perles_col"],
@@ -191,6 +222,17 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
     const { scene } = useGLTF(CHEMIN);
     const lumiere = useRef();
     const groupeModele = useRef();
+    const halo = useRef();
+    const trainee = useRef();
+    const textureLueur = useMemo(() => creerTextureLueur(), []);
+    // Couleurs > 1 : le Bloom fait rayonner l'éclat
+    const couleursEclat = useMemo(
+        () => ({
+            halo: new THREE.Color(ECLAT.couleurHalo).multiplyScalar(2.5),
+            trainee: new THREE.Color(ECLAT.couleurTrainee).multiplyScalar(3),
+        }),
+        [],
+    );
 
     // Vecteurs réutilisés à chaque image (évite de créer des objets en boucle)
     const temp = useMemo(() => ({ pied: new THREE.Vector3(), tete: new THREE.Vector3() }), []);
@@ -279,14 +321,23 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
         uniforms.uReflet.value =
             cycle < REFLET.duree ? THREE.MathUtils.lerp(-0.15, 1.15, cycle / REFLET.duree) : -1;
 
-        // Lueur de la pierre : pulsation douce, puis forte illumination en bas de page
+        // Éclat : monte vite quand la bande atteint la pierre, puis s'éteint doucement
+        const arrivee = REFLET.duree * (1.15 / 1.3); // instant où la bande passe sur la pierre
+        const montee = THREE.MathUtils.smoothstep(cycle, arrivee - 0.12, arrivee);
+        const eclat = montee * Math.exp(-Math.max(0, cycle - arrivee) * (4 / ECLAT.duree));
+        if (halo.current) halo.current.opacity = eclat;
+        if (trainee.current) trainee.current.opacity = eclat * 0.9;
+
+        // Lueur de la pierre : pulsation douce, éclat, puis forte illumination en bas de page
         const fin = THREE.MathUtils.smoothstep(progression.current, 0.8, 1);
         const pulsation = Math.sin(temps * 2.2) * 0.25;
         const cible = 0.8 + pulsation + fin * 2.5;
-        materiaux.cristal.emissiveIntensity = THREE.MathUtils.damp(materiaux.cristal.emissiveIntensity, cible, 4, delta);
+        const lissee = THREE.MathUtils.damp(materiaux.cristal.userData.base ?? 0.8, cible, 4, delta);
+        materiaux.cristal.userData.base = lissee;
+        materiaux.cristal.emissiveIntensity = lissee + eclat * 3;
         uniforms.uForceContour.value = 1 + fin * 0.8;
 
-        if (lumiere.current) lumiere.current.intensity = 2 + pulsation * 2 + fin * 20;
+        if (lumiere.current) lumiere.current.intensity = 2 + pulsation * 2 + eclat * 15 + fin * 20;
     });
 
     return (
@@ -304,23 +355,37 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
                             distance={4}
                             decay={2}
                         />
-                        {/* Paillettes autour de la pierre */}
-                        <Sparkles
-                            position={centrePierre}
-                            count={26}
-                            scale={[0.14, 0.2, 0.14]}
-                            size={2.6}
-                            speed={0.45}
-                            color="#dcc6ff"
-                        />
-                        <Sparkles
-                            position={centrePierre}
-                            count={10}
-                            scale={[0.2, 0.26, 0.2]}
-                            size={3.5}
-                            speed={0.3}
-                            color="#ffd9a0"
-                        />
+                        {/* Éclat quand le reflet arrive sur la pierre (invisible le reste du temps) */}
+                        <Billboard position={centrePierre}>
+                            <mesh scale={ECLAT.tailleHalo} renderOrder={10}>
+                                <planeGeometry />
+                                <meshBasicMaterial
+                                    ref={halo}
+                                    map={textureLueur}
+                                    color={couleursEclat.halo}
+                                    transparent
+                                    opacity={0}
+                                    blending={THREE.AdditiveBlending}
+                                    depthWrite={false}
+                                    toneMapped={false}
+                                    fog={false}
+                                />
+                            </mesh>
+                            <mesh scale={[ECLAT.longueurTrainee, ECLAT.longueurTrainee * 0.04, 1]} renderOrder={10}>
+                                <planeGeometry />
+                                <meshBasicMaterial
+                                    ref={trainee}
+                                    map={textureLueur}
+                                    color={couleursEclat.trainee}
+                                    transparent
+                                    opacity={0}
+                                    blending={THREE.AdditiveBlending}
+                                    depthWrite={false}
+                                    toneMapped={false}
+                                    fog={false}
+                                />
+                            </mesh>
+                        </Billboard>
                     </>
                 )}
             </group>

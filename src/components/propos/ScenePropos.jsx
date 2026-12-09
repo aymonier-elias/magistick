@@ -8,9 +8,9 @@
 import * as THREE from "three";
 
 // React
-import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
 // Composants
@@ -41,7 +41,8 @@ const ETAPES = [
         eclatement: 0,
         repos: "balancier",
     },
-    // 3. Savoir-faire : couché à l'horizontale et éclaté en trois matières
+    // 3. Savoir-faire : couché à l'horizontale
+    //    (vue éclatée désactivée : mettre eclatement à 1 pour séparer pierre / or / manche)
     {
         t: 0.5,
         x: -2.1,
@@ -51,7 +52,7 @@ const ETAPES = [
         rotZ: Math.PI / 2,
         echelle: 0.78,
         cam: [-0.6, 0.5, 7.6],
-        eclatement: 1,
+        eclatement: 0,
         repos: "fixe",
     },
     // 4. Chiffres : bascule en arrière, vu en contre-plongée
@@ -223,8 +224,6 @@ export default function ScenePropos() {
     const etat = useRef(null); // pose actuelle, calculée par le Rig à chaque image
     const pointeur = useRef({ x: 0, y: 0 });
     const [prete, setPrete] = useState(false);
-    // Aberration chromatique très légère : plus forte, elle fait des franges arc-en-ciel sur le manche fin
-    const decalage = useMemo(() => new THREE.Vector2(0.00025, 0.00025), []);
 
     // Le canvas ne reçoit pas les clics (pointer-events: none) :
     // on suit donc le défilement et la souris sur la fenêtre.
@@ -275,11 +274,12 @@ export default function ScenePropos() {
                     <Sparkles count={140} scale={[12, 8, 6]} size={2.4} speed={0.3} color="#c9a8ff" opacity={0.75} />
                     <Sparkles count={40} scale={[10, 6, 4]} size={5} speed={0.15} color="#ffd9a0" opacity={0.5} />
 
-                    {/* Post-traitement : halo lumineux, grain et vignettage façon caméra */}
-                    <EffectComposer multisampling={4}>
-                        <Bloom mipmapBlur luminanceThreshold={1} intensity={1.1} radius={0.75} />
-                        <ChromaticAberration offset={decalage} />
-                        <Noise opacity={0.035} />
+                    {/* Post-traitement : halo lumineux et vignettage.
+                        Pour un sceptre net : pas d'aberration chromatique ni de grain (ils floutaient les contours),
+                        Bloom réservé aux zones vraiment lumineuses (reflet, pierre) et plus serré,
+                        anticrénelage renforcé pour le manche fin. */}
+                    <EffectComposer multisampling={8}>
+                        <Bloom mipmapBlur luminanceThreshold={1.1} intensity={0.9} radius={0.5} />
                         {/* Vignettage adouci : à 0.85 il assombrissait le sceptre quand il passe sur les côtés */}
                         <Vignette offset={0.3} darkness={0.6} />
                     </EffectComposer>
