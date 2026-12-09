@@ -3,16 +3,20 @@
 // Sceptre de la page À propos, chargé depuis le modèle Blender (.glb).
 // Modèle : sceptre_amethyste.glb (ébène laquée, or poli, couronne de pétales, pointe d'améthyste).
 // Le modèle est automatiquement centré et mis à la bonne taille.
-// Effets conservés :
+//
+// Effets :
+//   - reflet de lumière qui parcourt le sceptre du pied à la pierre, à intervalle régulier
+//   - contour lumineux violet sur les bords (selon l'angle de vue) : le sceptre se détache du fond
+//   - pierre à facettes irisées avec une lueur intérieure qui pulse, et des paillettes autour
 //   - vue éclatée (section « Savoir-faire ») : la pierre, la monture en or et le manche s'écartent
-//   - le cristal s'illumine en bas de page (section « Votre sceptre vous attend »)
+//   - la pierre s'illumine fortement en bas de page (section « Votre sceptre vous attend »)
 
 import * as THREE from "three";
 
 // React
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
+import { Sparkles, useGLTF } from "@react-three/drei";
 
 // Chemin du modèle : public/object3D/sceptre_propos/sceptre_amethyste.glb
 const CHEMIN = "/object3D/sceptre_propos/sceptre_amethyste.glb";
@@ -20,13 +24,18 @@ const CHEMIN = "/object3D/sceptre_propos/sceptre_amethyste.glb";
 // Hauteur du sceptre dans la scène
 const HAUTEUR = 4;
 
-// Couleur de la lueur du cristal (violet améthyste)
-const COULEUR_CRISTAL = "#b47cff";
+// ----- Réglages des effets (à ajuster librement) -----
+const COULEUR_CRISTAL = "#b47cff"; // lueur de la pierre
+const COULEUR_CONTOUR = "#9d6bff"; // liseré lumineux sur les bords
+const COULEUR_REFLET = "#fff0cf"; // bande de lumière qui parcourt le sceptre
+const REFLET = {
+    periode: 5, // un passage toutes les 5 s
+    duree: 1.8, // temps pour aller du pied à la pierre (s)
+    largeur: 0.05, // largeur de la bande (fraction de la hauteur du sceptre)
+    intensite: 3, // > 1 : le Bloom la fait briller
+};
 
 // Vue éclatée : chaque objet est rangé selon le début de son nom dans Blender.
-//   pierre : la pointe d'améthyste
-//   metal  : toute la monture en or de la tête (griffes, pétales, tulipe, petites pierres serties)
-//   bois   : le manche et tout ce qui est fixé dessus (bagues, perles, embout)
 const GROUPES = {
     pierre: ["pierre_amethyste"],
     metal: ["griffe", "petale", "col_tulipe", "cabochon", "perles_col"],
@@ -36,45 +45,127 @@ const GROUPES = {
 // Écart de chaque groupe en vue éclatée (vers le haut si positif)
 const ECARTS = { pierre: 0.9, metal: 0.35, bois: -0.45 };
 
-// Les matériaux procéduraux de Blender (veinage, usure de l'or, absorption de la pierre)
-// ne passent pas dans le .glb : on les recrée ici, réglés pour Three.js.
-function creerMateriaux() {
+// Uniforms partagés par tous les matériaux du sceptre (mis à jour à chaque image)
+function creerUniforms() {
     return {
-        ebene: new THREE.MeshPhysicalMaterial({
-            name: "ebene",
-            color: "#0d0907",
-            roughness: 0.38,
-            clearcoat: 0.8, // vernis laqué
-            clearcoatRoughness: 0.06,
-        }),
-        or: new THREE.MeshStandardMaterial({
-            name: "or",
-            color: "#e3b45e",
-            metalness: 1,
-            roughness: 0.16,
-            envMapIntensity: 1.2,
-        }),
-        amethyste: new THREE.MeshPhysicalMaterial({
-            name: "amethyste",
-            color: "#c9a2ff",
-            transmission: 1, // verre / cristal
-            thickness: 0.05,
-            ior: 1.544,
-            roughness: 0.02,
-            attenuationColor: new THREE.Color("#6b1fd6"),
-            attenuationDistance: 0.25,
-            emissive: new THREE.Color(COULEUR_CRISTAL),
-            emissiveIntensity: 0, // s'allume seulement en bas de page
-            toneMapped: false, // permet au Bloom de faire briller le cristal
-        }),
-        // Les petites pierres serties : pas de transmission (trop petites, coûteux pour rien)
-        cabochon: new THREE.MeshPhysicalMaterial({
-            name: "cabochon",
-            color: "#7a3ff0",
-            roughness: 0.05,
-            clearcoat: 1,
-            clearcoatRoughness: 0.02,
-        }),
+        uContour: { value: new THREE.Color(COULEUR_CONTOUR) },
+        uForceContour: { value: 1 },
+        uCouleurReflet: { value: new THREE.Color(COULEUR_REFLET) },
+        uReflet: { value: -1 }, // position de la bande le long du sceptre (0 = pied, 1 = pierre)
+        uLargeur: { value: REFLET.largeur },
+        uForceReflet: { value: REFLET.intensite },
+        uOrigine: { value: new THREE.Vector3() }, // pied du sceptre (repère monde)
+        uAxe: { value: new THREE.Vector3(0, 1, 0) }, // direction pied → pierre (repère monde)
+        uLongueur: { value: 1 },
+    };
+}
+
+// Ajoute le contour lumineux et le reflet au shader standard de Three.js,
+// sans toucher à l'éclairage normal du matériau.
+function ajouterEffets(materiau, uniforms, multContour) {
+    materiau.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.uniforms.uMultContour = { value: multContour };
+
+        shader.vertexShader = shader.vertexShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 vPosMonde;")
+            .replace(
+                "#include <worldpos_vertex>",
+                "#include <worldpos_vertex>\nvPosMonde = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+            );
+
+        shader.fragmentShader = shader.fragmentShader
+            .replace(
+                "#include <common>",
+                `#include <common>
+                varying vec3 vPosMonde;
+                uniform vec3 uContour;
+                uniform float uForceContour;
+                uniform float uMultContour;
+                uniform vec3 uCouleurReflet;
+                uniform float uReflet;
+                uniform float uLargeur;
+                uniform float uForceReflet;
+                uniform vec3 uOrigine;
+                uniform vec3 uAxe;
+                uniform float uLongueur;`,
+            )
+            .replace(
+                "#include <emissivemap_fragment>",
+                `#include <emissivemap_fragment>
+                // Contour : plus la surface est vue de biais, plus elle brille
+                float fresnel = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+                totalEmissiveRadiance += uContour * pow(fresnel, 3.0) * uForceContour * uMultContour;
+                // Reflet : bande lumineuse qui glisse le long de l'axe du sceptre
+                float tAxe = dot(vPosMonde - uOrigine, uAxe) / uLongueur;
+                float bande = exp(-pow((tAxe - uReflet) / uLargeur, 2.0));
+                totalEmissiveRadiance += uCouleurReflet * bande * uForceReflet * (0.6 + 0.4 * fresnel);`,
+            );
+    };
+    materiau.customProgramCacheKey = () => `sceptre-effets-${multContour}`;
+    return materiau;
+}
+
+// Les matériaux procéduraux de Blender ne passent pas dans le .glb : on les recrée ici.
+function creerMateriaux(uniforms) {
+    return {
+        ebene: ajouterEffets(
+            new THREE.MeshPhysicalMaterial({
+                name: "ebene",
+                color: "#1c1411",
+                roughness: 0.3,
+                clearcoat: 1, // vernis laqué
+                clearcoatRoughness: 0.04,
+                envMapIntensity: 1.8,
+            }),
+            uniforms,
+            0.7,
+        ),
+        or: ajouterEffets(
+            new THREE.MeshStandardMaterial({
+                name: "or",
+                color: "#e8bb66",
+                metalness: 1,
+                roughness: 0.14,
+                envMapIntensity: 1.8,
+            }),
+            uniforms,
+            0.5,
+        ),
+        // Pierre opaque (pas de transmission : sur fond noir, du verre devient invisible).
+        // Facettes nettes + reflets irisés + lueur intérieure.
+        cristal: ajouterEffets(
+            new THREE.MeshPhysicalMaterial({
+                name: "cristal",
+                color: "#9a5cff",
+                roughness: 0.04,
+                metalness: 0,
+                clearcoat: 1,
+                clearcoatRoughness: 0,
+                iridescence: 0.8,
+                iridescenceIOR: 1.3,
+                envMapIntensity: 2.5,
+                flatShading: true,
+                emissive: new THREE.Color(COULEUR_CRISTAL),
+                emissiveIntensity: 0.8,
+                toneMapped: false, // permet au Bloom de faire briller la pierre
+            }),
+            uniforms,
+            1.2,
+        ),
+        cabochon: ajouterEffets(
+            new THREE.MeshPhysicalMaterial({
+                name: "cabochon",
+                color: "#7a3ff0",
+                roughness: 0.05,
+                clearcoat: 1,
+                clearcoatRoughness: 0.02,
+                emissive: new THREE.Color(COULEUR_CRISTAL),
+                emissiveIntensity: 0.4,
+            }),
+            uniforms,
+            0.8,
+        ),
     };
 }
 
@@ -90,7 +181,7 @@ function trouverGroupe(nom) {
 }
 
 function choisirMateriau(nomObjet, nomMateriau, materiaux) {
-    if (nomObjet.startsWith("pierre")) return materiaux.amethyste;
+    if (nomObjet.startsWith("pierre")) return materiaux.cristal;
     if (nomObjet.startsWith("cabochon")) return materiaux.cabochon;
     if (nomMateriau.includes("ebene") || nomObjet.startsWith("manche")) return materiaux.ebene;
     return materiaux.or; // tout le reste du modèle est en or
@@ -99,12 +190,17 @@ function choisirMateriau(nomObjet, nomMateriau, materiaux) {
 export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, rotation = [0, 0, 0] }) {
     const { scene } = useGLTF(CHEMIN);
     const lumiere = useRef();
+    const groupeModele = useRef();
 
-    const { modele, parties, materiauxPierre, echelle, centre, centrePierre } = useMemo(() => {
+    // Vecteurs réutilisés à chaque image (évite de créer des objets en boucle)
+    const temp = useMemo(() => ({ pied: new THREE.Vector3(), tete: new THREE.Vector3() }), []);
+
+    const { modele, parties, materiaux, uniforms, echelle, boite, centre, centrePierre } = useMemo(() => {
         const copie = scene.clone(true);
         copie.updateMatrixWorld(true);
 
-        const materiaux = creerMateriaux();
+        const uniforms = creerUniforms();
+        const materiaux = creerMateriaux(uniforms);
         const trouvees = [];
         const nonClasses = [];
         const boitePierre = new THREE.Box3();
@@ -114,8 +210,6 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
 
             const nomObjet = normaliser(objet.name);
             const nomMateriau = normaliser(objet.material?.name ?? "");
-
-            // Matériau adapté à Three.js (le matériau d'origine du cache n'est pas modifié)
             objet.material = choisirMateriau(nomObjet, nomMateriau, materiaux);
 
             const type = trouverGroupe(nomObjet);
@@ -134,7 +228,6 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
             if (type === "pierre") boitePierre.expandByObject(objet);
         });
 
-        // Centre et taille du modèle entier
         const boite = new THREE.Box3().setFromObject(copie);
         const taille = boite.getSize(new THREE.Vector3());
         const plusGrand = Math.max(taille.x, taille.y, taille.z) || 1;
@@ -150,14 +243,18 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
         return {
             modele: copie,
             parties: trouvees,
-            materiauxPierre: [materiaux.amethyste],
+            materiaux,
+            uniforms,
             echelle: hauteur / plusGrand,
+            boite,
             centre: boite.getCenter(new THREE.Vector3()),
             centrePierre: boitePierre.isEmpty() ? null : boitePierre.getCenter(new THREE.Vector3()),
         };
     }, [scene, hauteur]);
 
-    useFrame((_, delta) => {
+    useFrame((state, delta) => {
+        const temps = state.clock.elapsedTime;
+
         // Vue éclatée : 0 = assemblé, 1 = éclaté (valeur calculée par le Rig)
         const eclatement = etat.current?.eclatement ?? 0;
         for (const partie of parties) {
@@ -165,28 +262,66 @@ export default function SceptreBlender({ progression, etat, hauteur = HAUTEUR, r
             partie.objet.position.copy(partie.base).addScaledVector(partie.direction, ecart);
         }
 
-        // Le cristal s'illumine dans les 20 derniers % de la page (éteint le reste du temps)
-        const fin = THREE.MathUtils.smoothstep(progression.current, 0.8, 1);
-        const cible = fin * 2.5;
-        for (const materiau of materiauxPierre) {
-            materiau.emissiveIntensity = THREE.MathUtils.damp(materiau.emissiveIntensity, cible, 4, delta);
+        // Axe du sceptre dans le repère monde (il bouge avec le Rig et le Float)
+        if (groupeModele.current) {
+            temp.pied.set(centre.x, boite.min.y, centre.z);
+            temp.tete.set(centre.x, boite.max.y, centre.z);
+            groupeModele.current.localToWorld(temp.pied);
+            groupeModele.current.localToWorld(temp.tete);
+            uniforms.uOrigine.value.copy(temp.pied);
+            uniforms.uAxe.value.copy(temp.tete).sub(temp.pied);
+            uniforms.uLongueur.value = uniforms.uAxe.value.length() || 1;
+            uniforms.uAxe.value.normalize();
         }
-        if (lumiere.current) lumiere.current.intensity = 1 + fin * 20;
+
+        // Reflet : la bande part sous le pied et finit au-dessus de la pierre, puis pause
+        const cycle = temps % REFLET.periode;
+        uniforms.uReflet.value =
+            cycle < REFLET.duree ? THREE.MathUtils.lerp(-0.15, 1.15, cycle / REFLET.duree) : -1;
+
+        // Lueur de la pierre : pulsation douce, puis forte illumination en bas de page
+        const fin = THREE.MathUtils.smoothstep(progression.current, 0.8, 1);
+        const pulsation = Math.sin(temps * 2.2) * 0.25;
+        const cible = 0.8 + pulsation + fin * 2.5;
+        materiaux.cristal.emissiveIntensity = THREE.MathUtils.damp(materiaux.cristal.emissiveIntensity, cible, 4, delta);
+        uniforms.uForceContour.value = 1 + fin * 0.8;
+
+        if (lumiere.current) lumiere.current.intensity = 2 + pulsation * 2 + fin * 20;
     });
 
     return (
         <group rotation={rotation} scale={echelle}>
-            <group position={[-centre.x, -centre.y, -centre.z]}>
+            <group ref={groupeModele} position={[-centre.x, -centre.y, -centre.z]}>
                 <primitive object={modele} />
                 {centrePierre && (
-                    <pointLight
-                        ref={lumiere}
-                        position={centrePierre}
-                        color={COULEUR_CRISTAL}
-                        intensity={1}
-                        distance={4}
-                        decay={2}
-                    />
+                    <>
+                        {/* Lumière dans la pierre : elle éclaire les griffes et les pétales en violet */}
+                        <pointLight
+                            ref={lumiere}
+                            position={centrePierre}
+                            color={COULEUR_CRISTAL}
+                            intensity={2}
+                            distance={4}
+                            decay={2}
+                        />
+                        {/* Paillettes autour de la pierre */}
+                        <Sparkles
+                            position={centrePierre}
+                            count={26}
+                            scale={[0.14, 0.2, 0.14]}
+                            size={2.6}
+                            speed={0.45}
+                            color="#dcc6ff"
+                        />
+                        <Sparkles
+                            position={centrePierre}
+                            count={10}
+                            scale={[0.2, 0.26, 0.2]}
+                            size={3.5}
+                            speed={0.3}
+                            color="#ffd9a0"
+                        />
+                    </>
                 )}
             </group>
         </group>

@@ -159,11 +159,21 @@ function Rig({ progression, pointeur, etat, children }) {
 
 // Éclairage « studio photo » : des panneaux lumineux virtuels se reflètent
 // dans l'or et le cristal. Tout est généré sur place, rien n'est téléchargé.
+// Pour détacher le sceptre du fond noir :
+//   - lumière principale chaude de face
+//   - deux lumières de contour (rim lights) placées DERRIÈRE le sceptre, violet et rose,
+//     qui dessinent un liseré lumineux sur ses bords
+//   - de grandes bandes verticales dans l'environnement, qui font courir
+//     de longs reflets le long du manche laqué et de l'or
 function Eclairage() {
     return (
         <>
-            <ambientLight intensity={0.15} />
-            <directionalLight position={[3, 4, 5]} intensity={1.2} color="#fff1dc" />
+            <ambientLight intensity={0.2} />
+            {/* Principale */}
+            <directionalLight position={[3, 4, 5]} intensity={1.6} color="#fff1dc" />
+            {/* Contours (derrière le sceptre, z négatif) */}
+            <directionalLight position={[-4, 2, -4]} intensity={2.4} color="#9b6bff" />
+            <directionalLight position={[4, 1, -4]} intensity={1.8} color="#ff7ac8" />
             <spotLight position={[-4, 2, -3]} intensity={40} angle={0.5} penumbra={1} color="#8f5bff" />
             <Environment resolution={256}>
                 <group rotation={[-Math.PI / 3, 0, 1]}>
@@ -185,6 +195,24 @@ function Eclairage() {
                     />
                     <Lightformer form="ring" intensity={3} position={[0, -2, 6]} scale={3} color="#ffd9a0" />
                 </group>
+                {/* Bandes verticales façon softbox de photo produit : reflets le long du manche */}
+                <Lightformer form="rect" intensity={6} position={[-3, 0, 2]} rotation-y={Math.PI / 4} scale={[0.6, 12, 1]} />
+                <Lightformer
+                    form="rect"
+                    intensity={5}
+                    position={[3, 0, 2]}
+                    rotation-y={-Math.PI / 4}
+                    scale={[0.6, 12, 1]}
+                    color="#e2d0ff"
+                />
+                <Lightformer
+                    form="rect"
+                    intensity={4}
+                    position={[0, 0, -4]}
+                    rotation-y={Math.PI}
+                    scale={[1.2, 12, 1]}
+                    color="#b98cff"
+                />
             </Environment>
         </>
     );
@@ -195,7 +223,8 @@ export default function ScenePropos() {
     const etat = useRef(null); // pose actuelle, calculée par le Rig à chaque image
     const pointeur = useRef({ x: 0, y: 0 });
     const [prete, setPrete] = useState(false);
-    const decalage = useMemo(() => new THREE.Vector2(0.0006, 0.0006), []);
+    // Aberration chromatique très légère : plus forte, elle fait des franges arc-en-ciel sur le manche fin
+    const decalage = useMemo(() => new THREE.Vector2(0.00025, 0.00025), []);
 
     // Le canvas ne reçoit pas les clics (pointer-events: none) :
     // on suit donc le défilement et la souris sur la fenêtre.
@@ -229,7 +258,8 @@ export default function ScenePropos() {
                 onCreated={() => setPrete(true)}
             >
                 <color attach="background" args={["#07050c"]} />
-                <fog attach="fog" args={["#07050c", 8, 18]} />
+                {/* Brouillard repoussé : il ne doit toucher que les paillettes du fond, pas le sceptre */}
+                <fog attach="fog" args={["#07050c", 10, 20]} />
 
                 <Suspense fallback={null}>
                     <Eclairage />
@@ -250,7 +280,8 @@ export default function ScenePropos() {
                         <Bloom mipmapBlur luminanceThreshold={1} intensity={1.1} radius={0.75} />
                         <ChromaticAberration offset={decalage} />
                         <Noise opacity={0.035} />
-                        <Vignette offset={0.2} darkness={0.85} />
+                        {/* Vignettage adouci : à 0.85 il assombrissait le sceptre quand il passe sur les côtés */}
+                        <Vignette offset={0.3} darkness={0.6} />
                     </EffectComposer>
                 </Suspense>
             </Canvas>
