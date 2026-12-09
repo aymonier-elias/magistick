@@ -6,7 +6,7 @@ import { getFavorisDetailed } from "@/bdd/favoris/favoris";
 import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
 import ProduitCard from "@/components/catalogue/ProduitCard";
 import Hero from "@/components/global/Hero";
-
+    
 // Style
 import '@/css/favoris/favoris.css';
 

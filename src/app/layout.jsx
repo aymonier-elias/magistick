@@ -3,6 +3,7 @@ import { Audiowide, Fira_Sans } from "next/font/google";
 // Composants
 import BackToTopBtn from "@/components/global/BackToTopBtn";
 import Header from "@/components/global/Header";
+import Hide from "@/components/global/Hide";
 
 // Style
 import "@/css/global.css";
@@ -29,7 +30,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
       <body>
-        <Header />
+        <Hide chemins={["/connexion"]}>
+          <Header />
+        </Hide>
         <BackToTopBtn />
         {children}
       </body>

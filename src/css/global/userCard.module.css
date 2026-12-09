@@ -1,0 +1,130 @@
+/* Utilisateur connecté dans le Header (voir components/global/UserCard.jsx) */
+
+/* Référence du menu déroulant (position: absolute) */
+.userMenu {
+    position: relative;
+}
+
+/* Bouton : nom + flèche */
+.userCard {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: none;
+    border: 1px solid var(--bordure-douce);
+    border-radius: 50px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.userCard:hover,
+.ouvert {
+    border-color: var(--rose);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.35);
+    text-shadow: 0 0 10px var(--rose);
+}
+
+.nom {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* La flèche se retourne quand le menu est ouvert */
+.chevron {
+    transition: transform 0.3s ease;
+}
+
+.ouvert .chevron {
+    transform: rotate(180deg);
+}
+
+/* Menu déroulant : même verre dépoli que le Header au scroll */
+.dropDown {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    z-index: 10;
+    min-width: 230px;
+    padding: 8px;
+    background-color: rgba(15, 18, 41, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--bordure-douce);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    animation: apparition 0.3s ease;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+/* Nom et email en tête du menu */
+.entete {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--bordure-douce);
+}
+
+.enteteNom {
+    font-family: var(--titre);
+    font-size: 0.85rem;
+}
+
+.enteteEmail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--gris);
+    font-size: 0.75rem;
+}
+
+/* Lignes du menu (liens et bouton de déconnexion) */
+.item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.item:hover,
+.item:focus-visible {
+    background-color: rgba(227, 92, 152, 0.12);
+    color: var(--rose-clair);
+}
+
+/* Déconnexion séparée du reste, en rose */
+.separateur {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--bordure-douce);
+}
+
+.deconnexion {
+    color: var(--rose);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dropDown {
+        animation: none;
+    }
+}

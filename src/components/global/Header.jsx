@@ -4,7 +4,7 @@ import '@/css/global/logo.css';
 
 
 // React
-import { Heart } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
@@ -12,7 +12,7 @@ import { getUtilisateurConnecte } from "@/bdd/auth/session";
 // Composants
 import AnimationHeader from "./AnimationHeader";
 import NavLinks from "./NavLinks";
-import User from "./User";
+import UserCard from "./UserCard";
 
 // Style
 import styles from "@/css/global/header.module.css";
@@ -21,9 +21,13 @@ import styles from "@/css/global/header.module.css";
 const LIENS = [
     { href: "/", libelle: "Accueil" },
     { href: "/catalogue", libelle: "Catalogue" },
-    { href: "/panier", libelle: "Panier" },
-    { href: "#", libelle: "A Propos" },
+    { href: "/propos", libelle: "A Propos" },
     { href: "/contact", libelle: "Contact" },
+];
+
+// Raccourcis en icônes, regroupés avec le compte à droite du Header
+const RACCOURCIS = [
+    { href: "/panier", libelle: "Panier", icone: <ShoppingCart size={20} /> },
     { href: "/favoris", libelle: "Favoris", icone: <Heart size={20} /> },
 ];
 
@@ -40,14 +44,18 @@ export default async function Header() {
 
             <AnimationHeader />
 
-            {utilisateur ? (
-                <User user={utilisateur} />
-            ) : (
-                <div>
-                    <Link href="/connexion">Connexion</Link>
-                    <Link href="/connexion?mode=register">Register</Link>
-                </div>
-            )}
+            <div className={styles.actions}>
+                <NavLinks liens={RACCOURCIS} label="Raccourcis" />
+
+                {utilisateur ? (
+                    <UserCard user={utilisateur} />
+                ) : (
+                    <div className={styles.connexion}>
+                        <Link href="/connexion">Connexion</Link>
+                        <Link href="/connexion?mode=register">Register</Link>
+                    </div>
+                )}
+            </div>
         </header>
     );
 }
