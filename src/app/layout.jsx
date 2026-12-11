@@ -6,6 +6,7 @@ import Header from "@/components/global/Header";
 import AuraSouris from "@/components/global/EffetSouris";
 import Hide from "@/components/global/Hide";
 import Footer from "@/components/global/Footer";
+import EcranChargement from "@/components/chargement/EcranChargement";
 
 // Style
 import "@/css/global.css";
@@ -25,19 +26,24 @@ const fira_sans = Fira_Sans({
 
 export const metadata = {
   title: "Magistick",
-  description: "Application de gestion de projets",
+  description: "Magistick, boutique en ligne de sceptres magiques façonnés à la main.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
       <body>
+        {/* <EcranChargement /> */}
+
         <Hide chemins={["/connexion"]}>
           <Header />
         </Hide>
+
         <BackToTopBtn />
         <AuraSouris />
+        
         {children}
+
         <Footer />
       </body>
     </html>

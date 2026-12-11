@@ -22,6 +22,10 @@ const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚ�
 // même si tout est déjà en cache. Augmentez pour un loader plus court.
 const VITESSE_MAX = 0.9;
 
+// Sécurités anti-blocage (en ms)
+const DELAI_IMMOBILE = 3000; // compteur immobile depuis 3 s → on termine
+const DUREE_MAX = 8000; // le loader ne dure jamais plus de 8 s
+
 // Durées des deux phases de fin (en ms) : doivent correspondre au CSS
 const DUREE_EVEIL = 900;
 const DUREE_SORTIE = 1100;
@@ -49,7 +53,8 @@ export default function EcranChargement() {
 
     // Cible du compteur : la progression des modèles 3D s'il y en a,
     // sinon 100 % une fois la page chargée (pour les pages sans 3D).
-    const cible = active ? progress : total > 0 || pageChargee ? 100 : 30;
+    const progressionSure = Number.isFinite(progress) ? progress : 0;
+    const cible = active ? progressionSure : total > 0 || pageChargee ? 100 : 30;
     useEffect(() => {
         cibleRef.current = Math.max(cibleRef.current, cible); // le compteur ne recule jamais
     }, [cible]);
@@ -79,15 +84,27 @@ export default function EcranChargement() {
         };
     }, [termine]);
 
-    // Compteur lissé : rattrape la cible en douceur, sans dépasser VITESSE_MAX
+    // Compteur lissé : rattrape la cible en douceur, sans dépasser VITESSE_MAX.
+    // Les sécurités sont DANS la boucle, pour ne jamais rester bloqué :
+    // - plus de DELAI_IMMOBILE ms sans que le compteur avance → on file à 100 %
+    // - plus de DUREE_MAX ms au total → on file à 100 %
     useEffect(() => {
         let id;
-        const boucle = () => {
+        const debut = performance.now();
+        let dernierMouvement = debut;
+
+        const boucle = (maintenant) => {
+            if (!Number.isFinite(cibleRef.current)) cibleRef.current = 100;
+            if (maintenant - dernierMouvement > DELAI_IMMOBILE || maintenant - debut > DUREE_MAX) {
+                cibleRef.current = 100;
+            }
+
             const ecart = cibleRef.current - afficheRef.current;
             if (ecart > 0.01) {
                 const pas = Math.min(ecart * 0.06 + 0.05, VITESSE_MAX);
                 afficheRef.current = Math.min(cibleRef.current, afficheRef.current + pas);
                 setAffiche(afficheRef.current);
+                dernierMouvement = maintenant;
             }
             if (afficheRef.current >= 100) {
                 setPhase('eveil');
