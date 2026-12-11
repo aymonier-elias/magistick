@@ -5,6 +5,7 @@ import BackToTopBtn from "@/components/global/BackToTopBtn";
 import Header from "@/components/global/Header";
 import AuraSouris from "@/components/global/EffetSouris";
 import Hide from "@/components/global/Hide";
+import Footer from "@/components/global/Footer";
 
 // Style
 import "@/css/global.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
         <BackToTopBtn />
         <AuraSouris />
         {children}
+        <Footer />
       </body>
     </html>
   );
