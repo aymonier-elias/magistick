@@ -25,7 +25,7 @@ export default function QuantitePanier({ cle, quantite }) {
     return (
         <div className="quantitePanier">
             <button
-                type="button"
+                type="submit"
                 onClick={() => changer(quantite - 1)}
                 disabled={enCours || quantite <= 1}
                 aria-label="Diminuer la quantité"
