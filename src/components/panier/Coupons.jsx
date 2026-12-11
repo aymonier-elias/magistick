@@ -41,7 +41,7 @@ export function AjoutCoupon() {
 
     return (
         <form action={action}>
-            <Champ label="Code promo" name="code" placeholder="Ex : 4ER5A" required />
+            <Champ name="code" placeholder="Veuillez entrer le code de promotion" />
             <button type="submit" disabled={enCours}>
                 {enCours ? "Application..." : "Appliquer"}
             </button>

@@ -5,11 +5,10 @@
 /* Filtres à gauche, résultats à droite */
 .catalogue-corps {
     display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 24px;
+    grid-template-columns: clamp(200px, 18vw, 240px) 1fr;
+    gap: clamp(16px, 2vw, 24px);
     align-items: stretch;
-    margin-top: 20px;
-    margin: 20px 64px 0;
+    margin: 20px clamp(20px, 4.5vw, 64px) 0;
 }
 
 /* min-width : la grille peut rétrécir (sinon les canvas 3D l'élargissent) */
@@ -373,22 +372,51 @@
     margin: 20px 0;
 }
 
+/* Prix à gauche, note à droite */
 .carte-ligne {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
+    padding: 0 clamp(8px, 1.2vw, 18px);
+
+    .carte-prix {
+        margin-left: 0;
+        font-family: var(--titre);
+        letter-spacing: 0.02em;
+        color: var(--rose-clair);
+        font-size: clamp(15px, 1.25vw, 20px);
+        white-space: nowrap;
+    }
+
+    .carte-etoiles {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+        margin-right: 0;
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    .carte-etoiles svg,
+    .etoile {
+        width: clamp(22px, 1.05vw, 16px);
+        height: clamp(22px, 1.05vw, 16px);
+    }
 }
 
 /* ----- Carte produit ----- */
 
 .carte-produit {
     position: relative;
+    min-width: 0;
+    overflow: hidden;
+    /* Empêche tout débordement hors de la carte */
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 10px;
+    padding: clamp(8px, 1vw, 10px);
     background-color: var(--indigo);
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -404,12 +432,13 @@
 /* Badge de puissance en haut à gauche, par-dessus l'aperçu */
 .carte-badge {
     position: absolute;
-    top: 18px;
-    left: 18px;
+    top: clamp(10px, 1.1vw, 18px);
+    left: clamp(10px, 1.1vw, 18px);
     z-index: 1;
     border: 1px solid;
     border-radius: 32px;
-    padding: 3px 18px;
+    padding: 3px clamp(10px, 1.1vw, 18px);
+    font-size: clamp(0.75rem, 0.85vw, 0.92rem);
 
     color: var(--couleur-badge, var(--blanc));
     background-color: color-mix(in srgb, var(--couleur-badge, var(--blanc)) 14%, transparent);
@@ -417,10 +446,11 @@
 }
 
 .carte-nom {
-    font-size: 20px;
+    font-size: clamp(15px, 1.15vw, 20px);
+    line-height: 1.25;
     font-family: var(--texte);
     font-weight: bold;
-    margin-left: 18px;
+    margin: 4px clamp(8px, 1vw, 18px) 0;
 }
 
 /* Prix à gauche, note à droite */
@@ -428,24 +458,27 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 clamp(8px, 1vw, 18px);
 
     .carte-prix {
-        margin-left: 18px;
+        margin-left: 0;
         font-family: var(--titre);
         letter-spacing: 0.02em;
         color: var(--rose-clair);
-        font-size: clamp(16px, 1.3vw, 20px);
+        font-size: clamp(14px, 1.1vw, 20px);
         white-space: nowrap;
+        line-height: 1;
     }
 
     .carte-etoiles {
         display: inline-flex;
         align-items: center;
         gap: 2px;
-        margin-right: 8px;
-        transform: scale(0.78);
-        transform-origin: right center;
+        margin-right: 0;
         flex-shrink: 0;
+        transform: none;
     }
 }
 
@@ -465,8 +498,8 @@
 /* Ajout au panier / favoridepuis la carte (utilisateurs connectés) */
 .carte-favori {
     position: absolute;
-    top: 18px;
-    right: 18px;
+    top: clamp(12px, 1.3vw, 18px);
+    right: clamp(12px, 1.3vw, 18px);
     z-index: 2;
 }
 
@@ -483,14 +516,15 @@
 
 .carte-bouton-panier {
     display: block;
-    width: 95%;
-    padding: 10px 16px;
-    margin: 16px 0 16px 0;
+    width: calc(100% - clamp(16px, 2vw, 36px));
+    padding: clamp(8px, 0.7vw, 10px) 14px;
+    margin: 12px 0;
     border: none;
     border-radius: 32px;
     background: var(--rose);
     color: var(--nuit);
     font: inherit;
+    font-size: clamp(0.84rem, 0.92vw, 0.98rem);
     font-weight: bold;
     cursor: pointer;
 }
@@ -632,15 +666,15 @@
     transform: translateX(-132px);
 }
 
-/* Liens de pages, flèches et page active : pastilles rondes identiques */
+/* Pastilles rondes identiques pour tous les chiffres et les chevrons */
 .pagination a,
 .pagination .pagination-actuelle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 40px;
+    width: 40px;
     height: 40px;
-    padding: 0 12px;
+    padding: 0;
     border-radius: 50%;
     font-family: var(--texte);
     font-size: 0.95rem;
@@ -654,7 +688,7 @@
         box-shadow 0.25s ease;
 }
 
-/* Pages cliquables et flèches ← / → */
+/* Numéros cliquables et chevrons */
 .pagination a {
     background-color: var(--indigo);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -663,7 +697,13 @@
 
 .pagination a:hover {
     border-color: var(--rose);
+    color: var(--rose-clair);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.35);
     transform: translateY(-2px);
+}
+
+.pagination a.pagination-fleche {
+    margin: 0 4px;
 }
 
 /* Page active */
@@ -676,48 +716,44 @@
     cursor: default;
 }
 
-/* Points de suspension (…) */
-.pagination span:not(.pagination-actuelle) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 40px;
+/* Numéros non actifs : transparents et discrets */
+.pagination a:not(.pagination-fleche) {
+    background-color: transparent;
+    border-color: transparent;
     color: var(--gris);
-    font-weight: bold;
-    letter-spacing: 2px;
 }
 
-/* ----- Écrans étroits : filtres au-dessus, 2 puis 1 carte par ligne ----- */
-@media (max-width: 1320px) {
-    .catalogue-corps {
-        margin: 20px 32px 0;
-    }
+.pagination a:not(.pagination-fleche):hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: transparent;
+    color: var(--rose-clair);
+    box-shadow: none;
+    transform: translateY(-2px);
+}
 
+/* ----- Responsive ----- */
+@media (max-width: 1480px) {
     .catalogue-grille {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .carte-ligne .carte-etoiles {
+        transform: scale(0.25);
+        transform-origin: right center;
     }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
     .catalogue-grille {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
 
-@media (max-width: 900px) {
-    .catalogue-corps {
-        grid-template-columns: 1fr;
-        margin: 20px 24px 0;
+    .carte-nom {
+        font-size: 16px;
     }
 
-    .pagination {
-        transform: none;
-    }
-}
-
-@media (max-width: 560px) {
-    .catalogue-grille {
-        grid-template-columns: 1fr;
+    .carte-ligne .carte-prix {
+        font-size: 15px;
     }
 }

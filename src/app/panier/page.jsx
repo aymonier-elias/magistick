@@ -44,7 +44,7 @@ export default async function Panier() {
 
             <div className="panier">
                 <div className="panier-colonne-articles">
-                    <h2>Vos articles ({panier.items_count} article{panier.items_count > 1 ? "s" : ""})</h2>
+                    <h2>Vous avez {panier.items_count} article{panier.items_count > 1 ? "s" : ""} dans votre panier !</h2>
                     <ul className="panier-liste">
                         {panier.items.map((article) => (
                             <ArticlePanier key={article.id} article={article} unite={unite} />
@@ -69,42 +69,41 @@ export default async function Panier() {
                     </Link>
                 </div>
 
-                <div className="recapPanier aura-bordure">
-                    <h2>Récapitulatif</h2>
-                    <div className="recapTexte">
-                        <p>Sous-total</p>
-                        <p>{formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                <div className="panier-colonne-droite">
+                    <div className="recapPanier aura-bordure">
+                        <h2>Récapitulatif</h2>
+                        <div className="recapTexte">
+                            <p>Sous-total</p>
+                            <p>{formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                        </div>
+                        <p>Coupons actif</p>
+                        <ul className="coupons">
+                            {coupons.map((coupon) => (
+                                <li key={coupon.code} className="recapTexte">
+                                    <p>{coupon.code}</p>
+                                    <p>- {formatPrix(enEuros(coupon.totals.total_discount, coupon.totals.currency_minor_unit))}</p>
+                                </li>
+                            ))}
+                        </ul>
+                        <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                        {user ? <Link href={"/panier/order"}>Passer commande</Link> : <Link href={"/connexion"}>Se connectée</Link>}
+                        <div className="recapTexte">
+                            <p>Livraison</p>
+                            <p className="recap-livraison">Offerte</p>
+                        </div>
+                        <p className="recap-total">
+                            Total TTC : <span>{formatPrix(enEuros(panier.totals.total_price, unite))}</span>
+                        </p>
+                        {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
+                            (<Link href={"/connexion"} className="panier-bouton-principal">Se connecter</Link>)
+                        }
                     </div>
-                    <p>Coupons actif</p>
-                    <ul className="coupons">
-                        {coupons.map((coupon) => (
-                            <li key={coupon.code} className="recapTexte">
-                                <p>{coupon.code}</p>
-                                <p>- {formatPrix(enEuros(coupon.totals.total_discount, coupon.totals.currency_minor_unit))}</p>
-                            </li>
-                        ))}
-                    </ul>
-                    <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-                    {user ? <Link href={"/panier/order"}>Passer commande</Link> : <Link href={"/connexion"}>Se connectée</Link>}
-                    <div className="recapTexte">
-                        <p>Livraison</p>
-                        <p className="recap-livraison">Offerte</p>
-                    </div>
-                    <p className="recap-total">
-                        Total TTC : <span>{formatPrix(enEuros(panier.totals.total_price, unite))}</span>
-                    </p>
-                    {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
-                        (<Link href={"/connexion"} className="panier-bouton-principal">Se connecter</Link>)
-                    }
-                </div>
 
-                <div>
-                    <h2>Code promo ?</h2>
-                    <AjoutCoupon />
+                    <div className="codePromoPanier aura-bordure">
+                        <h2>Un code promo ?</h2>
+                        <AjoutCoupon />
+                    </div>
                 </div>
-                {coupons.map((coupon) => (
-                    <Coupons key={coupon.code} coupon={coupon} />
-                ))}
             </div>
         </div>
     );

@@ -13,15 +13,29 @@ import { X } from "lucide-react";
 
 // Couleurs pour les puissances différentes
 const COULEURS_BADGE = {
-    Apprenti: "#5CE3C6",
-    Adepte: "#7C8BFF",
-    Maître: "#9D3CC0",
-    Archimage: "#F4B860",
+    Apprenti: "#4ade80",
+    Adepte: "#38bdf8",
+    Maître: "#c084fc",
+    Archimage: "#fbbf24",
 };
+
+// Nettoyer la description car à cause de WP Woocommerce on a des balises autout qu'on ne veut pas
+const texteBrut = (html) =>
+    (html ?? "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&#8217;|&rsquo;/g, "'")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
 
 export default function ArticlePanier({ article, unite }) {
     const categorie = article.categories?.[0]?.name;
     const couleurBadge = COULEURS_BADGE[categorie] ?? "var(--blanc)";
+    const description = texteBrut(article.short_description || article.description);
+    const typeMagie =
+        article.attributs?.find((a) => a.name.toLowerCase().includes("magie"))?.terms?.[0]?.name ||
+        article.attributs?.find((a) => a.name.toLowerCase().includes("magie"))?.options?.[0];
 
     return (
         <li className="listePanier aura-bordure">
@@ -48,14 +62,27 @@ export default function ArticlePanier({ article, unite }) {
                     <div>
                         <h3>{article.name}</h3>
                     </div>
-                    <QuantitePanier cle={article.key} quantite={article.quantity} />
+                    {typeMagie && (
+                        <p className="listePanierTypeMagie">
+                            Type de magie : <span>{typeMagie}</span>
+                        </p>
+                    )}
+                    {description && (
+                        <p className="listePanierDescription">{description}</p>
+                    )}
                 </div>
+
                 <div className="listePanierInfosPrix">
-                    {formatPrix(enEuros(article.totals.line_total, unite))}
+                    <QuantitePanier cle={article.key} quantite={article.quantity} />
+                    <span>{formatPrix(enEuros(article.totals.line_total, unite))}</span>
                 </div>
-                <form action={retirerDuPanier.bind(null, article.key)}>
-                    <button type="submit">
-                        <X />
+
+                <form
+                    action={retirerDuPanier.bind(null, article.key)}
+                    className="listePanierSupprimer"
+                >
+                    <button type="submit" aria-label="Supprimer l'article">
+                        <X size={16} />
                     </button>
                 </form>
             </div>

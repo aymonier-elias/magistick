@@ -247,33 +247,34 @@ async function ResultatsProduits({ filtres, filtresCatalogue, page }) {
     );
 }
 
-// Pages numérotées (avec « … » s'il y en a beaucoup) et flèches précédent / suivant
+// Pages numérotées (avec « … » s'il y en a beaucoup) et chevrons précédent / suivant
 function Pagination({ page, totalPages, lienPage }) {
     if (totalPages <= 1) return null;
 
-    // 1 … 4 5 [6] 7 8 … 20
-    const numeros = [];
-    for (let n = 1; n <= totalPages; n++) {
-        if (n === 1 || n === totalPages || Math.abs(n - page) <= 2) numeros.push(n);
-        else if (numeros.at(-1) !== "…") numeros.push("…");
-    }
+    const numeros = Array.from({ length: totalPages }, (_, i) => i + 1);
 
     return (
         <nav className="pagination" aria-label="Pagination">
             {page > 1 && (
-                <Link href={lienPage(page - 1)} aria-label="Page précédente">←</Link>
+                <Link href={lienPage(page - 1)} aria-label="Page précédente" className="pagination-fleche">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </Link>
             )}
-            {numeros.map((n, i) =>
-                n === "…" ? (
-                    <span key={`ellipse-${i}`}>…</span>
-                ) : n === page ? (
+            {numeros.map((n) =>
+                n === page ? (
                     <span key={n} aria-current="page" className="pagination-actuelle">{n}</span>
                 ) : (
                     <Link key={n} href={lienPage(n)}>{n}</Link>
                 )
             )}
             {page < totalPages && (
-                <Link href={lienPage(page + 1)} aria-label="Page suivante">→</Link>
+                <Link href={lienPage(page + 1)} aria-label="Page suivante" className="pagination-fleche">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </Link>
             )}
         </nav>
     );

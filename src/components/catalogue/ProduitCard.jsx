@@ -12,7 +12,7 @@ const couleurs_puissance = {
     apprenti: "#4ade80",   // Vert (Commun)
     adepte: "#38bdf8",     // Bleu cyan (Rare)
     maitre: "#c084fc",     // Violet (Épique)
-    archimage: "#fbbf24",  // Or / Ambre (Légendaire)
+    archimage: "#fbbf24",  // Or (Légendaire)
 };
 
 // Carte produit du catalogue :

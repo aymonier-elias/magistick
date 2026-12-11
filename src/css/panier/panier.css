@@ -106,7 +106,7 @@
 
     h2 {
         margin: 0;
-        font-family: var(--titre);
+        font-family: var(--texte);
         font-size: 22px;
     }
 }
@@ -123,10 +123,6 @@
     align-items: baseline;
     gap: 10px;
     margin: 0;
-    font-family: var(--titre);
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: var(--blanc);
 }
 
 .panier-numero-section {
@@ -154,6 +150,7 @@
 /* ----- Carte d'un article dans le panier ----- */
 
 .listePanier {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 22px;
@@ -162,12 +159,11 @@
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 20px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    transition: transform 0.25s ease;
 }
 
 .listePanierImg {
     flex-shrink: 0;
-    width: 222px;
+    width: 164px;
     aspect-ratio: 1 / 1;
     border-radius: 16px;
     overflow: hidden;
@@ -209,8 +205,9 @@
     min-width: 0;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+    align-items: flex-end;
+    gap: 24px;
+    padding-right: 16px;
 
     button {
         display: inline-flex;
@@ -270,13 +267,53 @@
     }
 }
 
-/*Machin pour la quantité du produit (+ 1 etc*/
-.listePanierInfos form,
-.listePanierInfos>div:first-child>div:last-child {
+/* Colonne de gauche alignée avec le carré */
+.listePanierInfos>div:first-child {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+/* Boutons - et + */
+.quantitePanier button {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    margin-top: 4px;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(7, 5, 26, 0.65);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.quantitePanier button:hover:not(:disabled) {
+    border-color: var(--rose);
+    background-color: rgba(227, 92, 152, 0.18);
+    color: var(--rose-clair);
+}
+
+.quantitePanier button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(7, 5, 26, 0.3);
+    color: var(--gris);
+}
+
+.quantitePanier output {
+    font-family: var(--texte);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 20px;
+    text-align: center;
 }
 
 /*Mise en page interne de la colonne d'infos de l'article */
@@ -288,14 +325,109 @@
 }
 
 .listePanierInfosPrix {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
     margin-left: auto;
-    text-align: right;
-    font-family: var(--titre, var(--texte));
-    font-size: 1.35rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+
+    span {
+        font-family: var(--titre, var(--texte));
+        font-size: 22px;
+        color: var(--rose-clair);
+        white-space: nowrap;
+        line-height: 1.1;
+    }
+}
+
+/* Style du texte "Type de magie : ..." */
+.listePanierTypeMagie {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.listePanierTypeMagie span {
+    font-weight: 700;
     color: var(--rose-clair, #FFB5D6);
-    white-space: nowrap;
+}
+
+.listePanierDetails {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    h3 {
+        margin: 2px 0 0;
+        font-family: var(--titre);
+    }
+
+    .quantitePanier {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+}
+
+/* Colonne de droite : croix en haut à droite, prix centré */
+.listePanierDroite {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+/* Style joli de la croix dans le coin supérieur droit */
+.listePanierSupprimer button {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(7, 5, 26, 0.55);
+    color: var(--gris);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.listePanierSupprimer button:hover:not(:disabled) {
+    border-color: #ff5c7c;
+    background-color: rgba(255, 92, 124, 0.16);
+    color: #ff8ca3;
+    transform: rotate(90deg) scale(1.08);
+}
+
+.listePanierDescription {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--gris);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Lien retour catalogue en bas à gauche */
@@ -337,12 +469,19 @@
     transform: translateX(-4px);
 }
 
-/* ----- Colonne de droite : Récapitulatif ----- */
+/* ----- Colonne de droite (Récapitulatif + Code promo empilés) ----- */
 
-.recapPanier {
+.panier-colonne-droite {
     position: sticky;
     top: 96px;
-    /* Reste visible sous le header au défilement */
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.recapPanier {
+    position: relative;
+    top: auto;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -355,10 +494,8 @@
 
 .recapPanier h2 {
     margin: 0;
-    font-family: var(--titre, var(--texte));
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 22px;
 }
 
 .recap-details {
@@ -420,6 +557,193 @@
     text-shadow: 0 0 12px rgba(227, 92, 152, 0.3);
 }
 
+/* ----- Liste des coupons actifs dans le récapitulatif ----- */
+
+.recap-sous-titre {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gris);
+}
+
+.coupons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.coupon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 12px;
+    border-radius: 32px;
+    background-color: rgba(227, 92, 152, 0.14);
+    border: 1px solid rgba(227, 92, 152, 0.35);
+}
+
+.coupon p {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--rose-clair, #FFB5D6);
+    text-transform: uppercase;
+}
+
+.coupon button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--rose-clair, #FFB5D6);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.coupon button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.coupon button:hover:not(:disabled) {
+    background-color: rgba(255, 92, 124, 0.25);
+    color: #ff8ca3;
+}
+
+.recap-reduction {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #5CE3C6;
+}
+
+/* ----- Carte Code Promo (en dessous du récapitulatif) ----- */
+
+.codePromoPanier {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.codePromoPanier h2 {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 22px;
+}
+
+.codePromoPanier form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Style du champ texte généré par le composant <Champ /> */
+.codePromoPanier label {
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gris);
+    margin-bottom: 4px;
+    display: block;
+}
+
+.codePromoPanier input {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(7, 5, 26, 0.7);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.codePromoPanier input::placeholder {
+    color: rgba(255, 255, 255, 0.32);
+}
+
+.codePromoPanier input:focus {
+    border-color: var(--rose, #E35C98);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.28);
+}
+
+/* Bouton "Appliquer" */
+.codePromoPanier button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 32px;
+    background-color: var(--rose, #E35C98);
+    color: var(--nuit, #07051A);
+    font-family: var(--texte);
+    font-size: 0.98rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.codePromoPanier button[type="submit"]:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
+}
+
+.codePromoPanier button[type="submit"]:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.codePromoPanier button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Messages d'erreur et de confirmation */
+.codePromoPanier [role="alert"],
+.coupon [role="alert"] {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: rgba(255, 92, 124, 0.14);
+    border: 1px solid rgba(255, 92, 124, 0.35);
+    color: #ff8ca3;
+    font-size: 0.85rem;
+}
+
+.codePromoPanier [role="status"] {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background-color: rgba(92, 227, 198, 0.14);
+    border: 1px solid rgba(92, 227, 198, 0.35);
+    color: #5CE3C6;
+    font-size: 0.85rem;
+}
+
 /* Bouton principal (Passer commande / Se connecter / Explorer) */
 .panier-bouton-principal {
     display: inline-flex;
@@ -444,7 +768,7 @@
 
 .panier-bouton-principal:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(227, 92, 152, 0.6);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
 }
 
 .panier-bouton-principal:active {
