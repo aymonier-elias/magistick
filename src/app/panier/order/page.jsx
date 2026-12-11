@@ -36,7 +36,7 @@ export default async function Commande() {
     const client = user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
 
     // Montants de la Store API en centimes : convertis avec enEuros(montant, unite)
-    const unite = panier.totals.currency_minor_unit;
+    const montants = panier.montants;
     const coupons = panier.coupons ?? [];
 
     return (
@@ -46,36 +46,40 @@ export default async function Commande() {
 
             {/* Options de livraison calculées par WooCommerce pour l'adresse */}
             <ShippingZoneRadio livraison={panier.livraison} />
-            <div className="recapPanier">
+            <div className="recapPanier aura-bordure">
                 <h2>Récapitulatif</h2>
+
                 <div className="recapTexte">
-                    <p>Sous total ({panier.items_count} article{panier.items_count > 1 ? "s" : ""}) </p>
-                    {/* total_items : prix des articles, avant réduction */}
-                    <p>{formatPrix(enEuros(panier.totals.total_items, unite))}</p>
+                    <p>Sous-total</p>
+                    <p>{montants.sousTotal}</p>
                 </div>
 
-                {coupons.length > 0 && (
-                    <>
-                        <p>Coupons actifs</p>
-                        <ul className="coupons">
-                            {coupons.map((coupon) => (
-                                <li key={coupon.code} className="recapTexte">
-                                    <p>{coupon.code}</p>
-                                    <p>- {formatPrix(enEuros(coupon.totals.total_discount, coupon.totals.currency_minor_unit))}</p>
-                                </li>
-                            ))}
-                        </ul>
-                    </>
-                )}
+                <div className="reductioon">
+                    <div className="recapTexte">
+                        <p>Coupons actif</p>
+                        <p>- {montants.reduction}</p>
+                    </div>
+                    <ul className="coupons">
+                        {coupons.map((coupon) => (
+                            <li key={coupon.code}>
+                                {/* Pastille du code, avec la croix pour le retirer au survol */}
+                                <Coupons coupon={coupon} />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
 
-                <div className="recapTexte">
+                <div className='livrason recapTexte'>
                     <p>Livraison</p>
-                    <p>{panier.montants.livraison}</p>
+                    <p>{montants.livraison}</p>
                 </div>
 
-                {/* total_price : ce que le client paie, réductions et livraison comprises */}
-                <p>Total TTC : {panier.montants.total}</p>
-                <Link href="/panier">Modifier mon panier</Link>
+                <p className="recap-total">
+                    Total TTC: <span>{montants.total}</span>
+                </p>
+                {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
+                    (<Link href={"/connexion"} className="panier-bouton-principal">Se connecter</Link>)
+                }
             </div>
         </div>
     );
