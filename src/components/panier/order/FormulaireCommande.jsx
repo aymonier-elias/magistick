@@ -1,39 +1,148 @@
 "use client";
 
-// Formulaire d'adresse pour passer commande.
+// Formulaire d'adresse pour passer commande (livraison en France uniquement).
 // Pas besoin d'envoyer le panier : le serveur le retrouve grâce au cookie
 // panier_token, et WooCommerce recalcule lui-même les prix.
+//
+// Adresse : suggestions de la Base Adresse Nationale pendant la saisie.
+// Dès que code postal + ville sont connus, l'adresse est envoyée au panier
+// (enregistrerAdresse) : WooCommerce calcule les options de livraison.
 
 // React
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 
 // bdd
-import { passerCommande } from "@/bdd/panier/actions";
+import { enregistrerAdresse, passerCommande } from "@/bdd/panier/actions";
 
 // Composants
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
+// API Adresse (IGN / Géoplateforme) : gratuite, sans clé, France uniquement
+const API_ADRESSE = "https://data.geopf.fr/geocodage/search";
 
-export default function FormulaireCommande() {
+
+// client : adresse de facturation du client connecté (billing WooCommerce), pour pré-remplir.
+// aLivraison : le panier a déjà des options de livraison (adresse déjà envoyée).
+export default function FormulaireCommande({ client = {}, aLivraison = false }) {
     // passerCommande est une Server Action ('use server') : le navigateur
     // ne reçoit qu'une référence pour l'appeler, jamais son code ni les clés.
     const [etat, action, enCours] = useActionState(passerCommande, null);
+
+    // Champs d'adresse contrôlés : les suggestions doivent pouvoir les remplir
+    const [adresse, setAdresse] = useState(client.address_1 ?? "");
+    const [codePostal, setCodePostal] = useState(client.postcode ?? "");
+    const [ville, setVille] = useState(client.city ?? "");
+
+    const [suggestions, setSuggestions] = useState([]);
+    const [erreurAdresse, setErreurAdresse] = useState(null);
+    const [, demarrer] = useTransition();
+    const requete = useRef(null);
+    // Adresse venant d'une suggestion (ou du profil) : pas besoin de la rechercher
+    const [adresseConnue, setAdresseConnue] = useState(client.address_1 ?? "");
+
+    // Envoie l'adresse au panier pour calculer la livraison
+    const envoyerAdresse = (champs) => {
+        if (!/^\d{5}$/.test(champs.codePostal) || !champs.ville) return;
+        demarrer(async () => {
+            const resultat = await enregistrerAdresse(champs);
+            setErreurAdresse(resultat?.erreur ?? null);
+        });
+    };
+
+    // Adresse pré-remplie (client connecté) : on l'envoie une fois au chargement
+    useEffect(() => {
+        if (!aLivraison) envoyerAdresse({ adresse, codePostal, ville });
+        // Une seule fois, au montage
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Suggestions : 300 ms après la dernière frappe, à partir de 3 caractères
+    const rechercher = adresse.trim().length >= 3 && adresse !== adresseConnue;
+    useEffect(() => {
+        if (!rechercher) return;
+        const minuteur = setTimeout(async () => {
+            requete.current?.abort(); // annule la recherche précédente
+            requete.current = new AbortController();
+            try {
+                const url = `${API_ADRESSE}?index=address&limit=5&q=${encodeURIComponent(adresse)}`;
+                const reponse = await fetch(url, { signal: requete.current.signal });
+                const donnees = await reponse.json();
+                setSuggestions(donnees.features?.map((f) => f.properties) ?? []);
+            } catch (e) {
+                // Recherche annulée ou API indisponible : la saisie manuelle reste possible
+                if (e.name !== "AbortError") setSuggestions([]);
+            }
+        }, 300);
+        return () => clearTimeout(minuteur);
+    }, [adresse, rechercher]);
+
+    // Clic sur une suggestion : remplit les champs et calcule la livraison
+    const choisir = (s) => {
+        const champs = { adresse: s.name, codePostal: s.postcode, ville: s.city };
+        setAdresseConnue(champs.adresse);
+        setAdresse(champs.adresse);
+        setCodePostal(champs.codePostal);
+        setVille(champs.ville);
+        setSuggestions([]);
+        envoyerAdresse(champs);
+    };
+
+    // Saisie manuelle : envoi quand on quitte le code postal ou la ville
+    const finSaisie = () => envoyerAdresse({ adresse, codePostal, ville });
 
     return (
         <form action={action}>
             {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
 
-            <Champ label="E-Mail" name="email" type="email" required />
+            <Champ label="E-Mail" name="email" type="email" defaultValue={client.email ?? ""} required />
 
             <h3>Adresse</h3>
-            <Champ label="Nom" name="nom" autoComplete="family-name" required />
-            <Champ label="Prénom" name="prenom" autoComplete="given-name" required />
-            <Champ label="Adresse" name="adresse" autoComplete="address-line1" required />
-            <Champ label="Complément" name="complement" autoComplete="address-line2" />
-            <Champ label="Code Postal" name="codePostal" autoComplete="postal-code" required />
-            <Champ label="Ville" name="ville" autoComplete="address-level2" required />
-            <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" required />
-            {/* Pays : FR par défaut dans passerCommande (WooCommerce attend un code ISO) */}
+            <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name ?? ""} required />
+            <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name ?? ""} required />
+
+            <Champ
+                label="Adresse"
+                name="adresse"
+                autoComplete="address-line1"
+                value={adresse}
+                onChange={(e) => setAdresse(e.target.value)}
+                required
+            />
+            {rechercher && suggestions.length > 0 && (
+                <ul aria-label="Suggestions d'adresse">
+                    {suggestions.map((s) => (
+                        <li key={s.id}>
+                            <button type="button" onClick={() => choisir(s)}>{s.label}</button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <p>Suggestions : Base Adresse Nationale</p>
+
+            <Champ label="Complément" name="complement" autoComplete="address-line2" defaultValue={client.address_2 ?? ""} />
+            <Champ
+                label="Code Postal"
+                name="codePostal"
+                autoComplete="postal-code"
+                inputMode="numeric"
+                value={codePostal}
+                onChange={(e) => setCodePostal(e.target.value)}
+                onBlur={finSaisie}
+                required
+            />
+            <Champ
+                label="Ville"
+                name="ville"
+                autoComplete="address-level2"
+                value={ville}
+                onChange={(e) => setVille(e.target.value)}
+                onBlur={finSaisie}
+                required
+            />
+            {erreurAdresse ? <p role="alert">{erreurAdresse}</p> : null}
+
+            <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={client.phone ?? ""} required />
+            {/* Pays : toujours FR dans passerCommande (livraison en France uniquement) */}
 
             <BoutonPrincipal disabled={enCours}>
                 {enCours ? "Passage de la commande..." : "Passer commande"}

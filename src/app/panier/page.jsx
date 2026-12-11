@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { formatPrix } from "@/utils/format";
 
 // bdd
-import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
+import { getPanierDetailed } from "@/bdd/panier/panier";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 // Composants

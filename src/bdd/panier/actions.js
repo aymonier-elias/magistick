@@ -113,12 +113,36 @@ export async function retirerCoupon(code) {
 }
 
 // ---------------------------------------------------------------------------
+// Livraison
+// ---------------------------------------------------------------------------
+
+// Adresse de livraison (France) : WooCommerce calcule alors les options
+// de livraison disponibles (panier.livraison). Appelée par le formulaire de commande.
+export async function enregistrerAdresse({ adresse = '', codePostal = '', ville = '' } = {}) {
+  const postcode = String(codePostal).trim();
+  const city = String(ville).trim();
+  if (!/^\d{5}$/.test(postcode) || !city) return { erreur: 'Code postal ou ville invalide.' };
+
+  const adresseLivraison = { country: 'FR', postcode, city, address_1: String(adresse).trim() };
+  return executer('cart/update-customer', {
+    shipping_address: adresseLivraison,
+    billing_address: adresseLivraison,
+  });
+}
+
+// Choix d'une option de livraison (rate_id de panier.livraison.options)
+export async function choisirLivraison(packageId, rateId) {
+  if (!rateId) return { erreur: 'Choisissez une option de livraison.' };
+  return executer('cart/select-shipping-rate', { package_id: Number(packageId) || 0, rate_id: String(rateId) });
+}
+
+// ---------------------------------------------------------------------------
 // Commande
 // ---------------------------------------------------------------------------
 
 // Passer la commande (à utiliser avec useActionState).
 // Champs du formulaire : prenom, nom, email, telephone, adresse, complement,
-// codePostal, ville, pays (FR par défaut), note, paiement (cheque par défaut).
+// codePostal, ville, note, paiement (cheque par défaut). Pays : France uniquement.
 // En cas de succès : redirige vers /commande/confirmation?id=...&cle=...
 export async function passerCommande(etatPrecedent, formData) {
   const adresse = {
@@ -128,7 +152,7 @@ export async function passerCommande(etatPrecedent, formData) {
     address_2: texte(formData, 'complement'),
     postcode: texte(formData, 'codePostal'),
     city: texte(formData, 'ville'),
-    country: texte(formData, 'pays') || 'FR',
+    country: 'FR', // livraison en France uniquement
     phone: texte(formData, 'telephone'),
   };
   const email = texte(formData, 'email').toLowerCase();

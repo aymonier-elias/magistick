@@ -90,6 +90,8 @@ function calculerMontants(totals) {
 //   montants{ sousTotal, reduction, livraison, avantLivraison, total }
 //   items[].montant   : total de la ligne, avant les codes promo (line_subtotal)
 //   coupons[].reduction : réduction apportée par le code
+//   livraison{ packageId, options[{ id, nom, prix, choisie }] } : options de livraison
+//     calculées par WooCommerce pour l'adresse du panier (vide tant qu'aucune zone choisie)
 export async function getPanier() {
   // Pas de jeton = rien ajouté : inutile d'appeler WooCommerce, qui créerait
   // un nouveau panier vide (et une session) à chaque visite.
@@ -108,6 +110,21 @@ export async function getPanier() {
       ...coupon,
       reduction: formatPrix(enEuros(coupon.totals.total_discount, u) + enEuros(coupon.totals.total_discount_tax, u)),
     }));
+
+    // Un seul colis (package) : options de livraison du premier
+    const colis = panier.shipping_rates?.[0];
+    panier.livraison = {
+      packageId: colis?.package_id ?? 0,
+      options: (colis?.shipping_rates ?? []).map((option) => {
+        const taxes = enEuros(option.taxes, option.currency_minor_unit ?? u);
+        return {
+          id: option.rate_id,
+          nom: option.name,
+          prix: formatPrix(enEuros(option.price, option.currency_minor_unit ?? u) + taxes),
+          choisie: option.selected,
+        };
+      }),
+    };
 
     return panier;
   } catch (e) {
