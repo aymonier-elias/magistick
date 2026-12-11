@@ -11,20 +11,30 @@ import { useActionState } from "react";
 // bdd
 import { appliquerCoupon, retirerCoupon } from "@/bdd/panier/actions";
 
+// Utils (partagé serveur/client)
+import { formatPrix } from "@/utils/format";
+
 // Composants
 import { Champ } from "@/components/form/Champ";
 
 // icon
 import { X } from "lucide-react";
 
+// Pastille d'un code appliqué : la croix pour le retirer apparaît au survol
+// et au focus clavier (voir .coupon dans panier.css).
 export default function Coupons({ coupon }) {
     const [etat, action, enCours] = useActionState(() => retirerCoupon(coupon.code), null);
 
     return (
-        <form action={action} className="coupon">
-            <p>{coupon.code}</p>
-            <button type="submit" disabled={enCours} aria-label={`Retirer le code ${coupon.code}`}>
-                <X />
+        <form action={action} className={`coupon${enCours ? " retrait" : ""}`}>
+            <span className="coupon-code">{coupon.code}</span>
+            <button
+                type="submit"
+                className="coupon-retirer"
+                disabled={enCours}
+                aria-label={`Retirer le code ${coupon.code}`}
+            >
+                <X size={14} aria-hidden="true" />
             </button>
 
             {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}

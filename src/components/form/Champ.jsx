@@ -9,12 +9,13 @@ import { useState } from "react";
 import styles from "@/css/form/champs.module.css";
 
 
-// Champ texte / email / etc. avec son libellé
-export function Champ({ label, name, type = "text", autoComplete = name, required = false, placeholder = label}) {
+// Champ texte / email / etc. avec son libellé.
+// Les autres props (defaultValue, value, onChange, onBlur…) sont transmises à l'input.
+export function Champ({ label, name, type = "text", autoComplete = name, required = false, placeholder = label, ...reste }) {
     return (
         <label className={styles.champ}>
             {label} {required && '*'}
-            <input type={type} name={name} autoComplete={autoComplete} required={required} placeholder={placeholder}/>
+            <input type={type} name={name} autoComplete={autoComplete} required={required} placeholder={placeholder} {...reste} />
         </label>
     );
 }

@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { formatPrix } from '@/utils/format';
 
 // bdd
-import { getShippingZones } from '@/bdd/shipping/shipping';
 import { enEuros, getPanier } from '@/bdd/panier/panier';
+import { getUtilisateurConnecte } from '@/bdd/auth/session';
+import { getClientById } from '@/bdd/auth/clients';
 
 // Composants
 import FormulaireCommande from '@/components/panier/order/FormulaireCommande';
-import ShippingZones from '@/components/panier/order/ShippingZones';
+import ShippingZoneRadio from '@/components/panier/order/ShippingZoneRadio';
 
 // Style
 import '@/css/panier/order.css';
@@ -30,7 +31,9 @@ export default async function Commande() {
         );
     }
 
-    const zones = await getShippingZones();
+    // Client connecté : son adresse de facturation pré-remplit le formulaire
+    const user = await getUtilisateurConnecte();
+    const client = user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
 
     // Montants de la Store API en centimes : convertis avec enEuros(montant, unite)
     const unite = panier.totals.currency_minor_unit;
@@ -38,11 +41,11 @@ export default async function Commande() {
 
     return (
         <div className='formulairesShipping'>
-            {/* Formulaire d'informations client */}
-            <FormulaireCommande />
+            {/* Formulaire d'informations client (envoie l'adresse au panier) */}
+            <FormulaireCommande client={client} aLivraison={panier.livraison.options.length > 0} />
 
-            {/* Choix de zone de livraison composant ShippingZones + ShippingZoneRadio à l'intérieur */}
-            <ShippingZones zones={zones} />
+            {/* Options de livraison calculées par WooCommerce pour l'adresse */}
+            <ShippingZoneRadio livraison={panier.livraison} />
             <div className="recapPanier">
                 <h2>Récapitulatif</h2>
                 <div className="recapTexte">
@@ -65,8 +68,13 @@ export default async function Commande() {
                     </>
                 )}
 
-                {/* total_price : ce que le client paie, réductions comprises */}
-                <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                <div className="recapTexte">
+                    <p>Livraison</p>
+                    <p>{panier.montants.livraison}</p>
+                </div>
+
+                {/* total_price : ce que le client paie, réductions et livraison comprises */}
+                <p>Total TTC : {panier.montants.total}</p>
                 <Link href="/panier">Modifier mon panier</Link>
             </div>
         </div>

@@ -74,7 +74,7 @@ export default function ArticlePanier({ article, unite }) {
 
                 <div className="listePanierInfosPrix">
                     <QuantitePanier cle={article.key} quantite={article.quantity} />
-                    <span>{formatPrix(enEuros(article.totals.line_total, unite))}</span>
+                    {article.montant}
                 </div>
 
                 <form

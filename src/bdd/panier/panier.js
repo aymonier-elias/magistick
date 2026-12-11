@@ -14,6 +14,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { getProduitsParIds } from '../produits/produits';
 import { urlWordPress, optionsCookie } from '../utils';
+import { formatPrix } from '@/utils/format';
 
 const COOKIE = 'panier_token';
 const DUREE_COOKIE = 60 * 60 * 24 * 2; // 48 h, comme la session WooCommerce
@@ -62,17 +63,70 @@ async function enregistrerToken(token) {
 // Lecture (Server Components)
 // ---------------------------------------------------------------------------
 
+// Montants du panier, taxes comprises, déjà formatés pour l'affichage (« 75,00 € »).
+function calculerMontants(totals) {
+  const u = totals.currency_minor_unit;
+  // Somme d'un montant hors taxes et de ses taxes, en euros
+  const euros = (champ) => enEuros(totals[champ], u) + enEuros(totals[`${champ}_tax`], u);
+
+  const total = enEuros(totals.total_price, u);
+  const livraison = euros('total_shipping');
+
+  return {
+    sousTotal: formatPrix(euros('total_items')),       // articles, avant réduction
+    reduction: formatPrix(euros('total_discount')),    // codes promo
+    livraison: formatPrix(livraison),
+    avantLivraison: formatPrix(total - livraison),     // total sans la livraison, réductions comprises
+    total: formatPrix(total),                          // ce que paie le client
+  };
+}
+
 // Panier actuel, ou null s'il n'y en a pas encore (rien ajouté) ou en cas d'erreur.
 // Champs utiles : items_count, items[{ key, id, name, quantity, sku, prices, totals }],
 // totals{ total_items, total_shipping, total_tax, total_price, currency_minor_unit },
-// coupons, shipping_rates, errors. Les montants sont en centimes (voir enEuros).
+// coupons, shipping_rates, errors. Les montants de la Store API sont en centimes (voir enEuros).
+//
+// Ajoutés pour l'affichage, déjà formatés en euros (« 75,00 € », utilisables dans un composant client) :
+//   montants{ sousTotal, reduction, livraison, avantLivraison, total }
+//   items[].montant   : total de la ligne, avant les codes promo (line_subtotal)
+//   coupons[].reduction : réduction apportée par le code
+//   livraison{ packageId, options[{ id, nom, prix, choisie }] } : options de livraison
+//     calculées par WooCommerce pour l'adresse du panier (vide tant qu'aucune zone choisie)
 export async function getPanier() {
   // Pas de jeton = rien ajouté : inutile d'appeler WooCommerce, qui créerait
   // un nouveau panier vide (et une session) à chaque visite.
   if (!(await cookies()).get(COOKIE)?.value) return null;
 
   try {
-    return (await storeApi('cart')).data;
+    const panier = (await storeApi('cart')).data;
+    const u = panier.totals.currency_minor_unit;
+
+    panier.montants = calculerMontants(panier.totals);
+    panier.items = panier.items.map((article) => ({
+      ...article,
+      montant: formatPrix(enEuros(article.totals.line_subtotal, u) + enEuros(article.totals.line_subtotal_tax, u)),
+    }));
+    panier.coupons = (panier.coupons ?? []).map((coupon) => ({
+      ...coupon,
+      reduction: formatPrix(enEuros(coupon.totals.total_discount, u) + enEuros(coupon.totals.total_discount_tax, u)),
+    }));
+
+    // Un seul colis (package) : options de livraison du premier
+    const colis = panier.shipping_rates?.[0];
+    panier.livraison = {
+      packageId: colis?.package_id ?? 0,
+      options: (colis?.shipping_rates ?? []).map((option) => {
+        const taxes = enEuros(option.taxes, option.currency_minor_unit ?? u);
+        return {
+          id: option.rate_id,
+          nom: option.name,
+          prix: formatPrix(enEuros(option.price, option.currency_minor_unit ?? u) + taxes),
+          choisie: option.selected,
+        };
+      }),
+    };
+
+    return panier;
   } catch (e) {
     console.error('Erreur lecture panier :', e);
     return null;

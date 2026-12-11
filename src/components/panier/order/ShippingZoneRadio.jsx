@@ -1,36 +1,46 @@
 "use client"
 
+// Options de livraison calculées par WooCommerce pour le panier (panier.livraison).
+// Choisir une option l'enregistre dans le panier : la page se rafraîchit avec le nouveau total.
+
 // React
-import { useState, useEffect } from "react";
+import { useState, useTransition } from "react";
 
 // bdd
-import { getZoneMethods } from "@/bdd/shipping/shipping";
+import { choisirLivraison } from "@/bdd/panier/actions";
 
 
-export default function ShippingZoneRadio({ id }) {
-    const [methodes, setMethodes] = useState([]);
+export default function ShippingZoneRadio({ livraison }) {
+    const [erreur, setErreur] = useState(null);
+    const [enCours, demarrer] = useTransition();
 
-    useEffect(() => {
-        if (id === null) return;
-        let annule = false;
+    if (!livraison?.options.length) {
+        return <p>Entrez votre adresse pour voir les options de livraison.</p>;
+    }
 
-        async function charger() {
-            const data = await getZoneMethods(id);
-            if (!annule) setMethodes(data ?? []);
-        }
-        charger();
-
-        return () => { annule = true; };
-    }, [id]);
+    const choisir = (rateId) => {
+        demarrer(async () => {
+            const resultat = await choisirLivraison(livraison.packageId, rateId);
+            setErreur(resultat?.erreur ?? null);
+        });
+    };
 
     return (
-        <div className="methodeZone">
-            {methodes.map((m) => (
-                <label key={m.instance_id}>
-                    {m.title}
-                    <input name="methode" type="radio" value={m.instance_id} />
+        <fieldset disabled={enCours}>
+            <legend>Mode de livraison</legend>
+            {livraison.options.map((option) => (
+                <label key={option.id}>
+                    <input
+                        name="methode"
+                        type="radio"
+                        value={option.id}
+                        checked={option.choisie}
+                        onChange={() => choisir(option.id)}
+                    />
+                    {option.nom} : {option.prix}
                 </label>
             ))}
-        </div>
+            {erreur ? <p role="alert">{erreur}</p> : null}
+        </fieldset>
     );
 }
