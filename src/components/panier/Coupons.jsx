@@ -1,0 +1,53 @@
+'use client';
+
+// Codes promo du panier :
+// - Coupons (par défaut) : un code appliqué, avec son bouton pour le retirer ;
+// - AjoutCoupon : le formulaire pour appliquer un nouveau code.
+// Les Server Actions revalident la page, qui se réaffiche avec les nouveaux totaux.
+
+// React
+import { useActionState } from "react";
+
+// bdd
+import { appliquerCoupon, retirerCoupon } from "@/bdd/panier/actions";
+
+// Composants
+import { Champ } from "@/components/form/Champ";
+
+// icon
+import { X } from "lucide-react";
+
+export default function Coupons({ coupon }) {
+    const [etat, action, enCours] = useActionState(() => retirerCoupon(coupon.code), null);
+
+    return (
+        <form action={action} className="coupon">
+            <p>{coupon.code}</p>
+            <button type="submit" disabled={enCours} aria-label={`Retirer le code ${coupon.code}`}>
+                <X />
+            </button>
+
+            {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
+        </form>
+    );
+}
+
+export function AjoutCoupon() {
+    // useActionState appelle (etatPrecedent, formData) : on transmet le formulaire
+    const [etat, action, enCours] = useActionState(
+        (_etatPrecedent, formData) => appliquerCoupon(formData),
+        null
+    );
+
+    return (
+        <form action={action}>
+            <Champ label="Code promo" name="code" placeholder="Ex : 4ER5A" required />
+            <button type="submit" disabled={enCours}>
+                {enCours ? "Application..." : "Appliquer"}
+            </button>
+
+            {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
+            {etat?.panier ? <p role="status">Code promo appliqué !</p> : null}
+        </form>
+    );
+}

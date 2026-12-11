@@ -2,10 +2,14 @@ import { formatPrix } from "@/utils/format";
 
 // bdd
 import { enEuros } from "@/bdd/panier/panier";
+import { retirerDuPanier } from "@/bdd/panier/actions";
 
 // Composants
 import QuantitePanier from "./QuantitePanier";
 import Apercu3D from "../catalogue/Apercu3D";
+
+// Icon
+import { X } from "lucide-react";
 
 
 export default function ArticlePanier({ article, unite }) {
@@ -34,6 +38,11 @@ export default function ArticlePanier({ article, unite }) {
                 <div className="listePanierInfosPrix">
                     {formatPrix(enEuros(article.totals.line_total, unite))}
                 </div>
+                <form action={retirerDuPanier.bind(null, article.key)}>
+                    <button type="submit">
+                        <X />
+                    </button>
+                </form>
             </div>
         </li>
     );

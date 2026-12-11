@@ -3,14 +3,15 @@ import { formatPrix } from "@/utils/format";
 
 // bdd
 import { enEuros, getPanierDetailed } from "@/bdd/panier/panier";
+import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 // Composants
 import ArticlePanier from "@/components/panier/ArticlePanier";
 import Hero from "@/components/global/Hero";
+import Coupons, { AjoutCoupon } from "@/components/panier/Coupons";
 
 // Style
 import '@/css/panier/panier.css';
-import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 
 export const metadata = {
@@ -27,6 +28,7 @@ export default async function Panier() {
     }
 
     const unite = panier.totals.currency_minor_unit;
+    const coupons = panier.coupons;
 
     return (
         <div>
@@ -54,16 +56,28 @@ export default async function Panier() {
                         <p>Sous total ({panier.items_count} article{panier.items_count > 1 ? "s" : ""}) </p>
                         <p>{formatPrix(enEuros(panier.totals.total_price, unite))}</p>
                     </div>
-                    <div className="recapTexte">
-                        <p>Livraison</p>
-                        <p>Offerte</p>
-                    </div>
+                    <p>Coupons actif</p>
+                    <ul className="coupons">
+                        {coupons.map((coupon) => (
+                            <li key={coupon.code} className="recapTexte">
+                                <p>{coupon.code}</p>
+                                <p>- {formatPrix(enEuros(coupon.totals.total_discount, coupon.totals.currency_minor_unit))}</p>
+                            </li>
+                        ))}
+                    </ul>
                     <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
                     {user ? <Link href={"/panier/order"}>Passer commande</Link> : <Link href={"/connexion"}>Se connectée</Link>}
-                    
                 </div>
+
+                <div>
+                    <h2>Code promo ?</h2>
+                    <AjoutCoupon />
+                </div>
+                {coupons.map((coupon) => (
+                    <Coupons key={coupon.code} coupon={coupon} />
+                ))}
             </div>
-            
+
             <Link href={"/catalogue"}>Continuer vos achats ?</Link>
         </div>
     );

@@ -41,10 +41,12 @@ export default function RootLayout({ children }) {
 
         <BackToTopBtn />
         <AuraSouris />
-        
+
         {children}
 
-        <Footer />
+        <Hide chemins={["/connexion"]}>
+          <Footer />
+        </Hide>
       </body>
     </html>
   );

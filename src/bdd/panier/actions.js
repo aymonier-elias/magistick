@@ -100,7 +100,9 @@ export async function retirerDuPanier(cle) {
 }
 
 // Appliquer / retirer un code promo (créé dans WooCommerce > Marketing > Codes promo)
-export async function appliquerCoupon(code) {
+// Avec un formulaire, le code est lu dans le champ « code ».
+export async function appliquerCoupon(codeOuFormData) {
+  const code = codeOuFormData instanceof FormData ? codeOuFormData.get('code') : codeOuFormData;
   const valeur = String(code ?? '').trim();
   if (!valeur) return { erreur: 'Saisissez un code promo.' };
   return executer('cart/apply-coupon', { code: valeur });
