@@ -182,5 +182,5 @@ export async function passerCommande(etatPrecedent, formData) {
   // WooCommerce a vidé ce panier : on oublie son jeton
   await oublierPanier();
   revalidatePath('/', 'layout');
-  redirect(`/commande/confirmation?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
+  redirect(`/panier/paiment?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
 }
