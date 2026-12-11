@@ -30,6 +30,7 @@ export default async function Panier() {
 
     const unite = panier.totals.currency_minor_unit;
     const coupons = panier.coupons;
+    const montants = panier.montants;
 
     return (
         <div>
@@ -71,27 +72,29 @@ export default async function Panier() {
 
                 <div className="recapPanier aura-bordure">
                     <h2>Récapitulatif</h2>
+
                     <div className="recapTexte">
                         <p>Sous-total</p>
-                        <p>{formatPrix(enEuros(panier.totals.total_price, unite))}</p>
+                        <p>{montants.sousTotal}</p>
                     </div>
-                    <p>Coupons actif</p>
-                    <ul className="coupons">
-                        {coupons.map((coupon) => (
-                            <li key={coupon.code} className="recapTexte">
-                                <p>{coupon.code}</p>
-                                <p>- {formatPrix(enEuros(coupon.totals.total_discount, coupon.totals.currency_minor_unit))}</p>
-                            </li>
-                        ))}
-                    </ul>
-                    <p>Total TTC : {formatPrix(enEuros(panier.totals.total_price, unite))}</p>
-                    {user ? <Link href={"/panier/order"}>Passer commande</Link> : <Link href={"/connexion"}>Se connectée</Link>}
-                    <div className="recapTexte">
-                        <p>Livraison</p>
-                        <p className="recap-livraison">Offerte</p>
+
+                    <div className="reductioon">
+                        <div className="recapTexte">
+                            <p>Coupons actif</p>
+                            <p>- {montants.reduction}</p>
+                        </div>
+                        <ul className="coupons">
+                            {coupons.map((coupon) => (
+                                <li key={coupon.code}>
+                                    {/* Pastille du code, avec la croix pour le retirer au survol */}
+                                    <Coupons coupon={coupon} />
+                                </li>
+                            ))}
+                        </ul>
                     </div>
+
                     <p className="recap-total">
-                        Total TTC : <span>{formatPrix(enEuros(panier.totals.total_price, unite))}</span>
+                        Total : <span>{montants.avantLivraison}</span>
                     </p>
                     {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
                         (<Link href={"/connexion"} className="panier-bouton-principal">Se connecter</Link>)
@@ -102,9 +105,6 @@ export default async function Panier() {
                     <h2>Code promo ?</h2>
                     <AjoutCoupon />
                 </div>
-                {coupons.map((coupon) => (
-                    <Coupons key={coupon.code} coupon={coupon} />
-                ))}
             </div>
         </div>
     );

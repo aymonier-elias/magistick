@@ -51,7 +51,7 @@ export default function ArticlePanier({ article, unite }) {
                     <QuantitePanier cle={article.key} quantite={article.quantity} />
                 </div>
                 <div className="listePanierInfosPrix">
-                    {formatPrix(enEuros(article.totals.line_total, unite))}
+                    {article.montant}
                 </div>
                 <form action={retirerDuPanier.bind(null, article.key)}>
                     <button type="submit">

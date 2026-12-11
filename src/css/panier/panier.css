@@ -478,3 +478,70 @@
 }
 
 /* Responsive à mettre */
+/* ----- Codes promo appliqués : croix visible au survol ----- */
+
+.recapPanier .coupons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.coupon {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--bordure-douce);
+    border-radius: 6px;
+    color: var(--gris);
+    font-size: 0.85rem;
+}
+
+/* Croix repliée (largeur 0) : elle se déplie au survol, le cadre s'élargit avec.
+   display: none ne s'anime pas et rendrait le bouton inaccessible au clavier. */
+.coupon-retirer {
+    display: inline-flex;
+    width: 0;
+    margin-left: 0;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0;
+    transition: width 0.2s ease, margin-left 0.2s ease, opacity 0.2s ease;
+}
+
+.coupon:hover .coupon-retirer,
+.coupon:focus-within .coupon-retirer {
+    width: 14px;
+    margin-left: 6px;
+    opacity: 1;
+}
+
+.coupon-retirer:hover {
+    color: var(--rose);
+}
+
+.coupon.retrait {
+    opacity: 0.5;
+}
+
+/* Écrans tactiles (pas de survol) : la croix reste visible */
+@media (hover: none) {
+    .coupon-retirer {
+        width: 14px;
+        margin-left: 6px;
+        opacity: 1;
+    }
+}
+
+/* Sans animation si l'utilisateur l'a demandé dans son système */
+@media (prefers-reduced-motion: reduce) {
+    .coupon-retirer {
+        transition: none;
+    }
+}
