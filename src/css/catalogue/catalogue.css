@@ -367,10 +367,18 @@
     position: relative;
     cursor: pointer;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
     row-gap: 28px;
     margin: 20px 0;
+}
+
+.carte-ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
 }
 
 /* ----- Carte produit ----- */
@@ -422,13 +430,12 @@
     align-items: center;
 
     .carte-prix {
-        font-size: 18px;
         margin-left: 18px;
-
-        font-family: var(--titre, var(--texte));
-        font-size: 20px;
+        font-family: var(--titre);
         letter-spacing: 0.02em;
         color: var(--rose-clair);
+        font-size: clamp(16px, 1.3vw, 20px);
+        white-space: nowrap;
     }
 
     .carte-etoiles {
@@ -436,8 +443,9 @@
         align-items: center;
         gap: 2px;
         margin-right: 8px;
-        transform: scale(0.82);
+        transform: scale(0.78);
         transform-origin: right center;
+        flex-shrink: 0;
     }
 }
 
@@ -488,10 +496,11 @@
 }
 
 .carte-bouton-favori {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 12px;
+    padding: 12px;
     border: none;
     border-radius: 32px;
     background: var(--nuit);
@@ -680,14 +689,30 @@
 }
 
 /* ----- Écrans étroits : filtres au-dessus, 2 puis 1 carte par ligne ----- */
+@media (max-width: 1320px) {
+    .catalogue-corps {
+        margin: 20px 32px 0;
+    }
+
+    .catalogue-grille {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1024px) {
+    .catalogue-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 @media (max-width: 900px) {
     .catalogue-corps {
         grid-template-columns: 1fr;
+        margin: 20px 24px 0;
     }
 
-    .catalogue-grille {
-        grid-template-columns: repeat(2, 1fr);
+    .pagination {
+        transform: none;
     }
 }
 
