@@ -80,7 +80,7 @@ export default async function Panier() {
 
                         <div className="reductioon">
                             <div className="recapTexte">
-                                <p>Coupons actif</p>
+                                <p>Coupons actifs</p>
                                 <p>- {montants.reduction}</p>
                             </div>
                             <ul className="coupons">

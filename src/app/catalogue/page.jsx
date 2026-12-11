@@ -71,6 +71,7 @@ export default async function Produits({ searchParams }) {
                     <input
                         type="search"
                         name="recherche"
+                        autoComplete="off"
                         defaultValue={filtres.recherche}
                         placeholder="Rechercher un produit..."
                         aria-label="Rechercher un produit"
