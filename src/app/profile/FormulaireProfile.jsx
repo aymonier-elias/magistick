@@ -1,8 +1,8 @@
 "use client";
 
-// Formulaire d'adresse pour passer commande.
-// Pas besoin d'envoyer le panier : le serveur le retrouve grâce au cookie
-// panier_token, et WooCommerce recalcule lui-même les prix.
+// Formulaire de modification du profil (prénom, nom, email).
+// Les champs sont pré-remplis avec les valeurs actuelles ; un champ vidé
+// n'est pas envoyé et garde sa valeur enregistrée (voir updateProfil).
 
 // React
 import { useActionState } from "react";
@@ -14,21 +14,22 @@ import { updateProfil } from "@/bdd/auth/profile";
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
 
-export default function FormProfile({user}) {
-    // passerCommande est une Server Action ('use server') : le navigateur
-    // ne reçoit qu'une référence pour l'appeler, jamais son code ni les clés.
+export default function FormulaireProfile({ user }) {
+    // updateProfil est une Server Action : elle modifie toujours le client
+    // de la session, jamais un ID venant du formulaire.
     const [etat, action, enCours] = useActionState(updateProfil, null);
 
     return (
         <form action={action}>
-            {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
+            <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={user.first_name} />
+            <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={user.last_name} />
+            <Champ label="E-Mail" name="email" type="email" defaultValue={user.email} />
 
-            <Champ label="Prénom" name="prenom" autoComplete="given-name" placeholder={user.first_name}/>
-            <Champ label="Nom" name="nom" autoComplete="family-name" placeholder={user.last_name}/>
-            <Champ label="E-Mail" name="email" type="email" placeholder={user.email}/>
+            {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
+            {etat?.message ? <p role="status">{etat.message}</p> : null}
 
             <BoutonPrincipal disabled={enCours}>
-                {enCours ? "Mise à jour..." : "Mettre a jour"}
+                {enCours ? "Mise à jour..." : "Mettre à jour"}
             </BoutonPrincipal>
         </form>
     );

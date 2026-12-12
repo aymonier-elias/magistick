@@ -10,7 +10,6 @@ import { getUtilisateurConnecte } from '../auth/session';
 import { getProduitsParIds } from '../produits/produits';
 import { wc } from '../woocommerce';
 import { formatPrix } from '@/utils/format';
-import favoris from '@/app/favoris/page';
 
 const CLE = 'favoris';
 
