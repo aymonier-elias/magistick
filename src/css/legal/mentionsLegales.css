@@ -1,0 +1,394 @@
+/* =========================================================================
+   Page Mentions Légales — cartes indigo nuit, aura-bordure et accents rose
+   ========================================================================= */
+
+.mentions-conteneur {
+    max-width: 1120px;
+    margin: 36px auto 80px;
+    padding: 0 clamp(16px, 4.5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* Bandeau d'avertissement (Projet scolaire) */
+
+.mentions-avertissement {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.mentions-badge {
+    flex-shrink: 0;
+    color: var(--rose);
+    font-family: var(--texte);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mentions-avertissement p {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--blanc);
+}
+
+/* Grille des sections */
+
+.mentions-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.mentions-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 26px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Carte pleine largeur */
+.mentions-carte-large {
+    grid-column: 1 / -1;
+}
+
+.mentions-carte h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--titre, var(--texte));
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--blanc);
+}
+
+.mentions-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: var(--rose);
+    font-family: var(--texte);
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* Listes clé / valeur */
+
+.mentions-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mentions-liste li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.mentions-cle {
+    font-family: var(--texte);
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rose-clair);
+}
+
+.mentions-valeur {
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: var(--blanc);
+}
+
+/* Paragraphes et liens */
+
+.mentions-texte {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.mentions-lien {
+    width: fit-content;
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--rose);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(227, 92, 152, 0.45);
+    transition: color 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.mentions-lien:hover {
+    color: var(--rose, #E35C98);
+    border-color: var(--rose, #E35C98);
+}
+
+/* Animation effet grimoire */
+
+.mentions-carte,
+.mentions-avertissement,
+.sceau-carte {
+    --souris-x: 50%;
+    --souris-y: 50%;
+    overflow: hidden;
+}
+
+.mentions-carte::after,
+.mentions-avertissement::after,
+.sceau-carte::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(400px circle at var(--souris-x) var(--souris-y),
+            rgba(227, 92, 152, 0.28),
+            rgba(157, 60, 192, 0.1) 45%,
+            transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mentions-carte:hover::after,
+.mentions-avertissement:hover::after,
+.sceau-carte:hover::after {
+    opacity: 1;
+}
+
+/* ----- Sceau du Pacte interactif ----- */
+
+.sceau-zone {
+    margin-top: 12px;
+}
+
+.sceau-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 36px 24px;
+    border-radius: 22px;
+    background: radial-gradient(circle at 50% 45%,
+            rgba(38, 22, 92, 0.95) 0%,
+            rgba(13, 13, 48, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sceau-surtitre {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rose);
+}
+
+/* Bouton circulaire contenant le SVG runique */
+.sceau-bouton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 148px;
+    height: 148px;
+    margin: 6px 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(227, 92, 152, 0.45);
+    background: radial-gradient(circle, rgba(227, 92, 152, 0.18) 0%, rgba(7, 5, 26, 0.88) 75%);
+    color: var(--rose-clair, #FFB5D6);
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(227, 92, 152, 0.25);
+    transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease;
+}
+
+.sceau-bouton:hover {
+    transform: scale(1.07);
+    border-color: var(--rose, #E35C98);
+    color: var(--rose, #E35C98);
+    box-shadow: 0 0 36px rgba(227, 92, 152, 0.6);
+}
+
+.sceau-bouton:active {
+    transform: scale(0.94);
+}
+
+/* État activé (Pacte scellé) */
+.sceau-bouton.scelle {
+    border-color: var(--rose, #E35C98);
+    color: var(--rose, #E35C98);
+    background: radial-gradient(circle, rgba(227, 92, 152, 0.38) 0%, rgba(18, 10, 48, 0.94) 75%);
+    box-shadow:
+        0 0 34px rgba(227, 92, 152, 0.85),
+        inset 0 0 22px rgba(227, 92, 152, 0.55);
+}
+
+.sceau-bouton.scelle .sceau-cristal {
+    fill: var(--rose, #E35C98);
+    filter: drop-shadow(0 0 10px var(--rose, #E35C98));
+}
+
+/* Onde circulaire rose qui s'étend et disparaît au clic */
+.sceau-onde {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid var(--rose, #E35C98);
+    box-shadow: 0 0 18px var(--rose, #E35C98);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sceau-bouton.scelle .sceau-onde {
+    animation: sceauOndeChoc 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Rotations fiables des anneaux SVG (transform-box: view-box) */
+.sceau-svg {
+    width: 124px;
+    height: 124px;
+    filter: drop-shadow(0 0 8px rgba(227, 92, 152, 0.5));
+}
+
+.sceau-anneau-externe {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: rotationDroite 24s linear infinite;
+}
+
+.sceau-etoile {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: rotationGauche 32s linear infinite;
+}
+
+.sceau-bouton:hover .sceau-anneau-externe,
+.sceau-bouton.scelle .sceau-anneau-externe {
+    animation-duration: 8s;
+}
+
+.sceau-bouton:hover .sceau-etoile,
+.sceau-bouton.scelle .sceau-etoile {
+    animation-duration: 10s;
+}
+
+.sceau-titre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--titre);
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.sceau-description {
+    max-width: 540px;
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    line-height: 1.65;
+
+}
+
+@keyframes rotationDroite {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rotationGauche {
+    from {
+        transform: rotate(360deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes sceauOndeChoc {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+/* Responsive (Tablette & Mobile) */
+
+@media (max-width: 820px) {
+    .mentions-grille {
+        grid-template-columns: 1fr;
+    }
+
+    .mentions-avertissement {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 560px) {
+    .mentions-conteneur {
+        margin: 24px auto 56px;
+        gap: 18px;
+    }
+
+    .mentions-carte {
+        padding: 20px 18px;
+    }
+}
