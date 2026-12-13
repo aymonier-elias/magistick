@@ -6,11 +6,11 @@ import { deconnexion } from "@/bdd/auth/actions";
 import { OPTIONS_ACCESSIBILITE } from "@/bdd/accessibilite/accessibilite";
 
 // Composants
-import FormulaireProfile from "./FormulaireProfile";
-import FormulaireMotDePasse from "./FormulaireMotDePasse";
-import FormulaireAccessibilite from "./FormulaireAccessibilite";
-import FormulaireSuppression from "./FormulaireSuppression";
-import { EnteteCarte } from "./commun";
+import FormulaireProfile from "@/components/profile/parametres/FormulaireProfile";
+import FormulaireMotDePasse from "@/components/profile/parametres/FormulaireMotDePasse";
+import FormulaireAccessibilite from "@/components/profile/parametres/FormulaireAccessibilite";
+import FormulaireSuppression from "@/components/profile/parametres/FormulaireSuppression";
+import { EnteteCarte } from "@/components/profile/commun";
 
 
 export default function Parametres({ client, accessibilite }) {

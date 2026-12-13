@@ -8,9 +8,9 @@ import Link from "next/link";
 import { annulerCommande, recommander } from "@/bdd/commandes/actions";
 
 // Composants
-import BoutonActionCommande from "./BoutonActionCommande";
-import TriCommandes from "./TriCommandes";
-import { EnteteCarte, Statut, STATUTS, STATUTS_ANNULABLES, TRIS_COMMANDES, dateCourte } from "./commun";
+import BoutonActionCommande from "@/components/profile/commandes/BoutonActionCommande";
+import TriCommandes from "@/components/profile/commandes/TriCommandes";
+import { EnteteCarte, Statut, STATUTS, STATUTS_ANNULABLES, TRIS_COMMANDES, dateCourte } from "@/components/profile/commun";
 
 // Utils
 import { formatPrix } from "@/utils/format";
@@ -132,6 +132,16 @@ function Commande({ commande }) {
                     <BoutonActionCommande action={recommander.bind(null, commande.id)} enCoursTexte="Ajout au panier...">
                         Commander à nouveau
                     </BoutonActionCommande>
+                    {/* Pas encore payée : reprendre le paiement. La clé (order_key)
+                        prouve à la page de paiement que la commande est bien la sienne. */}
+                    {STATUTS_ANNULABLES.includes(commande.status) ? (
+                        <Link
+                            href={`/panier/paiment?id=${commande.id}&cle=${encodeURIComponent(commande.order_key)}`}
+                            className="profil-bouton"
+                        >
+                            Payer
+                        </Link>
+                    ) : null}
                 </div>
             </div>
         </div>

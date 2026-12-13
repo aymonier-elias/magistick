@@ -10,7 +10,7 @@ import { getProduitsParIds } from "@/bdd/produits/produits";
 
 // Composants
 import Apercu3D from "@/components/catalogue/Apercu3D";
-import { EnteteCarte, Statut, STATUTS_EN_COURS, dateCourte } from "./commun";
+import { EnteteCarte, Statut, STATUTS_EN_COURS, dateCourte } from "@/components/profile/commun";
 
 // Utils
 import { formatPrix } from "@/utils/format";
