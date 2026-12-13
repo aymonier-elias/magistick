@@ -72,7 +72,7 @@ export default function UserCard({ user }) {
                     <Link href="/profile" className={styles.item} onClick={fermer}>
                         <User size={16} aria-hidden="true" /> Mon profil
                     </Link>
-                    <Link href="/profile" className={styles.item} onClick={fermer}>
+                    <Link href="/profile?onglet=parametres" className={styles.item} onClick={fermer}>
                         <Settings size={16} aria-hidden="true" /> Paramètres
                     </Link>
 

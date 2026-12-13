@@ -8,6 +8,9 @@ import Hide from "@/components/global/Hide";
 import Footer from "@/components/global/Footer";
 import EcranChargement from "@/components/chargement/EcranChargement";
 
+// bdd
+import { getAccessibilite } from "@/bdd/accessibilite/accessibilite";
+
 // Style
 import "@/css/global.css";
 
@@ -29,9 +32,16 @@ export const metadata = {
   description: "Magistick, boutique en ligne de sceptres magiques façonnés à la main.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Préférences d'accessibilité (cookie) -> classes a11y-<option> sur <html>
+  const accessibilite = (await getAccessibilite()).map((cle) => `a11y-${cle}`);
+
   return (
-    <html lang="fr" data-scroll-behavior="smooth" className={`${audiowide.variable} ${fira_sans.variable}`}>
+    <html
+      lang="fr"
+      data-scroll-behavior="smooth"
+      className={[audiowide.variable, fira_sans.variable, ...accessibilite].join(" ")}
+    >
       <body>
         {/* <EcranChargement /> */}
 

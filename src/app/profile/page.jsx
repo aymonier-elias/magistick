@@ -1,18 +1,25 @@
+// Page Profil : navigation à gauche, contenu de l'onglet choisi à droite.
+// L'onglet est dans l'URL (/profile?onglet=commandes) : ça marche sans
+// JavaScript, le lien se partage et le bouton « Retour » fonctionne.
+
 // Next
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Diamond, Heart, List, Power, Settings } from "lucide-react";
 
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
+import { getClientById } from "@/bdd/auth/clients";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
 import { getUserCommande } from "@/bdd/commandes/commandes";
+import { getAccessibilite } from "@/bdd/accessibilite/accessibilite";
+import { deconnexion } from "@/bdd/auth/actions";
 
 // Composants
 import Hero from "@/components/global/Hero";
-import Apercu3D from "@/components/catalogue/Apercu3D";
-
-// Utils
-import { formatPrix } from "@/utils/format";
+import TableauDeBord from "./TableauDeBord";
+import Commandes from "./Commandes";
+import Parametres from "./Parametres";
 
 // Style
 import '@/css/profile/profile.css';
@@ -22,20 +29,27 @@ export const metadata = {
     title: "Mon profil | Magistick",
 };
 
-// Statuts WooCommerce -> libellés affichés
-const STATUTS = {
-    pending: "En attente",
-    processing: "En cours",
-    "on-hold": "En attente de paiement",
-    completed: "Terminée",
-    cancelled: "Annulée",
-    refunded: "Remboursée",
-    failed: "Échouée",
+// Onglets affichés dans la page (« Mes favoris » mène à /favoris)
+const ONGLETS = {
+    tableau: { libelle: "Tableau de bord", icone: Diamond },
+    commandes: { libelle: "Mes commandes", icone: List },
+    parametres: { libelle: "Paramètres", icone: Settings },
 };
 
-export default async function Profile() {
+export default async function Profile({ searchParams }) {
     const user = await getUtilisateurConnecte();
     if (!user) redirect("/connexion");
+
+    const { onglet: demande, tri, statut } = await searchParams;
+    const onglet = Object.hasOwn(ONGLETS, demande ?? "") ? demande : "tableau";
+
+    // Appels indépendants : lancés en même temps
+    const [client, commandes, { favoris, favoris_count }, accessibilite] = await Promise.all([
+        getClientById(user.id),
+        getUserCommande(user.id),
+        getFavorisDetailed(),
+        getAccessibilite(),
+    ]);
 
     return (
         <>
@@ -47,92 +61,83 @@ export default async function Profile() {
             />
 
             <main className="profil">
-                <nav className="profil-nav"></nav>
+                <NavProfil
+                    client={client}
+                    onglet={onglet}
+                    nbCommandes={commandes.length}
+                    nbFavoris={favoris_count}
+                />
+
                 <div className="profil-contenu">
-                    <Historique idUser={user.id} />
-                    <Favoris />
+                    {onglet === "commandes" ? (
+                        <Commandes commandes={commandes} tri={tri} statut={statut} />
+                    ) : onglet === "parametres" ? (
+                        <Parametres client={client} accessibilite={accessibilite} />
+                    ) : (
+                        <TableauDeBord
+                            client={client}
+                            commandes={commandes}
+                            favoris={favoris}
+                            nbFavoris={favoris_count}
+                        />
+                    )}
                 </div>
             </main>
         </>
     );
 }
 
-async function Historique({ idUser }) {
-    const commandes = await getUserCommande(idUser);
+// ---------------------------------------------------------------------------
+// Navigation (colonne de gauche)
+// ---------------------------------------------------------------------------
+
+function NavProfil({ client, onglet, nbCommandes, nbFavoris }) {
+    const initiales = `${client.first_name?.[0] ?? ""}${client.last_name?.[0] ?? ""}`.toUpperCase()
+        || client.email[0].toUpperCase();
+    const membreDepuis = new Date(client.date_created)
+        .toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+    // Lien d'un onglet de la page
+    const lienOnglet = (cle, compteur) => {
+        const { libelle, icone: Icone } = ONGLETS[cle];
+        const actif = onglet === cle;
+        return (
+            <Link
+                href={cle === "tableau" ? "/profile" : `/profile?onglet=${cle}`}
+                className={`profil-nav-lien${actif ? " actif" : ""}`}
+                aria-current={actif ? "page" : undefined}
+                scroll={false}
+            >
+                <Icone aria-hidden="true" /> {libelle}
+                {compteur !== undefined ? <span className="profil-nav-compteur">{compteur}</span> : null}
+            </Link>
+        );
+    };
 
     return (
-        <article className="profil-carte aura-bordure">
-            <header className="profil-entete">
-                <div>
-                    <span className="profil-numero">02</span>
-                    <h2>Historique</h2>
-                </div>
-            </header>
+        <aside className="profil-nav profil-carte aura-bordure">
+            <div className="profil-nav-identite">
+                <span className="profil-nav-avatar" aria-hidden="true">{initiales}</span>
+                <h2 className="profil-nav-nom">{client.first_name} {client.last_name}</h2>
+                <span className="profil-nav-statut">✦ Apprenti mage</span>
+                <p className="profil-nav-membre">Membre depuis {membreDepuis}</p>
+            </div>
 
-            {commandes.length > 0 ? (
-                <ul className="profil-commandes">
-                    <li className="profil-commande label" aria-hidden="true">
-                        <p>N°</p>
-                        <p>Date</p>
-                        <p>Total</p>
-                        <p>Statut</p>
-                    </li>
-                    {commandes.slice(0, 3).map((commande) => (
-                        <li key={commande.id} className="profil-commande">
-                            <p className="profil-commande-numero">#{commande.number}</p>
-                            <p>{new Date(commande.date_created).toLocaleDateString("fr-FR")}</p>
-                            <p className="profil-commande-total">{formatPrix(commande.total)}</p>
-                            <p className={`profil-statut ${commande.status}`}>
-                                {STATUTS[commande.status] ?? commande.status}
-                            </p>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="profil-vide">Aucune commande pour le moment.</p>
-            )}
-        </article>
-    );
-}
-
-async function Favoris() {
-    const { favoris, favoris_count } = await getFavorisDetailed();
-
-    return (
-        <article className="profil-carte aura-bordure">
-            <header className="profil-entete">
-                <div>
-                    <span className="profil-numero">03</span>
-                    <h2>Mes favoris</h2>
-                </div>
-                <Link href="/favoris" className="profil-voir-tout">
-                    Voir tout <span>{favoris_count}</span>
+            <nav className="profil-nav-liens" aria-label="Mon compte">
+                {lienOnglet("tableau")}
+                {lienOnglet("commandes", nbCommandes)}
+                <Link href="/favoris" className="profil-nav-lien">
+                    <Heart aria-hidden="true" /> Mes favoris
+                    <span className="profil-nav-compteur">{nbFavoris}</span>
                 </Link>
-            </header>
+                {lienOnglet("parametres")}
 
-            {favoris.length > 0 ? (
-                <ul className="profil-favoris">
-                    {favoris.slice(0, 3).map((fav) => (
-                        <li key={fav.id} className="profil-favori">
-                            <div className="profil-favori-apercu">
-                                {fav.modele3d ? (
-                                    <Apercu3D url={fav.modele3d} nom={fav.name} />
-                                ) : (
-                                    <div className="apercu3d apercu3d-vide">
-                                        <span>Aperçu 3D bientôt disponible</span>
-                                    </div>
-                                )}
-                            </div>
-                            <Link href={`/catalogue/${fav.id}`}>
-                                <h3>{fav.name}</h3>
-                            </Link>
-                            <p className="profil-favori-prix">{formatPrix(fav.price)}</p>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="profil-vide">Aucun favori pour le moment.</p>
-            )}
-        </article>
+                <form action={deconnexion} className="profil-nav-deconnexion">
+                    <button type="submit" className="profil-nav-lien profil-nav-lien-deconnexion">
+                        <Power aria-hidden="true" /> Se déconnecter
+                    </button>
+                </form>
+            </nav>
+        </aside>
     );
 }

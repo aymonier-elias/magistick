@@ -1,6 +1,7 @@
 "use client";
 
-// Formulaire de modification du profil (prénom, nom, email).
+// Formulaire de modification du profil : compte (prénom, nom, email) et
+// coordonnées (téléphone, adresse).
 // Les champs sont pré-remplis avec les valeurs actuelles ; un champ vidé
 // n'est pas envoyé et garde sa valeur enregistrée (voir updateProfil).
 
@@ -14,16 +15,25 @@ import { updateProfil } from "@/bdd/auth/profile";
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
 
-export default function FormulaireProfile({ user }) {
+export default function FormulaireProfile({ client }) {
     // updateProfil est une Server Action : elle modifie toujours le client
     // de la session, jamais un ID venant du formulaire.
     const [etat, action, enCours] = useActionState(updateProfil, null);
+    const { billing } = client;
 
     return (
-        <form action={action}>
-            <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={user.first_name} />
-            <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={user.last_name} />
-            <Champ label="E-Mail" name="email" type="email" defaultValue={user.email} />
+        <form action={action} className="profil-formulaire">
+            <div className="profil-formulaire-ligne">
+                <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name} />
+                <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name} />
+            </div>
+            <Champ label="E-Mail" name="email" type="email" defaultValue={client.email} />
+            <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={billing.phone} />
+            <Champ label="Adresse" name="adresse" autoComplete="address-line1" defaultValue={billing.address_1} />
+            <div className="profil-formulaire-ligne">
+                <Champ label="Code postal" name="codePostal" autoComplete="postal-code" defaultValue={billing.postcode} />
+                <Champ label="Ville" name="ville" autoComplete="address-level2" defaultValue={billing.city} />
+            </div>
 
             {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
             {etat?.message ? <p role="status">{etat.message}</p> : null}

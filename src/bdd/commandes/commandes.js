@@ -39,6 +39,21 @@ export async function getCommande(id, cle) {
   }
 }
 
+// Commande `id` si elle appartient bien au client `idClient`, sinon null.
+// À utiliser avant toute action sur une commande (annuler, recommander…).
+export async function getCommandeDuClient(id, idClient) {
+  const idCommande = Number(id);
+  if (!Number.isInteger(idCommande) || idCommande <= 0) return null;
+
+  try {
+    const commande = await wc((api) => api.get(`orders/${idCommande}`));
+    return commande.customer_id === idClient ? commande : null;
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
+}
+
 // Les 10 dernières commandes, tous statuts confondus (test)
 export function getCommandes() {
   return wc((api) => api.get('orders'));

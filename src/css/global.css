@@ -183,3 +183,43 @@ html:not(.a11y-scrollbar) body::-webkit-scrollbar {
     font: inherit;
     cursor: pointer;
 }
+/* =========================================================================
+   Préférences d'accessibilité (Profil > Paramètres, classes posées sur <html>
+   par le layout)
+   ========================================================================= */
+
+/* Réduire les animations (aussi appliqué si le système le demande) */
+html.a11y-mouvement *,
+html.a11y-mouvement *::before,
+html.a11y-mouvement *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* Plus de halo qui suit le curseur */
+html.a11y-mouvement .aura-bordure::before {
+    display: none;
+}
+
+/* Agrandir le texte : zoom de toute la page (beaucoup de tailles sont en px) */
+html.a11y-texte body {
+    zoom: 1.15;
+}
+
+/* Contraste renforcé : textes secondaires et bordures plus clairs */
+html.a11y-contraste {
+    --gris: #E6E3F5;
+    --bordure: rgba(248, 247, 244, 0.5);
+    --bordure-douce: rgba(248, 247, 244, 0.35);
+}
+
+html.a11y-contraste a:not([class]) {
+    text-decoration: underline;
+}
+
+/* Barre de défilement classique : la jauge décorative est masquée */
+html.a11y-scrollbar .jauge-scroll-conteneur {
+    display: none;
+}
