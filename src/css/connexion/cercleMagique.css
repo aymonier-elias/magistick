@@ -1,60 +1,141 @@
-/* Tous les éléments qui tournent pivotent autour du centre du viewBox (272, 272) */
-.cercle-magique .cm-rays,
-.cercle-magique .cm-dashed,
-.cercle-magique .cm-runes,
-.cercle-magique .cm-star,
-.cercle-magique .cm-inner-ring {
+/* =========================================================================
+   Cercle magique de la page connexion (components/svg/CercleMagique.jsx)
+   Repère : la roue est centrée en (272, 272), le cercle au sol est dans un
+   groupe déjà centré en (0, 0).
+   ========================================================================= */
+
+.cercle-magique {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Éléments qui tournent autour du centre de la roue */
+.cercle-magique .cm-bande,
+.cercle-magique .cm-etoile7,
+.cercle-magique .cm-centre,
+.cercle-magique .cm-coeur,
+.cercle-magique .cm-halo,
+.cercle-magique .cm-halo-coeur,
+.cercle-magique .cm-roue {
   transform-box: view-box;
   transform-origin: 272px 272px;
 }
 
-/* Rayons : rotation lente */
-.cm-rays {
-  animation: cm-spin 60s linear infinite;
-}
-
-/* Cercle pointillé : sens inverse */
-.cm-dashed {
-  animation: cm-spin 40s linear infinite reverse;
-}
-
-/* Runes : très lente rotation */
-.cm-runes {
-  animation: cm-spin 120s linear infinite;
-}
-
-/* Petites étoiles : pulsation (transform-origin posé en inline par le composant) */
-.cm-sparkle {
+/* Éléments déjà centrés sur (0, 0) dans leur groupe : traînées, orbe */
+.cercle-magique .cm-trainee,
+.cercle-magique .cm-orbe-halo,
+.cercle-magique .cm-orbe-plasma,
+.cercle-magique .cm-orbe-eclairs,
+.cercle-magique .cm-orbe-stries,
+.cercle-magique .cm-orbe-coeur {
   transform-box: view-box;
-  animation: cm-pulse 3s ease-in-out infinite;
+  transform-origin: 0 0;
 }
 
-/* Étoiles centrales : rotations alternées */
-.cm-star-1 { animation: cm-spin 30s linear infinite; }
-.cm-star-2 { animation: cm-spin 20s linear infinite reverse; }
-.cm-star-3 { animation: cm-pulse 2.5s ease-in-out infinite; }
-.cm-star-4 { animation: cm-spin 25s linear infinite; }
-
-/* Scintillement des runes (délais gérés via nth-child) */
-.cm-rune {
-  animation: cm-twinkle 4s ease-in-out infinite;
+/* ── Apparition de la roue au chargement ── */
+.cercle-magique .cm-roue {
+  animation: cm-apparition 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.cm-rune:nth-child(3n)   { animation-delay: 0.6s; }
-.cm-rune:nth-child(3n+1) { animation-delay: 1.8s; }
 
+/* ── Roue : chaque couche tourne à sa vitesse, sens alternés ── */
+.cercle-magique .cm-bande   { animation: cm-spin 140s linear infinite; }
+.cercle-magique .cm-etoile7 { animation: cm-spin 90s linear infinite reverse; }
+.cercle-magique .cm-coeur   { animation: cm-coeur 6s ease-in-out infinite; }
+.cercle-magique .cm-centre  { animation: cm-spin 45s linear infinite; }
+
+/* Runes de la bande et des médaillons : scintillement décalé */
+.cercle-magique .cm-rune-medaillon { animation: cm-twinkle 3s ease-in-out infinite; }
+.cercle-magique .cm-rune { animation: cm-twinkle 4s ease-in-out infinite; }
+.cercle-magique .cm-rune:nth-child(3n)   { animation-delay: 0.6s; }
+.cercle-magique .cm-rune:nth-child(3n+1) { animation-delay: 1.8s; }
+
+/* Lueur qui respire derrière la roue */
+.cercle-magique .cm-halo { animation: cm-respire 6s ease-in-out infinite; }
+
+/* Petit halo autour du diamant central */
+.cercle-magique .cm-halo-coeur { animation: cm-respire 3.2s ease-in-out infinite; }
+
+/* ── Traînées magiques (durée / sens / délai posés en inline) ── */
+.cercle-magique .cm-trainee {
+  animation-name: cm-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* ── Orbe d'énergie sous la roue ── */
+/* Plasma et éclairs tournent en sens inverse : les veines semblent bouillonner */
+.cercle-magique .cm-orbe-plasma  { animation: cm-spin 40s linear infinite; }
+.cercle-magique .cm-orbe-eclairs { animation: cm-spin 24s linear infinite reverse, cm-crepite 2.6s ease-in-out infinite; }
+.cercle-magique .cm-orbe-stries  { animation: cm-spin 70s linear infinite, cm-crepite 1.8s ease-in-out infinite; }
+.cercle-magique .cm-orbe-coeur   { animation: cm-orbe-pulse 3s ease-in-out infinite; }
+.cercle-magique .cm-orbe-halo    { animation: cm-orbe-pulse 4.5s ease-in-out infinite; }
+.cercle-magique .cm-faisceau { animation: cm-faisceau 5s ease-in-out infinite; }
+
+/* ── Particules qui montent doucement ── */
+.cercle-magique .cm-particule {
+  opacity: 0;
+  animation-name: cm-flotte;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ── Keyframes ── */
 @keyframes cm-spin {
   to { transform: rotate(360deg); }
 }
-@keyframes cm-pulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.25); }
+
+
+/* Petite étoile centrale : tourne et pulse doucement */
+@keyframes cm-coeur {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
 }
+
 @keyframes cm-twinkle {
   0%, 100% { opacity: 1; }
   50%      { opacity: 0.35; }
 }
 
+@keyframes cm-respire {
+  0%, 100% { opacity: 0.75; transform: scale(0.97); }
+  50%      { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes cm-apparition {
+  from { opacity: 0; transform: scale(0.9) rotate(-20deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes cm-orbe-pulse {
+  0%, 100% { transform: scale(0.94); opacity: 0.85; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+
+/* Crépitement irrégulier des éclairs */
+@keyframes cm-crepite {
+  0%, 100% { opacity: 0.7; }
+  20%      { opacity: 1; }
+  35%      { opacity: 0.55; }
+  60%      { opacity: 0.95; }
+  80%      { opacity: 0.65; }
+}
+
+@keyframes cm-faisceau {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+@keyframes cm-flotte {
+  0%   { transform: translateY(0); opacity: 0; }
+  25%  { opacity: 0.9; }
+  100% { transform: translateY(-48px); opacity: 0; }
+}
+
 /* Accessibilité : respecte la préférence « réduire les animations » */
 @media (prefers-reduced-motion: reduce) {
   .cercle-magique * { animation: none !important; }
+  .cercle-magique .cm-particule { opacity: 0.6; }
 }

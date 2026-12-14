@@ -1,0 +1,111 @@
+/* =========================================================================
+   Colonne de gauche de /connexion : fond nébuleuse + paillettes
+   (components/connexion/FondMagique.jsx et PaillettesMagiques.jsx)
+   ========================================================================= */
+
+/* ── Fond ── */
+
+.fond {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 62%, rgba(138, 56, 245, 0.35), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 18% 30%, rgba(76, 29, 149, 0.45), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 85% 78%, rgba(227, 92, 152, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56, 189, 248, 0.12), transparent 70%);
+}
+
+/* Volutes de fumée : plus grandes que la colonne pour pouvoir dériver sans laisser de bord */
+.fumee {
+    position: absolute;
+    inset: -15%;
+    mix-blend-mode: screen;
+    will-change: transform;
+    /* La fumée se concentre autour de la roue, pas sur le texte du haut */
+    -webkit-mask-image: radial-gradient(ellipse 55% 50% at 50% 60%, #000 25%, rgba(0, 0, 0, 0.35) 60%, transparent 85%);
+    mask-image: radial-gradient(ellipse 55% 50% at 50% 60%, #000 25%, rgba(0, 0, 0, 0.35) 60%, transparent 85%);
+}
+
+.fumee svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.fumeeViolette {
+    opacity: 0.75;
+    animation: derive-a 46s ease-in-out infinite alternate;
+}
+
+.fumeeBleue {
+    opacity: 0.45;
+    animation: derive-b 58s ease-in-out infinite alternate;
+}
+
+.fumeeRose {
+    opacity: 0.3;
+    animation: derive-c 64s ease-in-out infinite alternate;
+}
+
+@keyframes derive-a {
+    from { transform: translate(-3%, 2%) rotate(-3deg) scale(1.02); }
+    to   { transform: translate(3%, -2%) rotate(3deg) scale(1.08); }
+}
+
+@keyframes derive-b {
+    from { transform: translate(4%, -1%) rotate(4deg) scale(1.06); }
+    to   { transform: translate(-4%, 3%) rotate(-2deg) scale(1); }
+}
+
+@keyframes derive-c {
+    from { transform: translate(0, 4%) rotate(-5deg) scale(1.1); }
+    to   { transform: translate(-3%, -3%) rotate(2deg) scale(1.02); }
+}
+
+/* Petites étoiles */
+.etoiles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.etoile {
+    fill: #F8F7F4;
+    animation-name: scintille;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+@keyframes scintille {
+    0%, 100% { opacity: 0.15; }
+    50%      { opacity: 0.9; }
+}
+
+/* Bords assombris pour concentrer le regard sur la roue */
+.vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 55%, rgba(7, 5, 26, 0.75) 100%);
+}
+
+/* ── Paillettes (canvas au-dessus de la roue) ── */
+
+.paillettes {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fumee,
+    .etoile {
+        animation: none;
+    }
+}

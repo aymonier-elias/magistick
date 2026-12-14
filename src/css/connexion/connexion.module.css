@@ -12,24 +12,28 @@
 /* ── Colonne de gauche : cercle magique + accroche ── */
 
 .gauche {
-    flex: 1 1 600px;
+    flex: 1 1 520px;
     min-width: 0;
     min-height: 760px;
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 42%, var(--violet) 0%, var(--indigo) 45%, var(--nuit) 100%);
+    /* background: radial-gradient(circle at 50% 42%, var(--violet) 0%, var(--indigo) 45%, var(--nuit) 100%); */
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 40px 56px 0 56px;
 }
 
+/* Cercle magique centré dans la colonne, collé en bas (le cercle au sol
+   « repose » en bas de la colonne) et qui s'adapte à la largeur. */
 .cercle {
     position: absolute;
-    left: 10%;
-    top: 10%;
-    width: 0;
-    height: 0;
+    left: 50%;
+    bottom: 40px;
+    z-index: 1;
+    width: min(82%, 580px);
+    transform: translateX(-50%);
+    pointer-events: none;
 }
 
 .texte {
@@ -45,7 +49,7 @@
     margin: 0;
     font-family: var(--titre);
     font-weight: 900;
-    font-size: 54px;
+    font-size: 40px;
     line-height: 1.08;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -58,7 +62,7 @@
 /* ── Colonne de droite : formulaires ── */
 
 .droite {
-    flex: 1 1 480px;
+    flex: 1 1 440px;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -74,10 +78,11 @@
     color: var(--gris);
     text-decoration: none;
     font-size: 15px;
+    transition: color .2s;
 }
 
 .retour:hover {
-    color: var(--blanc);
+    color: var(--rose-clair);
 }
 
 .boite {
@@ -173,8 +178,45 @@
 
 .grille {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, 1fr) : les champs peuvent rétrécir sous leur largeur par défaut */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+}
+
+/* Bordure rose qui suit la souris sur tous les champs (e-mail, mot de passe, prénom, nom) :
+   exactement le même dégradé que .aura-bordure (global.css, onglets et cartes du catalogue).
+   Un <input> ne peut pas avoir de ::before, donc le dégradé est posé dans sa bordure :
+   fond indigo en padding-box, halo en border-box. background-attachment: fixed cale le
+   halo sur --curseur-x / --curseur-y (position de la souris à l'écran, voir EffetSouris.jsx). */
+.boite input:not([type="checkbox"]) {
+    border: 2.5px solid transparent;
+    background:
+        linear-gradient(var(--indigo), var(--indigo)) padding-box,
+        radial-gradient(260px circle at var(--curseur-x, -9999px) var(--curseur-y, -9999px),
+            var(--rose-clair, #FFB5D6) 0%,
+            var(--rose, #E35C98) 45%,
+            rgba(227, 92, 152, 0.15) 75%,
+            transparent 100%) border-box,
+        linear-gradient(var(--bordure), var(--bordure)) border-box;
+    background-attachment: scroll, fixed, scroll;
+}
+
+/* Option d'accessibilité « réduire les mouvements » : pas de halo, comme .aura-bordure */
+:global(html.a11y-mouvement) .boite input:not([type="checkbox"]) {
+    background:
+        linear-gradient(var(--indigo), var(--indigo)) padding-box,
+        linear-gradient(var(--bordure), var(--bordure)) border-box;
+}
+
+/* Remplissage automatique du navigateur (mot de passe suggéré, e-mail…) :
+   le navigateur impose un fond blanc. On le recouvre avec une ombre interne indigo. */
+.boite input:not([type="checkbox"]):-webkit-autofill,
+.boite input:not([type="checkbox"]):-webkit-autofill:hover,
+.boite input:not([type="checkbox"]):-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--blanc);
+    caret-color: var(--blanc);
+    box-shadow: inset 0 0 0 1000px var(--indigo);
+    transition: background-color 600000s 0s, color 600000s 0s;
 }
 
 .mdpOublie {
@@ -198,9 +240,66 @@
     font-size: 14px;
 }
 
+/* Case « J'accepte » : même effet que le bouton favori du catalogue
+   (petit pop + onde rose qui s'étend + halo néon une fois cochée). */
 .accepter input {
-    margin-top: 3px;
-    accent-color: var(--rose);
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0 0;
+    border-radius: 6px;
+    border: 1.5px solid var(--bordure);
+    background: var(--indigo) center / 14px 14px no-repeat;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, transform .2s ease-out;
+}
+
+.accepter input:hover {
+    border-color: var(--rose);
+    transform: scale(1.12);
+}
+
+.accepter input:active {
+    transform: scale(0.9);
+}
+
+.accepter input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
+.accepter input:checked {
+    border-color: var(--rose);
+    background-color: var(--rose);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2307051A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
+    animation:
+        popCase 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49),
+        ondeCase 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popCase {
+    0%   { transform: scale(0.6); }
+    55%  { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+/* Onde rose qui s'étend autour de la case puis disparaît */
+@keyframes ondeCase {
+    0% {
+        box-shadow: 0 0 0 0 rgba(227, 92, 152, 0.85), 0 0 12px rgba(227, 92, 152, 0.8);
+    }
+    100% {
+        box-shadow: 0 0 0 12px rgba(227, 92, 152, 0), 0 0 8px rgba(227, 92, 152, 0.6);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .accepter input:checked {
+        animation: none;
+    }
 }
 
 .accepter a {
@@ -252,4 +351,98 @@
     border-radius: 28px;
     background: var(--indigo);
     border: 1px solid rgba(120, 238, 251, 0.35);
+}
+
+/* =========================================================================
+   Responsive : tablette et téléphone (≤ 960px)
+   Pas de roue : on garde le titre, le fond de fumée (étendu à toute la page)
+   et le formulaire dans une carte en verre dépoli.
+   ========================================================================= */
+
+@media (max-width: 960px) {
+    .conteneur {
+        position: relative;
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    /* position: static : le fond de fumée (position absolute, inset 0) se cale
+       alors sur .conteneur et couvre toute la page, pas seulement le titre */
+    .gauche {
+        position: static;
+        flex: none;
+        min-height: 0;
+        padding: 72px 20px 28px;
+    }
+
+    /* Roue et paillettes (canvas) masquées ; le fond de fumée reste */
+    .gauche > .cercle,
+    .gauche > canvas {
+        display: none;
+    }
+
+    .texte {
+        align-items: center;
+        max-width: none;
+        text-align: center;
+    }
+
+    .texte h1 {
+        font-size: clamp(24px, 7vw, 34px);
+    }
+
+    .droite {
+        flex: none;
+        align-items: center;
+        gap: 0;
+        padding: 0 16px 40px;
+    }
+
+    /* Posé en haut de la page (.conteneur), au-dessus du fond de fumée */
+    .retour {
+        position: absolute;
+        z-index: 1;
+        top: 12px;
+        left: 16px;
+    }
+
+    .boite {
+        position: relative;
+        z-index: 1;
+        max-width: 480px;
+        padding: 24px 20px 20px;
+        border-radius: 28px;
+        border: 1px solid var(--bordure-douce);
+        background: rgba(7, 5, 26, 0.5);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        gap: 22px;
+    }
+
+    /* Textes réduits sur petit écran, proportionnels à la largeur */
+    .entete h2 {
+        font-size: clamp(19px, 5.4vw, 24px);
+    }
+
+    .entete p {
+        font-size: 14px;
+    }
+
+    .onglet {
+        height: 42px;
+        font-size: clamp(11px, 3.2vw, 13px);
+        letter-spacing: 0.04em;
+    }
+}
+
+/* Très petits téléphones (≤ 360px) : prénom et nom l'un sous l'autre */
+@media (max-width: 360px) {
+    .grille {
+        grid-template-columns: 1fr;
+    }
+
+    .boite {
+        padding: 20px 16px 16px;
+    }
 }

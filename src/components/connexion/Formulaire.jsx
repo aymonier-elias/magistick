@@ -5,7 +5,7 @@
 import Link from 'next/link';
 
 // React
-import { useState, useActionState, useEffect, useRef } from 'react';
+import { useState, useActionState } from 'react';
 
 // bdd
 import { connexion, inscription } from '@/bdd/auth/actions';
@@ -35,34 +35,6 @@ export default function Formulaire({ modeInitial }) {
 
     const classeOnglet = (actif) => (actif ? `${styles.onglet} ${styles.actif}` : styles.onglet);
 
-    // Halo rose sur la bordure des champs Prénom / Nom quand la souris s'en approche.
-    // On donne à chaque input la position de la souris (--x, --y) et une intensité
-    // (--halo, de 0 à 1) qui augmente à mesure qu'on se rapproche du champ.
-    const grilleRef = useRef(null);
-
-    useEffect(() => {
-        const grille = grilleRef.current;
-        if (!grille) return;
-
-        const PORTEE = 120; // distance (px) à partir de laquelle le halo apparaît
-
-        function suivreSouris(e) {
-            for (const input of grille.querySelectorAll('input')) {
-                const r = input.getBoundingClientRect();
-                const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
-                const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
-                const halo = Math.max(0, 1 - Math.hypot(dx, dy) / PORTEE);
-
-                input.style.setProperty('--x', `${e.clientX - r.left}px`);
-                input.style.setProperty('--y', `${e.clientY - r.top}px`);
-                input.style.setProperty('--halo', halo.toFixed(3));
-            }
-        }
-
-        window.addEventListener('pointermove', suivreSouris, { passive: true });
-        return () => window.removeEventListener('pointermove', suivreSouris);
-    }, [isConnexion]);
-
     return (
         <div className={styles.droite}>
 
@@ -73,7 +45,8 @@ export default function Formulaire({ modeInitial }) {
             <div className={styles.boite}>
 
                 {/* Onglets Connexion / Inscription */}
-                <div className={styles.boutons}>
+                {/* aura-bordure (global.css) : même bordure rose qui suit la souris que les cartes du catalogue */}
+                <div className={`${styles.boutons} aura-bordure`}>
                     <span className={isConnexion ? styles.pastille : `${styles.pastille} ${styles.pastilleDroite}`} />
 
                     <button type="button" className={classeOnglet(isConnexion)} onClick={() => setIsConnexion(true)}>
@@ -122,9 +95,9 @@ export default function Formulaire({ modeInitial }) {
                             <p>Créez votre compte en moins d&apos;une minute.</p>
                         </div>
 
-                        <div className={styles.grille} ref={grilleRef}>
-                            <Champ label="Prénom" name="prenom" autoComplete="given-name" required className={styles.halo} />
-                            <Champ label="Nom" name="nom" autoComplete="family-name" required className={styles.halo} />
+                        <div className={styles.grille}>
+                            <Champ label="Prénom" name="prenom" autoComplete="given-name" required />
+                            <Champ label="Nom" name="nom" autoComplete="family-name" required />
                         </div>
 
                         <Champ label="E-Mail" name="email" type="email" required />
