@@ -1,11 +1,29 @@
-/* Page À propos : scène 3D fixe en fond, sections par-dessus */
+/* Page À propos (app/propos/page.jsx) : scène 3D fixe en fond, sections par-dessus.
+   Couleurs et tailles reprises des maquettes Figma (Fiche produit, Contact). */
 
 .propos {
+    --fond: #07051a;
+    --texte: #f4eeff;
+    --texte-doux: #d9cff5;
+    --rose: #ff7ad9;
+    --violet: #8b45ff;
+    --carte: #120c2e;
+    --bordure: rgba(170, 140, 255, 0.18);
+    --titre: var(--exo2), "Exo 2", sans-serif; /* ← mettre la variable de police Exo 2 du projet */
+
     position: relative;
-    isolation: isolate; /* la scène (z-index: -1) reste derrière le contenu de la page */
-    color: #f3eefc;
-    background: #07050c;
-    font-family: var(--fira-sans), sans-serif;
+    isolation: isolate; /* la scène (z-index: -1) reste derrière le contenu */
+    clip-path: inset(0); /* la scène 3D et le fond (fixes) ne débordent pas sous les éléments après la page (footer…) */
+    color: var(--texte);
+    background: var(--fond);
+    font-family: var(--fira-sans), "Fira Sans", sans-serif;
+}
+
+.propos h1,
+.propos h2,
+.propos h3,
+.propos p {
+    margin: 0;
 }
 
 /* ---------- Scène 3D ---------- */
@@ -23,13 +41,47 @@
     opacity: 1;
 }
 
-/* ---------- Sections ---------- */
+/* ---------- Fond (composant FondPropos) ---------- */
+/* Même DA que la page avec la roue magique, en discret : halos + vignette.
+   La brume est en 3D dans ScenePropos.
+   Fixe comme la scène 3D, posé juste au-dessus d'elle et derrière les textes.
+   Le « screen » est sur le conteneur : c'est lui qui se mélange avec la scène 3D. */
+
+.propos-fond {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.propos-halos {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 62%, rgba(138, 56, 245, 0.35), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 18% 30%, rgba(76, 29, 149, 0.45), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 85% 78%, rgba(227, 92, 152, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56, 189, 248, 0.12), transparent 70%);
+}
+
+/* Bords assombris (au-dessus du fond, toujours derrière les textes) */
+.propos-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 55%, rgba(7, 5, 26, 0.75) 100%);
+}
+
+/* ---------- Éléments communs (repris des bannières du site) ---------- */
 
 .propos-section {
-    min-height: 100vh;
+    min-height: 50vh; /* plus petit = sections plus serrées */
     display: flex;
     align-items: center;
-    padding: 6rem clamp(1.5rem, 6vw, 7rem);
+    padding: 60px 11vw; /* aligné sur le texte de la bannière (Hero) */
 }
 
 .propos-gauche {
@@ -40,188 +92,185 @@
     justify-content: flex-end;
 }
 
-.propos h1,
-.propos h2,
-.propos h3 {
-    font-family: var(--audiowide), sans-serif;
-    font-weight: 400;
-    margin: 0;
+.propos-surtitre {
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rose);
+}
+
+/* Grand titre : un mot plein + un mot en contour */
+.propos-titre {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--titre);
+    font-weight: 900;
+    font-size: clamp(64px, 10.4vw, 150px);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+
+.propos-titre-plein {
+    color: #d9d9d9;
+}
+
+.propos-titre-contour,
+.propos-contour {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--texte);
 }
 
 .propos h2 {
-    font-size: clamp(1.8rem, 3.5vw, 3rem);
-    line-height: 1.15;
-    margin-bottom: 1.2rem;
-}
-
-.propos p {
-    line-height: 1.7;
-    color: #cfc4e4;
-}
-
-.propos-surtitre {
-    text-transform: uppercase;
-    letter-spacing: 0.35em;
-    font-size: 0.8rem;
-    color: #c9a8ff !important;
-    margin: 0 0 1rem;
-}
-
-/* Panneau en verre dépoli : lisible même quand le sceptre passe derrière */
-.propos-panneau {
-    max-width: 520px;
-    padding: 2.5rem;
-    border-radius: 24px;
-    background: rgba(18, 12, 30, 0.35);
-    border: 1px solid rgba(201, 168, 255, 0.15);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-}
-
-/* ---------- Accroche ---------- */
-
-.propos-hero {
-    flex-direction: column;
-    justify-content: flex-end;
-    text-align: center;
-    padding-bottom: 4rem;
-}
-
-.propos-hero h1 {
-    font-size: clamp(2.4rem, 7vw, 6rem);
+    font-family: var(--titre);
+    font-weight: 900;
+    font-size: clamp(32px, 3.6vw, 52px);
     line-height: 1.05;
-    max-width: 14ch;
-    margin: 0 auto;
-    background: linear-gradient(180deg, #ffffff 30%, #b998f0);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 0 0 60px rgba(164, 107, 255, 0.25);
+    margin: 18px 0 0;
 }
 
-.propos-defiler {
-    margin-top: 3rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: #8f82a8;
-    animation: propos-flotter 2.4s ease-in-out infinite;
+.propos-texte {
+    margin-top: 20px !important;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--texte-doux);
 }
 
-@keyframes propos-flotter {
-    50% { transform: translateY(8px); opacity: 0.5; }
+.propos-bloc {
+    max-width: 560px;
 }
 
-/* ---------- Savoir-faire ---------- */
+/* Première section : laisse la place au menu du site en haut de page */
+.propos-premiere {
+    padding-top: 160px;
+}
 
-.propos-etapes {
+/* ---------- 3. Savoir-faire : cartes comme sur la fiche produit ---------- */
+
+.propos-pieces {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 28px 0 0;
     display: flex;
     flex-direction: column;
-    gap: 1.8rem;
+    gap: 12px;
 }
 
-.propos-etapes h3 {
-    font-size: 1.15rem;
-    margin: 0.2rem 0 0.4rem;
+.propos-carte {
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: var(--carte);
+    border: 1px solid var(--bordure);
 }
 
-.propos-etapes p {
-    margin: 0;
+.propos-carte h3 {
+    font-family: var(--titre);
+    font-weight: 800;
+    font-size: 20px;
 }
 
-.propos-numero {
-    font-family: var(--audiowide), sans-serif;
-    font-size: 0.85rem;
-    color: #d8aa55;
+.propos-carte p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--texte-doux);
 }
 
-/* ---------- Chiffres ---------- */
-
-.propos-chiffres {
-    margin: 0;
-    display: grid;
-    gap: 2rem;
-}
-
-.propos-chiffres dt {
-    font-family: var(--audiowide), sans-serif;
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    background: linear-gradient(90deg, #f6dca0, #d8aa55);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.propos-chiffres dd {
-    margin: 0;
-    color: #cfc4e4;
-}
-
-/* ---------- Appel à l'action ---------- */
+/* ---------- 5. Appel à l'action ---------- */
 
 .propos-cta {
+    padding-top: 40px;
+    padding-bottom: 120px;
+    flex-direction: column;
     justify-content: center;
-    align-items: flex-start;
     text-align: center;
-    padding-top: 10vh;
+}
+
+.propos-cta-titre {
+    display: block;
+    font-size: clamp(48px, 7vw, 110px);
+}
+
+/* Place réservée au sceptre couché : le sceptre se cale tout seul au milieu de cet espace */
+.propos-cta-trou {
+    display: block;
+    width: 100%;
+    height: clamp(140px, 20vh, 220px);
 }
 
 .propos-cta-actions {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 16px;
 }
 
+/* Boutons comme sur les maquettes (fiche produit) */
 .propos-bouton {
-    padding: 0.9rem 1.8rem;
+    padding: 14px 32px;
     border-radius: 999px;
-    border: 1px solid rgba(201, 168, 255, 0.5);
-    color: #f3eefc;
+    font-weight: 500;
+    font-size: 15px;
     text-decoration: none;
-    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+    transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
 }
 
 .propos-bouton:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 30px rgba(164, 107, 255, 0.45);
 }
 
-.propos-bouton-plein {
-    background: linear-gradient(135deg, #8f5bff, #c9a8ff);
-    border-color: transparent;
-    color: #0b0712;
+.propos-bouton-rose {
+    background: var(--rose);
+    color: #120c2e;
+}
+
+.propos-bouton-rose:hover {
+    box-shadow: 0 0 28px rgba(255, 122, 217, 0.45);
+}
+
+.propos-bouton-sombre {
+    background: #1d1245;
+    color: var(--texte);
+    border: 1px solid rgba(170, 140, 255, 0.35);
+}
+
+.propos-bouton-sombre:hover {
+    background: #2a1a5e;
 }
 
 /* ---------- Apparition au défilement ---------- */
 
 .apparition {
     opacity: 0;
-    transform: translateY(40px);
-    filter: blur(6px);
-    transition: opacity 1s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1s ease;
+    transform: translateY(28px);
+    transition:
+        opacity 0.8s ease,
+        transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .apparition-visible {
     opacity: 1;
     transform: none;
-    filter: none;
 }
 
 /* ---------- Mobile ---------- */
 
 @media (max-width: 900px) {
+    .propos-section {
+        padding: 5rem 20px;
+    }
+
     .propos-gauche,
     .propos-droite {
         justify-content: center;
     }
 
-    .propos-panneau {
-        padding: 1.8rem;
-        background: rgba(18, 12, 30, 0.6);
+    /* Le sceptre passe derrière le texte : fond sombre derrière le bloc */
+    .propos-bloc {
+        padding: 24px;
+        border-radius: 18px;
+        background: rgba(7, 5, 26, 0.75);
     }
 }
 
@@ -232,10 +281,5 @@
         transition: none;
         opacity: 1;
         transform: none;
-        filter: none;
-    }
-
-    .propos-defiler {
-        animation: none;
     }
 }
