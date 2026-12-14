@@ -14,7 +14,7 @@ import { ajouterFavoris, retirerFavoris } from '@/bdd/favoris/actions';
 import '@/css/catalogue/catalogue.css';
 
 
-export default function BoutonFavoris({ idProduit, isFavoris }) {
+export default function BoutonFavoris({ idProduit, isFavoris, connecte }) {
     const [favoriOptimiste, setFavoriOptimiste] = useOptimistic(isFavoris);
 
     const [etat, action, enCours] = useActionState(async () => {
@@ -24,13 +24,24 @@ export default function BoutonFavoris({ idProduit, isFavoris }) {
     }, null);
 
     return (
-        <form action={action} className="carte-favori">
-            <button type="submit" className={`carte-bouton-favori ${favoriOptimiste ? "actif" : ""} ${enCours ? "chargement" : ""}`}
-                disabled={enCours} aria-label={favoriOptimiste ? "Retirer des favoris" : "Ajouter aux favoris"}>
-                <Heart size={20} className="icone-coeur" fill={favoriOptimiste ? 'var(--rose)' : 'none'} color='var(--rose)' />
-            </button>
+        <>
+            {connecte ? (
+                <form action={action} className="carte-favori">
+                    <button type="submit" className={`carte-bouton-favori ${favoriOptimiste ? "actif" : ""} ${enCours ? "chargement" : ""}`}
+                        disabled={enCours} aria-label={favoriOptimiste ? "Retirer des favoris" : "Ajouter aux favoris"}>
+                        <Heart size={20} className="icone-coeur" fill={favoriOptimiste ? 'var(--rose)' : 'none'} color='var(--rose)' />
+                    </button>
 
-            {etat?.erreur ? <p role="alert" className="carte-panier-message">{etat.erreur}</p> : null}
-        </form>
-    );
+                    {etat?.erreur ? <p role="alert" className="carte-panier-message">{etat.erreur}</p> : null}
+                </form>
+            ) : (
+                <div className="carte-favori">
+                    <a href='/connexion' className={`carte-bouton-favori ${favoriOptimiste ? "actif" : ""} ${enCours ? "chargement" : ""}`}
+                        disabled={enCours} aria-label={favoriOptimiste ? "Retirer des favoris" : "Ajouter aux favoris"}>
+                        <Heart size={20} className="icone-coeur" fill={favoriOptimiste ? 'var(--rose)' : 'none'} color='var(--rose)' />
+                    </a>
+                </div>
+            )}
+        </>
+    )
 }

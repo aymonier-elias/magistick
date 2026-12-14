@@ -110,9 +110,9 @@ export default function Formulaire({ modeInitial }) {
                             <input type="checkbox" name="cgu" required />
                             <span>
                                 J&apos;accepte les{' '}
-                                <a href="#">conditions générales</a>
+                                <a href="/conditions-generales">conditions générales</a>
                                 {' '}et la{' '}
-                                <a href="#">politique de confidentialité</a>.
+                                <a href="/politique-confidentialite">politique de confidentialité</a>.
                             </span>
                         </label>
 
