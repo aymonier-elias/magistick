@@ -68,18 +68,18 @@ const ETAPES = [
         eclatement: 0,
         repos: "balancier",
     },
-    // 5. Appel à l'action : se redresse au centre et se met à tourner vite
+    // 5. Appel à l'action : couché sous le titre, il le souligne (pierre à droite)
     {
         t: 1,
         x: 0,
-        y: -0.35,
-        rotX: 0,
-        rotY: Math.PI * 2,
-        rotZ: 0,
-        echelle: 1.3,
-        cam: [0, 0.3, 6.4],
+        y: 0.6,
+        rotX: 0.1,
+        rotY: 0,
+        rotZ: -Math.PI / 2,
+        echelle: 1.25,
+        cam: [0, 0, 6.4],
         eclatement: 0,
-        repos: "toupie-rapide",
+        repos: "fixe",
     },
 ];
 

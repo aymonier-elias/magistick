@@ -1,4 +1,4 @@
-/* Page À propos : scène 3D fixe en fond, sections par-dessus */
+/* Page À propos (app/propos/page.jsx) : scène 3D fixe en fond, sections par-dessus */
 
 .propos {
     position: relative;
@@ -6,6 +6,18 @@
     color: #f3eefc;
     background: #07050c;
     font-family: var(--fira-sans), sans-serif;
+}
+
+.propos h1,
+.propos h2,
+.propos h3 {
+    font-family: var(--audiowide), sans-serif;
+    font-weight: 400;
+    margin: 0;
+}
+
+.propos p {
+    margin: 0;
 }
 
 /* ---------- Scène 3D ---------- */
@@ -40,175 +52,264 @@
     justify-content: flex-end;
 }
 
-.propos h1,
-.propos h2,
-.propos h3 {
+/* Bloc de texte posé directement sur la scène (pas de cadre) :
+   une ombre sombre suffit à le garder lisible quand le sceptre passe derrière */
+.propos-bloc {
+    max-width: 540px;
+    text-shadow: 0 2px 24px rgba(7, 5, 12, 0.9);
+}
+
+.propos-etiquette {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.4rem !important;
     font-family: var(--audiowide), sans-serif;
-    font-weight: 400;
-    margin: 0;
+    font-size: 0.9rem;
+    color: #e2b462;
+}
+
+/* Petit trait doré devant l'étiquette */
+.propos-etiquette::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: currentColor;
 }
 
 .propos h2 {
-    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-size: clamp(1.7rem, 3.2vw, 2.7rem);
     line-height: 1.15;
-    margin-bottom: 1.2rem;
 }
 
-.propos p {
+.propos-texte {
+    margin-top: 1.6rem !important;
+    max-width: 44ch;
+    font-size: 1.05rem;
     line-height: 1.7;
-    color: #cfc4e4;
+    color: #b9aed0;
 }
 
-.propos-surtitre {
-    text-transform: uppercase;
-    letter-spacing: 0.35em;
-    font-size: 0.8rem;
-    color: #c9a8ff !important;
-    margin: 0 0 1rem;
-}
-
-/* Panneau en verre dépoli : lisible même quand le sceptre passe derrière */
-.propos-panneau {
-    max-width: 520px;
-    padding: 2.5rem;
-    border-radius: 24px;
-    background: rgba(18, 12, 30, 0.35);
-    border: 1px solid rgba(201, 168, 255, 0.15);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-}
-
-/* ---------- Accroche ---------- */
+/* ---------- 1. Accroche ---------- */
 
 .propos-hero {
-    flex-direction: column;
-    justify-content: flex-end;
-    text-align: center;
-    padding-bottom: 4rem;
+    position: relative;
+    justify-content: center;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
-.propos-hero h1 {
-    font-size: clamp(2.4rem, 7vw, 6rem);
-    line-height: 1.05;
-    max-width: 14ch;
-    margin: 0 auto;
-    background: linear-gradient(180deg, #ffffff 30%, #b998f0);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 0 0 60px rgba(164, 107, 255, 0.25);
+/* MAG | (sceptre) | STICK : la colonne du milieu est vide, le sceptre 3D se place dedans */
+.propos-logo {
+    --trou: 0.42em; /* largeur réservée au sceptre : à ajuster si besoin */
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr var(--trou) 1fr;
+    align-items: center;
+    font-family: var(--audiowide), sans-serif !important;
+    font-size: clamp(3.2rem, 11vw, 12rem);
+    line-height: 1;
+    color: #f3eefc;
+    transform: translateY(-0.12em);
 }
 
-.propos-defiler {
-    margin-top: 3rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+.propos-logo-gauche {
+    position: relative;
+    justify-self: end;
+    animation: propos-arrivee-gauche 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.propos-logo-droite {
+    justify-self: start;
+    animation: propos-arrivee-droite 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+/* « L'histoire de » : posé au-dessus du M, sans décaler le mot */
+.propos-logo-surtitre {
+    position: absolute;
+    left: 0.05em;
+    bottom: 100%;
+    margin-bottom: 0.25em;
+    font-size: 0.16em;
+    white-space: nowrap;
+    color: #e2b462;
+}
+
+/* Les deux moitiés du mot viennent se refermer sur le sceptre */
+@keyframes propos-arrivee-gauche {
+    from { opacity: 0; transform: translateX(-0.6em); filter: blur(10px); }
+}
+
+@keyframes propos-arrivee-droite {
+    from { opacity: 0; transform: translateX(0.6em); filter: blur(10px); }
+}
+
+.propos-hero-bas {
+    position: absolute;
+    left: clamp(1.5rem, 6vw, 7rem);
+    right: clamp(1.5rem, 6vw, 7rem);
+    bottom: 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    animation: propos-fondu 1.2s ease 1.2s both;
+}
+
+.propos-hero-bas p {
+    max-width: 26ch;
+    line-height: 1.5;
     color: #8f82a8;
-    animation: propos-flotter 2.4s ease-in-out infinite;
 }
 
-@keyframes propos-flotter {
-    50% { transform: translateY(8px); opacity: 0.5; }
+@keyframes propos-fondu {
+    from { opacity: 0; }
 }
 
-/* ---------- Savoir-faire ---------- */
+/* Indicateur de défilement : un trait qui coule vers le bas */
+.propos-defiler {
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(#c9a8ff, transparent);
+    animation: propos-goutte 2.2s ease-in-out infinite;
+}
+
+@keyframes propos-goutte {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---------- 3. Savoir-faire ---------- */
 
 .propos-etapes {
     list-style: none;
     padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.8rem;
+    margin: 2.4rem 0 0;
+    border-top: 1px solid rgba(243, 238, 252, 0.14);
 }
 
-.propos-etapes h3 {
-    font-size: 1.15rem;
-    margin: 0.2rem 0 0.4rem;
+.propos-etapes li {
+    border-bottom: 1px solid rgba(243, 238, 252, 0.14);
 }
 
-.propos-etapes p {
-    margin: 0;
+/* Une ligne par pièce : numéro | nom | texte */
+.propos-etape {
+    display: grid;
+    grid-template-columns: 2.2rem 8rem 1fr;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.3rem 0;
+}
+
+.propos-etape h3 {
+    font-size: 1.1rem;
+}
+
+.propos-etape p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #b9aed0;
 }
 
 .propos-numero {
     font-family: var(--audiowide), sans-serif;
     font-size: 0.85rem;
-    color: #d8aa55;
+    color: #e2b462;
 }
 
-/* ---------- Chiffres ---------- */
+/* ---------- 4. Sur mesure ---------- */
 
-.propos-chiffres {
-    margin: 0;
-    display: grid;
-    gap: 2rem;
-}
-
-.propos-chiffres dt {
+.propos-citation {
     font-family: var(--audiowide), sans-serif;
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    background: linear-gradient(90deg, #f6dca0, #d8aa55);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: clamp(2rem, 4.2vw, 3.6rem);
+    line-height: 1.1;
 }
 
-.propos-chiffres dd {
-    margin: 0;
-    color: #cfc4e4;
+.propos-citation em {
+    font-style: normal;
+    color: #e2b462;
 }
 
-/* ---------- Appel à l'action ---------- */
+/* ---------- 5. Appel à l'action ---------- */
 
 .propos-cta {
+    flex-direction: column;
     justify-content: center;
-    align-items: flex-start;
     text-align: center;
-    padding-top: 10vh;
+}
+
+.propos-cta-titre {
+    font-size: clamp(2.4rem, 5vw, 5rem) !important;
+    line-height: 1;
+    text-shadow: 0 2px 24px rgba(7, 5, 12, 0.9);
+}
+
+/* Place réservée au sceptre couché : ajuster la hauteur si le sceptre est trop près du titre */
+.propos-cta-trou {
+    display: block;
+    height: clamp(90px, 15vh, 170px);
+}
+
+.propos-cta-bas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.propos-cta-bas .propos-texte {
+    margin-top: 0 !important;
+    text-align: center;
 }
 
 .propos-cta-actions {
     display: flex;
+    align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 1.6rem;
+    margin-top: 2rem;
 }
 
 .propos-bouton {
-    padding: 0.9rem 1.8rem;
+    padding: 1rem 1.9rem;
     border-radius: 999px;
-    border: 1px solid rgba(201, 168, 255, 0.5);
-    color: #f3eefc;
+    background: #f3eefc;
+    color: #07050c;
+    font-weight: 600;
     text-decoration: none;
-    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+    transition: background 0.3s, transform 0.3s;
 }
 
 .propos-bouton:hover {
+    background: #e2b462;
     transform: translateY(-2px);
-    box-shadow: 0 0 30px rgba(164, 107, 255, 0.45);
 }
 
-.propos-bouton-plein {
-    background: linear-gradient(135deg, #8f5bff, #c9a8ff);
-    border-color: transparent;
-    color: #0b0712;
+.propos-lien {
+    color: #b9aed0;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    transition: color 0.3s;
+}
+
+.propos-lien:hover {
+    color: #f3eefc;
 }
 
 /* ---------- Apparition au défilement ---------- */
 
 .apparition {
     opacity: 0;
-    transform: translateY(40px);
-    filter: blur(6px);
-    transition: opacity 1s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 1s ease;
+    transform: translateY(28px);
+    transition:
+        opacity 0.8s ease,
+        transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .apparition-visible {
     opacity: 1;
     transform: none;
-    filter: none;
 }
 
 /* ---------- Mobile ---------- */
@@ -219,9 +320,19 @@
         justify-content: center;
     }
 
-    .propos-panneau {
-        padding: 1.8rem;
-        background: rgba(18, 12, 30, 0.6);
+    /* Le sceptre passe derrière le texte : on assombrit un peu le fond du bloc */
+    .propos-bloc {
+        padding: 1.5rem;
+        border-radius: 16px;
+        background: radial-gradient(ellipse at center, rgba(7, 5, 12, 0.75), rgba(7, 5, 12, 0.35));
+    }
+
+    .propos-etape {
+        grid-template-columns: 2rem 1fr;
+    }
+
+    .propos-etape p {
+        grid-column: 2;
     }
 }
 
@@ -232,10 +343,12 @@
         transition: none;
         opacity: 1;
         transform: none;
-        filter: none;
     }
 
-    .propos-defiler {
+    .propos-defiler,
+    .propos-logo-gauche,
+    .propos-logo-droite,
+    .propos-hero-bas {
         animation: none;
     }
 }
