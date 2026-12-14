@@ -7,7 +7,7 @@ import BoutonPanier from "./BoutonPanier";
 import BoutonFavoris from "./BoutonFavoris";
 import Etoiles from "./Etoiles";
 
-
+// Badge avec les puissances et led couleurs qui vont avec
 const couleurs_puissance = {
     apprenti: "#4ade80",   // Vert (Commun)
     adepte: "#38bdf8",     // Bleu cyan (Rare)

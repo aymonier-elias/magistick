@@ -1,6 +1,6 @@
 // Page /panier/order : formulaire pour passer commande.
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 // bdd
 import { enEuros, getPanier } from '@/bdd/panier/panier';

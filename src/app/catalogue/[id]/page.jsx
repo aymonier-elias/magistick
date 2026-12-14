@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import sanitizeHtml from 'sanitize-html';
-import { ArrowLeft, Sparkles, Star, Lock } from 'lucide-react';
+import { ArrowLeft, Sparkles, Heart, Lock } from 'lucide-react';
 
 // utils
 import { formatPrix } from '@/utils/format';
@@ -12,15 +12,28 @@ import { formatPrix } from '@/utils/format';
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import { getProduitPublie } from '@/bdd/produits/produits';
 import { getAvisByProduct } from '@/bdd/avis/avis';
+import { getFavoris } from '@/bdd/favoris/favoris';
 
 // Composants
 import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import Hero from "@/components/global/Hero";
+import Apercu3D from '@/components/catalogue/Apercu3D';
+import BoutonFavoris from '@/components/catalogue/BoutonFavoris'
+import Etoiles from '@/components/catalogue/Etoiles'
 
 // Style
 import '@/css/catalogue/produit.css';
 
+
+// Badge avec les puissances et led couleurs qui vont avec
+const couleurs_puissance = {
+  apprenti: "#4ade80",   // Vert (Commun)
+  adepte: "#38bdf8",     // Bleu cyan (Rare)
+  maitre: "#c084fc",     // Violet (Épique)
+  "maître": "#c084fc",
+  archimage: "#fbbf24",  // Or (Légendaire)
+};
 
 // La description vient de WooCommerce en HTML : on la nettoie avant de l'afficher.
 // sanitize-html n'utilise pas jsdom (qui exige une version récente de Node sur le serveur).
@@ -67,11 +80,15 @@ export default async function Produit({ params }) {
   if (!produit) notFound();
 
   const description = sanitizeHtml(produit.description, OPTIONS_SANITIZE);
-  const courteDescription = texteBrut(produit.short_description);
+  const courteDescription = texteBrut(produit.short_description, OPTIONS_SANITIZE);
   const image = produit.images[0];
   const prix = formatPrix(produit.price);
   const enRupture = produit.stock_status === 'outofstock';
-  const listeAvis = Array.isArray(avis) ? avis : [];
+
+  const puissance = produit.categories?.[0]?.name;
+  const couleurBadge = couleurs_puissance[puissance?.toLowerCase()];
+  const favoris = utilisateur ? await getFavoris() : [];
+  const estFavoris = favoris.some((fav) => Number(fav.id || fav.product_id || fav) === Number(produit.id));
 
   return (
     <div className="produit-page">
@@ -81,118 +98,124 @@ export default async function Produit({ params }) {
       </Link>
 
       <Hero
-        surtitre="Artefact du catalogue"
+        surtitre="Page produit"
         titrePlein={produit.name}
         description={courteDescription || "Découvrez les propriétés arcaniques et caractéristiques de cet objet."}
       />
 
       <div className="produit-conteneur">
-        <section className="produit-corps">
-          <div className="produit-image aura-bordure">
+        <div className="produit-grille">
+          {/* Colonne de gauche : Produit fixe (sticky) */}
+          <div className="produit-visuel">
             {image ? (
               <Image
                 src={image.src}
                 alt={image.alt || produit.name}
                 width={800}
                 height={800}
-                sizes="(max-width: 960px) 100vw, 45vw"
+                sizes="(max-width: 1024px) 100vw, 45vw"
                 preload
               />
             ) : (
               <div className="produit-image-vide">
                 <Sparkles size={32} aria-hidden="true" />
-                <p>Aucune image disponible</p>
+                <p>Aperçu du produit</p>
               </div>
             )}
           </div>
 
-          <div className="produit-infos aura-bordure">
-            <div className="produit-entete">
+          {/* Colonne de droite : Cartes empilées qui défilent */}
+          <div className="produit-colonne-droite">
+            {/* Carte 1 : Fiche principale */}
+            <section className="produit-carte aura-bordure">
               <div className="produit-entete-haut">
-                <span className={`produit-statut ${enRupture ? 'rupture' : 'dispo'}`}>
-                  {enRupture ? 'Rupture de stock' : 'En stock'}
-                </span>
-                {produit.categories?.length > 0 && (
-                  <span className="produit-categorie">{produit.categories[0].name}</span>
+                {puissance ? (
+                  <span className="carte-badge" style={{ "--couleur-badge": couleurBadge }}>
+                    {puissance}
+                  </span>
+                ) : (
+                  <span />
                 )}
+
+                <BoutonFavoris
+                  idProduit={produit.id}
+                  isFavoris={estFavoris}
+                  connecte={Boolean(utilisateur)}
+                />
               </div>
-              <h1>{produit.name}</h1>
-              <p className="produit-prix">{prix ?? 'Prix non renseigné'}</p>
-            </div>
 
-            <div className="produit-description-bloc">
-              <span className="produit-sous-titre">Description</span>
-              <div className="produit-description-contenu" dangerouslySetInnerHTML={{ __html: description }} />
-            </div>
+              <div className="produit-titre-bloc">
+                <h1>{produit.name}</h1>
+                <Etoiles note={produit.average_rating} nombreAvis={produit.rating_count} />
+              </div>
 
-            <div className="produit-attributs">
-              <span className="produit-sous-titre">Caractéristiques</span>
+              {courteDescription ? (
+                <div
+                  className="produit-description-courte"
+                  dangerouslySetInnerHTML={{ __html: courteDescription }}
+                />
+              ) : null}
+
               {produit.attributes.length > 0 ? (
-                <div className="produit-attributs-liste">
+                <div className="produit-attributs">
                   {produit.attributes.map((attribut) => (
-                    <div key={attribut.id || attribut.name} className="produit-attribut-item">
+                    <div key={attribut.id || attribut.name} className="produit-attribut-ligne">
                       <span className="produit-attribut-nom">{attribut.name}</span>
-                      {attribut.options.length > 0 && (
-                        <ul className="produit-attribut-options">
-                          {attribut.options.map((option) => (
-                            <li key={option}>{option}</li>
-                          ))}
-                        </ul>
-                      )}
+                      <span className="produit-attribut-valeur">
+                        {attribut.options.length > 0 ? attribut.options.join(' · ') : 'À renseigner'}
+                      </span>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <p className="produit-attribut-vide">Aucune caractéristique particulière.</p>
-              )}
-            </div>
+              ) : null}
 
-            <div className="produit-action">
-              {utilisateur ? (
-                <AjoutPanier idProduit={produit.id} indisponible={enRupture} />
-              ) : (
-                <div className="produit-connexion-requise">
-                  <p>
-                    <Lock size={16} aria-hidden="true" />
-                    Connectez-vous pour ajouter cet artefact à votre panier.
-                  </p>
+              <p className="produit-prix">Prix : {prix ?? 'Prix non renseigné'}</p>
+
+              <div className="produit-action">
+                {utilisateur ? (
+                  <AjoutPanier idProduit={produit.id} indisponible={enRupture} />
+                ) : (
                   <Link href="/connexion" className="produit-bouton-connexion">
+                    <Lock size={15} aria-hidden="true" />
                     Se connecter
                   </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+                )}
 
-        <section className="produit-avis-section aura-bordure">
-          <div className="produit-avis-entete">
-            <h2>
-              <span className="produit-numero-section">✦</span>
-              Avis des acquéreurs
-            </h2>
-            <span className="produit-avis-compteur">{listeAvis.length} avis</span>
-          </div>
+                <Link href={`/personnaliser?produit=${produit.id}`} className="produit-bouton-personnaliser">
+                  Personnaliser
+                </Link>
+              </div>
+            </section>
 
-          <div className="produit-avis-grille">
-            <div className="produit-avis-liste-col">
-              {listeAvis.length > 0 ? (
+            {/* Carte 2 : Description longue */}
+            {description ? (
+              <section className="produit-carte aura-bordure">
+                <h2 className="produit-carte-titre">
+                  Description détaillée
+                </h2>
+                <div
+                  className="produit-description-longue-contenu"
+                  dangerouslySetInnerHTML={{ __html: description }}
+                />
+              </section>
+            ) : null}
+
+            {/* Carte 3 : Avis des acquéreurs */}
+            <section className="produit-carte aura-bordure">
+              <div className="produit-avis-entete">
+                <h2 className="produit-carte-titre">
+                  Avis des acquéreurs
+                </h2>
+                <span className="produit-avis-compteur">{avis.length} avis</span>
+              </div>
+
+              {avis.length > 0 ? (
                 <ul className="produit-avis-liste">
-                  {listeAvis.map((item, index) => (
+                  {avis.map((item, index) => (
                     <li key={item.id || index} className="produit-avis-carte">
                       <div className="produit-avis-carte-haut">
                         <strong>{item.reviewer || item.auteur || 'Mage anonyme'}</strong>
-                        {typeof item.rating === 'number' && (
-                          <span className="produit-avis-note" aria-label={`Note : ${item.rating} sur 5`}>
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star
-                                key={i}
-                                size={14}
-                                className={i < item.rating ? 'etoile-active' : 'etoile-inactive'}
-                              />
-                            ))}
-                          </span>
-                        )}
+                        <Etoiles note={item.rating} />
                       </div>
                       <div
                         className="produit-avis-texte"
@@ -208,25 +231,25 @@ export default async function Produit({ params }) {
                   Aucun avis n&apos;a encore été gravé pour cet artefact. Soyez le premier à partager votre expérience !
                 </p>
               )}
-            </div>
 
-            <div className="produit-avis-form-col">
-              {utilisateur ? (
-                <FormulaireAvis idProduit={produit.id} />
-              ) : (
-                <div className="produit-connexion-requise">
-                  <p>
-                    <Lock size={16} aria-hidden="true" />
-                    Connectez-vous pour laisser votre avis sur ce produit.
-                  </p>
-                  <Link href="/connexion" className="produit-bouton-connexion">
-                    Se connecter
-                  </Link>
-                </div>
-              )}
-            </div>
+              <div className="produit-avis-form-col">
+                {utilisateur ? (
+                  <FormulaireAvis idProduit={produit.id} />
+                ) : (
+                  <div className="produit-connexion-requise">
+                    <p>
+                      <Lock size={16} aria-hidden="true" />
+                      Connectez-vous pour laisser votre avis sur ce produit.
+                    </p>
+                    <Link href="/connexion" className="produit-bouton-connexion">
+                      Se connecter
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
