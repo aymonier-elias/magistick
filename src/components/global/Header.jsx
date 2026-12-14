@@ -35,27 +35,29 @@ export default async function Header() {
     const utilisateur = await getUtilisateurConnecte();
 
     return (
-        <header className={styles.header}>
-            <Link href="/" className="logo">
-                <Logo width={46} />
-            </Link>
+        <>
+            <header className={styles.header}>
+                <Link href="/" className="logo">
+                    <Logo width={46} />
+                </Link>
 
-            <NavLinks liens={LIENS} />
+                <NavLinks liens={LIENS} />
+
+                <div className={styles.actions}>
+                    <NavLinks liens={RACCOURCIS} label="Raccourcis" />
+
+                    {utilisateur ? (
+                        <UserCard user={utilisateur} />
+                    ) : (
+                        <div className={styles.connexion}>
+                            <Link href="/connexion">Connexion</Link>
+                            <Link href="/connexion?mode=register">Register</Link>
+                        </div>
+                    )}
+                </div>
+            </header>
 
             <AnimationHeader />
-
-            <div className={styles.actions}>
-                <NavLinks liens={RACCOURCIS} label="Raccourcis" />
-
-                {utilisateur ? (
-                    <UserCard user={utilisateur} />
-                ) : (
-                    <div className={styles.connexion}>
-                        <Link href="/connexion">Connexion</Link>
-                        <Link href="/connexion?mode=register">Register</Link>
-                    </div>
-                )}
-            </div>
-        </header>
+        </>
     );
 }

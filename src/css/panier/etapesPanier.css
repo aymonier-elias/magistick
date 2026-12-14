@@ -1,0 +1,75 @@
+/* =========================================================================
+   Fil d'Ariane des étapes du tunnel de commande (EtapesPanier)
+   ========================================================================= */
+
+.etapes-commande {
+    padding: 24px 64px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(13, 13, 48, 0.35);
+}
+
+.etapes-liste {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.etape-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    color: var(--gris);
+    font-family: var(--texte);
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.etape-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(22, 22, 80, 0.65);
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+/* Étape en cours */
+.etape-item.active .etape-numero {
+    background-color: var(--rose);
+    border-color: var(--rose-clair);
+    color: var(--nuit);
+    box-shadow: 0 0 14px rgba(227, 92, 152, 0.65);
+}
+
+/* Étape déjà validée (✓) */
+.etape-item.passee {
+    color: var(--rose-clair);
+}
+.etape-item.passee .etape-numero {
+    background-color: rgba(227, 92, 152, 0.18);
+    border-color: var(--rose);
+    color: var(--rose-clair);
+}
+/* Trait reliant deux étapes */
+.etape-trait {
+    flex: 1;
+    height: 1px;
+    min-width: 24px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.etape-trait.actif {
+    background: linear-gradient(90deg, var(--rose), rgba(227, 92, 152, 0.4));
+}
+
+/* Repsonsive */

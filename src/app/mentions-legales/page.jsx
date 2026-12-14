@@ -66,7 +66,7 @@ export default function MentionsLegales() {
                             <li>
                                 <span className="mentions-cle">Créateurs</span>
                                 <span className="mentions-valeur">
-                                    Elias Aymonier, Inès Ledig, Lauryne Monseran, Enzo Gérard, Emilie Deiber
+                                    Élias Aymonier, Inès Ledig, Lauryne Monseran, Enzo Gerard, Emilie Deiber
                                 </span>
                             </li>
                             <li>

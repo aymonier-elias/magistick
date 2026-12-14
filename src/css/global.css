@@ -22,6 +22,10 @@
     scroll-behavior: smooth;
 }
 
+html {
+    overflow-x: clip;
+}
+
 body {
     margin: 0;
     min-height: 100vh;
@@ -30,7 +34,6 @@ body {
     font-family: var(--fira-sans);
     font-size: 16px;
     line-height: 1.6;
-    overflow-x: clip;
 }
 
 h1 {

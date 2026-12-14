@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import "@/css/panier/etapesPanier.css";
 
 // étapes s'affichant au dessus de la page panier et qui suit l'utilisateur dans le tunnel d'achat
 const ETAPES = [
