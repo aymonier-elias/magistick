@@ -1,0 +1,176 @@
+/* =========================================================================
+   Page Paiement — choix du mode de paiement
+   ========================================================================= */
+
+.paiment-titre {
+    max-width: 1100px;
+    margin: 36px auto 24px;
+    padding: 0 24px;
+    font-size: 1.6rem;
+}
+
+/* ----- Les modes, côte à côte ----- */
+
+.modes-paiment {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    max-width: 1100px;
+    margin: 0 auto 72px;
+    padding: 0 24px;
+
+    button {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        min-height: 110px;
+        padding: 20px 56px 20px 22px;
+        text-align: left;
+        font-family: var(--texte);
+        font-size: 0.9rem;
+        color: var(--gris);
+        background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+        border: 1px solid var(--bordure-douce);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+        border-color: var(--rose-clair);
+    }
+
+    button:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 3px;
+    }
+
+    /* Nom du mode */
+    p:first-child {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--blanc);
+    }
+
+    /* Marques de carte acceptées */
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        list-style: none;
+    }
+
+    li {
+        padding: 2px 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid var(--bordure);
+        border-radius: 6px;
+    }
+
+    /* Rond de sélection, en haut à droite */
+    span {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--bordure);
+        border-radius: 50%;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Mode choisi */
+    button.actif {
+        border-color: var(--rose);
+        box-shadow: 0 0 18px rgba(227, 92, 152, 0.35);
+    }
+
+    button.actif span {
+        border-color: var(--rose);
+        background-color: var(--rose);
+        box-shadow: inset 0 0 0 3px var(--nuit);
+    }
+}
+
+@media (max-width: 800px) {
+    .modes-paiment {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ----- La carte ----- */
+.carte-bancaire {
+    position: relative;
+    height: 250px;
+    width: 400px;
+    margin: 10px;
+    transform-style: preserve-3d;
+    transition: .5s ease;
+
+    .face {
+        position: absolute;
+        inset: 0;
+        padding: 20px;
+        border-radius: 20px;
+        background: linear-gradient(50deg,#d10924, #37076b);
+        backface-visibility: hidden;
+    }
+
+    /* Déjà retourné : il revient à l'endroit quand la carte tourne */
+    .verso {
+        transform: rotateY(180deg);
+    }
+
+    /* Bande noire */
+    .verso::before {
+        content: "";
+        display: block;
+        height: 45px;
+        margin: 10px -20px 25px;
+        background: #111;
+    }
+
+    .code {
+        width: 80px;
+        margin-left: auto;
+        padding: 6px 12px;
+        text-align: right;
+        color: #111;
+        background: white;
+        border-radius: 4px;
+    }
+
+    .titulaire {
+        position: absolute;
+        text-transform: uppercase;
+        bottom: 10px;
+        left: 20px;
+    }
+    .puce{
+        position: absolute;
+        right: 40px;
+        bottom: 85px;
+    }
+    /* Logo de la marque : même pastille pour les trois */
+    .marque {
+        position: absolute;
+        right: 20px;
+        bottom: 0;
+        width: 90px;
+        height: auto;
+    }
+
+    /* Le logo Amex a déjà son fond bleu : il remplit la pastille */
+    .marque.amex {
+        padding: 0;
+    }
+}
+
+/* Le champ CVC a le focus : la carte se retourne */
+form:has(.cvc:focus) .carte-bancaire {
+    transform: rotateY(180deg);
+}
