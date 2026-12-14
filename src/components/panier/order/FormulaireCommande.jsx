@@ -93,7 +93,7 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
     const finSaisie = () => envoyerAdresse({ adresse, codePostal, ville });
 
     return (
-        <form action={action}>
+        <form id="form-commande" action={action}>
             {etat?.erreur ? <p className="commande-alerte" role="alert">{etat.erreur}</p> : null}
 
             {/* Carte 01 : Coordonnées */}
@@ -140,7 +140,6 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                         </ul>
                     )}
                 </div>
-                <p className="commande-info-livraison">Suggestions : Base Adresse Nationale</p>
 
                 <Champ label="Complément" name="complement" autoComplete="address-line2" defaultValue={client.address_2 ?? ""} />
 
@@ -177,11 +176,6 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                     <ArrowLeft size={16} aria-hidden="true" />
                     Retour au panier
                 </Link>
-
-                <BoutonPrincipal disabled={enCours}>
-                    {enCours ? "Passage de la commande..." : "Passer commande"}
-                    <ArrowRight size={16} aria-hidden="true" />
-                </BoutonPrincipal>
             </div>
         </form>
     );

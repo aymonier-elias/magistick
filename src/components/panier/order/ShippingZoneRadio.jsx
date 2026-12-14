@@ -28,12 +28,12 @@ export default function ShippingZoneRadio({ livraison }) {
         );
     }
 
-    // const choisir = (rateId) => {
-    //     demarrer(async () => {
-    //         const resultat = await choisirLivraison(livraison.packageId, rateId);
-    //         setErreur(resultat?.erreur ?? null);
-    //     });
-    // };
+    const choisir = (rateId) => {
+        demarrer(async () => {
+            const resultat = await choisirLivraison(livraison.packageId, rateId);
+            setErreur(resultat?.erreur ?? null);
+        });
+    };
 
     return (
         <fieldset className="commande-carte aura-bordure" disabled={enCours}>

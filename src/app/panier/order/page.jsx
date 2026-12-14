@@ -88,10 +88,10 @@ export default async function Commande() {
                                             <div className="recap-article-infos">
                                                 <p className="recap-article-nom">{item.name}</p>
                                                 <span className="recap-article-qte">
-                                                    Qté {item.quantity}
+                                                    Quantité :  {item.quantity}
                                                 </span>
                                             </div>
-                                            <p className="recap-article-prix">{prixLigne}</p>
+                                            <p className="recap-article-prix">{prixLigne} €</p>
                                         </li>
                                     );
                                 })}
@@ -133,6 +133,22 @@ export default async function Commande() {
                             <span>Total TTC : </span>
                             <strong>{montants.total}</strong>
                         </div>
+
+                        {user ? (
+                            <button
+                                type="submit"
+                                form="form-commande"
+                                className="commande-bouton-principal"
+                            >
+                                Passer commande
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </button>
+                        ) : (
+                            <Link href="/connexion" className="commande-bouton-principal">
+                                Se connecter
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </Link>
+                        )}
                     </aside>
                 </div>
             </div>
