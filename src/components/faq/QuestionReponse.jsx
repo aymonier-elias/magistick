@@ -1,8 +1,17 @@
-export default function QuestionReponse({ question, reponse}) {
+import { ChevronDown } from "lucide-react";
+
+export default function QuestionReponse({ question, reponse }) {
     return (
-        <details>
-            <summary>{ question }</summary>
-            <p>{ reponse }</p>
+        <details className="faq-item aura-bordure">
+            <summary className="faq-question">
+                <span className="faq-question-texte">{question}</span>
+                <span className="faq-icone" aria-hidden="true">
+                    <ChevronDown size={20} />
+                </span>
+            </summary>
+            <div className="faq-reponse">
+                <p>{reponse}</p>
+            </div>
         </details>
     );
 }

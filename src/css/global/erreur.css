@@ -1,0 +1,184 @@
+/* =========================================================================
+   Page 404 — Faille Arcanique & Statue du Mage
+   ========================================================================= */
+
+.page-erreur {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: calc(100vh - 120px);
+    width: 100%;
+    padding: 24px 0 72px;
+    overflow: hidden;
+}
+
+/* ----- Scène superposée : Gros 404 derrière + Mage 3D devant ----- */
+
+.page-erreur-scene {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    max-width: 100%;
+    margin-bottom: 4px;
+}
+
+/* Halo lumineux derrière la statue */
+.page-erreur-scene::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 420px;
+    height: 420px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle,
+            rgba(227, 92, 152, 0.28) 0%,
+            rgba(79, 124, 255, 0.14) 42%,
+            rgba(7, 5, 26, 0) 72%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Énorme 404 en arrière-plan */
+.page-erreur-code {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--titre, var(--texte));
+    font-size: clamp(9.5rem, 26vw, 21rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    user-select: none;
+    pointer-events: none;
+    z-index: 1;
+
+    /* Remplissage indigo translucide + contour rose néon */
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.14) 0%,
+            rgba(227, 92, 152, 0.22) 55%,
+            rgba(13, 13, 48, 0.05) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(227, 92, 152, 0.45);
+    filter: drop-shadow(0 0 28px rgba(227, 92, 152, 0.35));
+}
+
+/* Conteneur du modèle 3D au-dessus du 404 */
+.modele-mage-conteneur {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.modele-mage-canvas {
+    width: 100%;
+    height: 580px;
+    cursor: grab;
+    touch-action: pan-y;
+    /* Fondu très doux en bas pour intégrer le socle dans le fond nuit */
+    -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+}
+
+.modele-mage-canvas:active {
+    cursor: grabbing;
+}
+
+.modele-mage-credit {
+    margin: -14px 0 10px;
+    font-family: var(--texte);
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.38);
+}
+
+/* ----- Textes & Boutons d'action ----- */
+
+.page-erreur h1 {
+    margin: 14px 0 10px;
+    font-family: var(--titre, var(--texte));
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 800;
+    color: var(--blanc);
+}
+
+.page-erreur>p {
+    margin: 0;
+    max-width: 500px;
+    font-family: var(--texte);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--gris);
+}
+
+/* Textes et boutons au-dessus du canvas plein écran */
+.page-erreur-badge,
+.page-erreur h1,
+.page-erreur>p,
+.page-erreur-actions {
+    position: relative;
+    z-index: 3;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.page-erreur-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.page-erreur-actions a:first-child {
+    padding: 14px 28px;
+    border-radius: 32px;
+    background-color: var(--rose);
+    color: var(--nuit);
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease;
+}
+
+.page-erreur-actions a:first-child:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(227, 92, 152, 0.7);
+}
+
+.page-erreur-actions a:last-child {
+    padding: 14px 28px;
+    border-radius: 32px;
+    background-color: rgba(22, 22, 80, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        border-color 0.25s ease,
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.page-erreur-actions a:last-child:hover {
+    border-color: var(--rose);
+    transform: translateY(-2px);
+}
+
+/* Responsive */

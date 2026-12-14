@@ -18,9 +18,10 @@ export default function Contact() {
 
             <FormulaireContact />
 
-            <div>
-                <p>Email : magi@vosIdeesOnt.duGenie</p>
-                <p>Adresse : 42 rue de la vérité</p>
+            <div className="infos aura-bordure">
+                <h2>L'atelier MagiStick</h2>
+                <p>Email : <span>magistick@contact.fr</span></p>
+                <p>Adresse : <span>42 rue de la Vérité, 76430 Tancarville</span></p>
             </div>
         </div>
     );
