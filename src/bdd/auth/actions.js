@@ -21,6 +21,8 @@ export async function connexion(etatPrecedent, formData) {
   const email = texte(formData, 'email').toLowerCase();
   const mdp = String(formData.get('mdp') ?? '');
 
+  const red = String(formData.get("redirect") ?? "");
+
   if (!email || !mdp) return { erreur: 'Identifiants manquants.' };
 
   let token;
@@ -34,7 +36,10 @@ export async function connexion(etatPrecedent, formData) {
   if (!token) return { erreur: 'Email ou mot de passe incorrect.' };
 
   await ouvrirSession(token);
-  redirect('/');
+
+  console.log(redirect)
+  if (red == "panier") redirect('/panier')
+  else redirect('/')
 }
 
 // Utilisé avec useActionState : renvoie { erreur } / { message } ou redirige.
@@ -43,6 +48,8 @@ export async function inscription(etatPrecedent, formData) {
   const nom = texte(formData, 'nom');
   const email = texte(formData, 'email').toLowerCase();
   const mdp = String(formData.get('mdp') ?? '');
+
+  const red = String(formData.get("redirect") ?? "");
 
   if (!prenom || !nom || !email || !mdp) return { erreur: 'Tous les champs sont obligatoires.' };
   if (!EMAIL_VALIDE.test(email)) return { erreur: 'Adresse email invalide.' };
@@ -68,7 +75,10 @@ export async function inscription(etatPrecedent, formData) {
   if (!token) return { message: 'Compte créé ! Vous pouvez maintenant vous connecter.' };
 
   await ouvrirSession(token);
-  redirect('/');
+
+  console.log(redirect)
+  if (red == "panier") redirect('/panier')
+  else redirect('/')
 }
 
 export async function deconnexion() {

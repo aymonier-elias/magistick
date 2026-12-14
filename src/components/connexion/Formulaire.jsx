@@ -61,6 +61,8 @@ export default function Formulaire({ modeInitial }) {
                 {isConnexion ? (
                     <form className={styles.formConnexion} action={actionConnexion}>
 
+                        <input type="hidden" name="redirect" value={modeInitial} />
+
                         <div className={styles.entete}>
                             <h2>Ravis de vous revoir</h2>
                             <p>Connectez-vous pour retrouver vos favoris et vos commandes.</p>
@@ -90,6 +92,8 @@ export default function Formulaire({ modeInitial }) {
                 ) : (
                     <form className={styles.formInscription} action={actionInscription}>
 
+                        <input type="hidden" name="redirect" value={modeInitial} />
+
                         <div className={styles.entete}>
                             <h2>Rejoignez le cercle</h2>
                             <p>Créez votre compte en moins d&apos;une minute.</p>
@@ -107,9 +111,9 @@ export default function Formulaire({ modeInitial }) {
                             <input type="checkbox" name="cgu" required />
                             <span>
                                 J&apos;accepte les{' '}
-                                <a href="#">conditions générales</a>
+                                <a href="/conditions-generales">conditions générales</a>
                                 {' '}et la{' '}
-                                <a href="#">politique de confidentialité</a>.
+                                <a href="/politique-confidentialite">politique de confidentialité</a>.
                             </span>
                         </label>
 

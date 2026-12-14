@@ -38,11 +38,30 @@ export default function FormulaireFiltres({ children, className }) {
 export function CurseurPrix({ nom, max, valeurInitiale }) {
     const [valeur, setValeur] = useState(valeurInitiale);
 
+    const texte = valeur < max ? `${valeur} €` : 'Max';
+
     return (
+        // <div className="curseur-prix">
+        //     <div className="curseur-prix-bornes">
+        //         <span>0 €</span>
+        //         <output>{valeur} €</output>
+        //     </div>
+        //     <input
+        //         type="range"
+        //         name={valeur < max ? nom : undefined}
+        //         min="0"
+        //         max={max}
+        //         step="1"
+        //         value={valeur}
+        //         onChange={(e) => setValeur(Number(e.target.value))}
+        //         aria-label="Prix maximum"
+        //     />
+        // </div>
+
         <div className="curseur-prix">
             <div className="curseur-prix-bornes">
                 <span>0 €</span>
-                <output>{valeur} €</output>
+                <output>{texte}</output>
             </div>
             <input
                 type="range"
@@ -53,6 +72,7 @@ export function CurseurPrix({ nom, max, valeurInitiale }) {
                 value={valeur}
                 onChange={(e) => setValeur(Number(e.target.value))}
                 aria-label="Prix maximum"
+                aria-valuetext={texte}
             />
         </div>
     );

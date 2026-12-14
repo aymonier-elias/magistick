@@ -57,7 +57,9 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
             {indisponible ? <p className="carte-indisponible">Indisponible</p> : null}
 
             <BoutonPanier idProduit={produit.id} indisponible={indisponible} />
-            {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris} /> : null}
+            {/* {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris} /> : null} */}
+
+            <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris} connecte={connecte} />
         </article>
     );
 }
