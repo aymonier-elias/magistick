@@ -74,7 +74,7 @@ export default function ArticlePanier({ article, unite }) {
 
                 <div className="listePanierInfosPrix">
                     <QuantitePanier cle={article.key} quantite={article.quantity} />
-                    {article.montant}
+                    <span>{article.montant}</span>
                 </div>
 
                 <form

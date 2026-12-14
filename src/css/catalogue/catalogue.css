@@ -5,10 +5,10 @@
 /* Filtres à gauche, résultats à droite */
 .catalogue-corps {
     display: grid;
-    grid-template-columns: clamp(200px, 18vw, 240px) 1fr;
-    gap: clamp(16px, 2vw, 24px);
-    align-items: stretch;
-    margin: 20px clamp(20px, 4.5vw, 64px) 0;
+    grid-template-columns: clamp(210px, 18vw, 250px) 1fr;
+    gap: clamp(16px, 2vw, 28px);
+    align-items: start;
+    margin: 20px clamp(16px, 4.5vw, 64px) 0;
 }
 
 /* min-width : la grille peut rétrécir (sinon les canvas 3D l'élargissent) */
@@ -23,8 +23,8 @@
 .catalogue-filtres {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    padding: 22px 18px 24px;
+    gap: 20px;
+    padding: 20px 18px 22px;
     background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.06);
@@ -33,12 +33,11 @@
 
 .groupe-filtre {
     border: 0;
-    padding: 0 0 20px 0;
+    padding: 0 0 18px 0;
     margin: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Retire la ligne sous le dernier groupe avant le bouton réinitialiser */
 .groupe-filtre:last-of-type {
     border-bottom: none;
     padding-bottom: 4px;
@@ -47,7 +46,7 @@
 .groupe-filtre legend {
     width: 100%;
     margin-bottom: 12px;
-    font-family: var(--titre, var(--texte));
+    font-family: var(--titre);
     font-size: 0.95rem;
     font-weight: 700;
     letter-spacing: 1px;
@@ -74,7 +73,7 @@
     border-radius: 10px;
     cursor: pointer;
     color: rgba(255, 255, 255, 0.8);
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .groupe-filtre label:hover {
@@ -367,9 +366,9 @@
     cursor: pointer;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    row-gap: 28px;
-    margin: 20px 0;
+    gap: clamp(14px, 1.5vw, 20px);
+    row-gap: clamp(18px, 2vw, 28px);
+    margin: 16px 0;
 }
 
 /* Prix à gauche, note à droite */
@@ -411,15 +410,14 @@
 .carte-produit {
     position: relative;
     min-width: 0;
-    overflow: hidden;
-    /* Empêche tout débordement hors de la carte */
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: clamp(8px, 1vw, 10px);
+    gap: 8px;
+    padding: clamp(10px, 1vw, 14px);
     background-color: var(--indigo);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .carte-lien {
@@ -432,25 +430,29 @@
 /* Badge de puissance en haut à gauche, par-dessus l'aperçu */
 .carte-badge {
     position: absolute;
-    top: clamp(10px, 1.1vw, 18px);
-    left: clamp(10px, 1.1vw, 18px);
+    top: clamp(14px, 1.3vw, 20px);
+    left: clamp(14px, 1.3vw, 20px);
     z-index: 1;
     border: 1px solid;
     border-radius: 32px;
-    padding: 3px clamp(10px, 1.1vw, 18px);
-    font-size: clamp(0.75rem, 0.85vw, 0.92rem);
-
+    padding: 3px clamp(10px, 1.1vw, 16px);
+    font-size: clamp(0.72rem, 0.85vw, 0.88rem);
+    font-weight: 600;
     color: var(--couleur-badge, var(--blanc));
     background-color: color-mix(in srgb, var(--couleur-badge, var(--blanc)) 14%, transparent);
     box-shadow: 0 0 10px color-mix(in srgb, var(--couleur-badge, var(--blanc)) 25%, transparent);
 }
 
 .carte-nom {
-    font-size: clamp(15px, 1.15vw, 20px);
-    line-height: 1.25;
+    font-size: clamp(15px, 1.15vw, 19px);
+    line-height: 1.3;
     font-family: var(--texte);
     font-weight: bold;
-    margin: 4px clamp(8px, 1vw, 18px) 0;
+    margin: auto clamp(6px, 0.8vw, 12px) 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 /* Prix à gauche, note à droite */
@@ -458,28 +460,34 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
     min-width: 0;
-    padding: 0 clamp(8px, 1vw, 18px);
+    padding: 0 clamp(6px, 0.8vw, 12px);
 
     .carte-prix {
-        margin-left: 0;
+        margin: 0;
         font-family: var(--titre);
         letter-spacing: 0.02em;
         color: var(--rose-clair);
-        font-size: clamp(14px, 1.1vw, 20px);
+        font-size: clamp(15px, 1.15vw, 19px);
         white-space: nowrap;
-        line-height: 1;
+        line-height: 1.1;
     }
 
     .carte-etoiles {
         display: inline-flex;
         align-items: center;
         gap: 2px;
-        margin-right: 0;
         flex-shrink: 0;
-        transform: none;
     }
+}
+
+.carte-etoiles svg,
+.etoile {
+    width: clamp(13px, 1vw, 16px);
+    height: clamp(13px, 1vw, 16px);
+    flex-shrink: 0;
 }
 
 .etoile {
@@ -498,16 +506,18 @@
 /* Ajout au panier / favoridepuis la carte (utilisateurs connectés) */
 .carte-favori {
     position: absolute;
-    top: clamp(12px, 1.3vw, 18px);
-    right: clamp(12px, 1.3vw, 18px);
+    top: clamp(14px, 1.3vw, 20px);
+    right: clamp(14px, 1.3vw, 20px);
     z-index: 2;
 }
 
+/* Zone bouton Ajouter au panier */
 .carte-panier {
     position: relative;
     z-index: 2;
     width: 100%;
-    margin-top: auto;
+    margin-top: 2px;
+    padding: 0 clamp(6px, 0.8vw, 12px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -516,34 +526,32 @@
 
 .carte-bouton-panier {
     display: block;
-    width: calc(100% - clamp(16px, 2vw, 36px));
-    padding: clamp(8px, 0.7vw, 10px) 14px;
-    margin: 12px 0;
+    width: 100%;
+    padding: clamp(9px, 0.75vw, 11px) 14px;
+    margin: 8px 0 6px;
     border: none;
     border-radius: 32px;
     background: var(--rose);
     color: var(--nuit);
     font: inherit;
-    font-size: clamp(0.84rem, 0.92vw, 0.98rem);
+    font-size: clamp(0.84rem, 0.92vw, 0.96rem);
     font-weight: bold;
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Bouton favori & onde magique */
 .carte-bouton-favori {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: clamp(9px, 0.85vw, 12px);
     border: none;
-    border-radius: 32px;
+    border-radius: 50%;
     background: var(--nuit);
     cursor: pointer;
-    transition:
-        transform 0.2s ease-out,
-        box-shadow 0.2s ease-out,
-        border-color 0.2s ease-out,
-        background-color 0.2s ease-out;
+    transition: transform 0.2s ease-out;
 }
 
 .carte-bouton-favori:hover {
@@ -559,7 +567,7 @@
 .carte-bouton-favori.actif {
     border-color: var(--rose);
     background: rgba(255, 42, 133, 0.18);
-    box-shadow: 0 0 16px rgba(255, 42, 133, 0.6);
+    box-shadow: 0 0 8px rgba(255, 42, 133, 0.6);
 }
 
 .carte-bouton-favori.actif .icone-coeur {
@@ -632,6 +640,11 @@
     opacity: 0.6;
 }
 
+.carte-bouton-panier:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.5);
+}
+
 .carte-panier-message {
     font-size: 14px;
     text-align: center;
@@ -651,22 +664,64 @@
     border-radius: 12px;
     opacity: 0.6;
     text-align: center;
+    font-size: clamp(0.8rem, 0.95vw, 0.95rem);
+    padding: 12px;
 }
 
-/* ----- Pagination centrée et stylisée ----- */
-
+/* Pagination centrée et stylisée */
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: auto;
     padding-top: 32px;
-    margin-bottom: 16px;
-    transform: translateX(-132px);
+    margin-bottom: 24px;
+    transform: translateX(-125px);
+
+    a {
+        background-color: var(--indigo);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--blanc);
+    }
+
+    a:hover {
+        border-color: var(--rose);
+        color: var(--rose-clair);
+        box-shadow: 0 0 12px rgba(227, 92, 152, 0.35);
+        transform: translateY(-2px);
+    }
+
+    a.pagination-fleche {
+        margin: 0 4px;
+    }
+
+    .pagination-actuelle {
+        background-color: var(--rose);
+        border: 1px solid var(--rose-clair);
+        color: var(--nuit);
+        font-weight: 800;
+        box-shadow: 0 0 16px rgba(227, 92, 152, 0.65);
+        cursor: default;
+    }
+
+    a:not(.pagination-fleche) {
+        background-color: transparent;
+        border-color: transparent;
+        color: var(--gris);
+    }
+
+    a:not(.pagination-fleche):hover {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-color: transparent;
+        color: var(--rose-clair);
+        box-shadow: none;
+        transform: translateY(-2px);
+    }
 }
 
-/* Pastilles rondes identiques pour tous les chiffres et les chevrons */
+/* Pastilles rondes */
 .pagination a,
 .pagination .pagination-actuelle {
     display: inline-flex;
@@ -731,29 +786,55 @@
     transform: translateY(-2px);
 }
 
-/* ----- Responsive ----- */
+/* ----- RESPONSIVE téléphone, tablette, ordinateur grand / petit écran ----- */
+
+/* Ordis portables (13" / 14" — 1120px à 1480px) : 3 cartes par ligne */
 @media (max-width: 1480px) {
     .catalogue-grille {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-    }
-
-    .carte-ligne .carte-etoiles {
-        transform: scale(0.25);
-        transform-origin: right center;
     }
 }
 
+/* Petits portables / grandes tablettes paysage (900px à 1120px) : 2 cartes par ligne */
 @media (max-width: 1120px) {
     .catalogue-grille {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .carte-nom {
-        font-size: 16px;
+        font-size: 17px;
     }
 
-    .carte-ligne .carte-prix {
-        font-size: 15px;
+    .carte-prix {
+        font-size: 17px;
+    }
+}
+
+/* Tablettes portrait (<= 900px) : filtres au-dessus, recentrage pagination */
+@media (max-width: 900px) {
+    .catalogue-corps {
+        grid-template-columns: 1fr;
+        margin: 16px 24px 0;
+    }
+
+    /* Les groupes de filtres se placent côte à côte sur tablette pour éviter un bloc trop long */
+    .catalogue-filtres {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+        padding: 18px;
+    }
+
+    .groupe-filtre {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .bouton-reinitialiser {
+        grid-column: 1 / -1;
+    }
+
+    .pagination {
+        transform: none;
     }
 }

@@ -1,0 +1,332 @@
+/* =========================================================================
+   Page CGV — sceau astral cyan
+   ========================================================================= */
+
+.cgv-conteneur {
+    max-width: 1120px;
+    margin: 36px auto 80px;
+    padding: 0 clamp(16px, 4.5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+/* ----- Bandeau d'avertissement (Projet scolaire) ----- */
+
+.cgv-avertissement {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cgv-badge {
+    flex-shrink: 0;
+    color: var(--rose);
+    font-family: var(--texte);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.cgv-avertissement p {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--blanc);
+}
+
+/* ----- Grille des 10 articles ----- */
+
+.cgv-grille {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.cgv-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 26px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cgv-carte h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--titre, var(--texte));
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--blanc);
+}
+
+.cgv-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: var(--rose);
+    font-family: var(--texte);
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.cgv-texte {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.cgv-lien {
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--rose);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(227, 92, 152, 0.45);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cgv-lien:hover {
+    color: var(--rose, #E35C98);
+    border-color: var(--rose, #E35C98);
+}
+
+/* ----- Effet halo grimoire au survol ----- */
+
+.cgv-carte,
+.cgv-avertissement {
+    --souris-x: 50%;
+    --souris-y: 50%;
+    overflow: hidden;
+}
+
+.cgv-carte::after,
+.cgv-avertissement::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--souris-x) var(--souris-y),
+            rgba(92, 227, 198, 0.24),
+            rgba(56, 152, 236, 0.1) 45%,
+            transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.3s ease;
+}
+
+.cgv-carte:hover::after,
+.cgv-avertissement:hover::after {
+    opacity: 1;
+}
+
+/* ----- Sceau Astral CGV (préfixé par .sceau-variante-cgv pour éviter tout conflit avec legal.css) ----- */
+
+.sceau-zone {
+    margin-top: 12px;
+}
+
+.sceau-carte.sceau-variante-cgv {
+    --souris-x: 50%;
+    --souris-y: 50%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 36px 24px;
+    border-radius: 22px;
+    background: radial-gradient(circle at 50% 45%,
+            rgba(18, 48, 86, 0.95) 0%,
+            rgba(13, 13, 48, 0.98) 100%);
+    border: 1px solid rgba(92, 227, 198, 0.14);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sceau-carte.sceau-variante-cgv::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(420px circle at var(--souris-x) var(--souris-y),
+            rgba(92, 227, 198, 0.24),
+            rgba(56, 152, 236, 0.1) 45%,
+            transparent 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sceau-carte.sceau-variante-cgv:hover::after {
+    opacity: 1;
+}
+
+.sceau-carte.sceau-variante-cgv>* {
+    position: relative;
+    z-index: 1;
+}
+
+.sceau-variante-cgv .sceau-surtitre {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #5CE3C6;
+}
+
+.sceau-variante-cgv .sceau-bouton {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 148px;
+    height: 148px;
+    margin: 6px 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(92, 227, 198, 0.45);
+    background: radial-gradient(circle, rgba(92, 227, 198, 0.16) 0%, rgba(7, 5, 26, 0.88) 75%);
+    color: #B5FFF0;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(92, 227, 198, 0.22);
+    transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        color 0.35s ease;
+}
+
+.sceau-variante-cgv .sceau-bouton:hover {
+    transform: scale(1.07);
+    border-color: #5CE3C6;
+    color: #5CE3C6;
+    box-shadow: 0 0 36px rgba(92, 227, 198, 0.55);
+}
+
+.sceau-variante-cgv .sceau-bouton:active {
+    transform: scale(0.94);
+}
+
+.sceau-variante-cgv .sceau-bouton.scelle {
+    border-color: #5CE3C6;
+    color: #5CE3C6;
+    background: radial-gradient(circle, rgba(92, 227, 198, 0.34) 0%, rgba(12, 28, 52, 0.94) 75%);
+    box-shadow:
+        0 0 34px rgba(92, 227, 198, 0.8),
+        inset 0 0 22px rgba(92, 227, 198, 0.5);
+}
+
+.sceau-variante-cgv .sceau-bouton.scelle .sceau-cristal {
+    fill: #5CE3C6;
+    filter: drop-shadow(0 0 10px #5CE3C6);
+}
+
+.sceau-variante-cgv .sceau-onde {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 2px solid #5CE3C6;
+    box-shadow: 0 0 18px #5CE3C6;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sceau-variante-cgv .sceau-bouton.scelle .sceau-onde {
+    animation: sceauCgvOndeChoc 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sceau-variante-cgv .sceau-svg {
+    width: 124px;
+    height: 124px;
+    filter: drop-shadow(0 0 8px rgba(92, 227, 198, 0.45));
+}
+
+.sceau-variante-cgv .sceau-titre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--titre);
+    font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--blanc);
+}
+
+.sceau-variante-cgv .sceau-description {
+    max-width: 540px;
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--gris);
+}
+
+@keyframes sceauCgvOndeChoc {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+/* ----- Responsive (Tablette & Mobile) ----- */
+
+@media (max-width: 820px) {
+    .cgv-grille {
+        grid-template-columns: 1fr;
+    }
+
+    .cgv-avertissement {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 560px) {
+    .cgv-conteneur {
+        margin: 24px auto 56px;
+        gap: 18px;
+    }
+
+    .cgv-carte {
+        padding: 20px 18px;
+    }
+}
