@@ -2,10 +2,10 @@
    Page Paiement — choix du mode de paiement
    ========================================================================= */
 
+/* Mise en page, cartes, champs et récapitulatif : voir order.css */
+
 .paiment-titre {
-    max-width: 1100px;
-    margin: 36px auto 24px;
-    padding: 0 24px;
+    margin-bottom: 24px;
     font-size: 1.6rem;
 }
 
@@ -13,11 +13,8 @@
 
 .modes-paiment {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    max-width: 1100px;
-    margin: 0 auto 72px;
-    padding: 0 24px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
 
     button {
         position: relative;
@@ -31,9 +28,9 @@
         font-family: var(--texte);
         font-size: 0.9rem;
         color: var(--gris);
-        background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+        background-color: rgba(7, 5, 26, 0.65);
         border: 1px solid var(--bordure-douce);
-        border-radius: 20px;
+        border-radius: 16px;
         cursor: pointer;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -95,9 +92,16 @@
     }
 }
 
+/* Petits écrans : le récapitulatif passe sous le formulaire */
+@media (max-width: 1100px) {
+    .paiment-page .formulairesShipping {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media (max-width: 800px) {
-    .modes-paiment {
-        grid-template-columns: 1fr;
+    .paiment-page .commande-conteneur {
+        margin: 24px 16px 48px;
     }
 }
 
@@ -105,9 +109,9 @@
 /* ----- La carte ----- */
 .carte-bancaire {
     position: relative;
-    height: 250px;
-    width: 400px;
-    margin: 10px;
+    width: min(400px, 100%);
+    aspect-ratio: 8 / 5;
+    margin: 4px auto 14px;
     transform-style: preserve-3d;
     /* Position de la lampe (la souris, voir FormCarte.jsx) : 0 = centre, ±0.5 = bords.
        Par défaut (mobile, souris pas encore bougée) : en haut à gauche */

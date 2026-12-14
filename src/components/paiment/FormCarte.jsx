@@ -46,7 +46,11 @@ export default function Carte() {
     }, []);
 
     return (
-        <form>
+        <form className="commande-carte aura-bordure">
+            <h2 className="commande-carte-titre">
+                <span className="commande-numero">02</span>
+                Informations de la carte
+            </h2>
 
             <div className="carte-bancaire" ref={carteRef}>
                 <div className="face">
@@ -76,7 +80,7 @@ export default function Carte() {
                 required />
             <Champ label="Titulaire de la carte" placeholder="Nom Prénom" onChange={(e) => setTitulaire(e.target.value)} />
 
-            <div style={{ display: "flex" }}>
+            <div className="commande-grille-2">
                 <Champ label="Date" inputMode="numeric" autoComplete="off" placeholder="MM/AA"
                     value={formaterDate(date)}
                     onChange={(e) => setDate(chiffres(e.target.value, 4))}
