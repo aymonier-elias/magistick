@@ -3,6 +3,7 @@ import Link from 'next/link';
 // Composants
 import ScenePropos from '@/components/propos/ScenePropos';
 import Apparition from '@/components/propos/Apparition';
+import Hero from '@/components/global/Hero';
 
 // Style
 import '@/css/propos/propos.css';
@@ -14,121 +15,102 @@ export const metadata = {
 };
 
 // Les trois pièces d'un sceptre (section « Savoir-faire »)
-const FABRICATION = [
+const PIECES = [
     {
-        numero: 'I',
-        titre: "L'ébène",
-        texte: "Un manche tourné puis cannelé, laqué jusqu'à ce que la lumière glisse dessus.",
+        nom: 'La pierre',
+        texte: "Une améthyste taillée en pointe, qui garde la lumière au lieu de la renvoyer.",
     },
     {
-        numero: 'II',
-        titre: "L'or",
-        texte: "Des pétales coulés et polis un par un, refermés sur la pierre pour qu'elle ne bouge plus.",
+        nom: 'La monture',
+        texte: "Des pétales d'or poli refermés sur la pierre, pour qu'elle ne bouge jamais.",
     },
     {
-        numero: 'III',
-        titre: "L'améthyste",
-        texte: "Taillée en pointe, elle garde la lumière au lieu de la renvoyer. C'est elle qu'on remarque en premier.",
+        nom: 'Le manche',
+        texte: "De l'ébène laquée, tournée puis cannelée pour tenir dans la main sans glisser.",
     },
 ];
 
 // Page /propos : la scène 3D reste fixe en fond, les sections défilent par-dessus.
-// Il faut garder 5 sections d'une hauteur d'écran : chacune correspond à une pose du sceptre (ETAPES dans ScenePropos).
+// Chaque élément data-etape correspond à une pose du sceptre (ETAPES dans ScenePropos), dans l'ordre :
+// si tu ajoutes ou enlèves une section, ajoute ou enlève aussi une pose.
 export default function Propos() {
     return (
         <div className="propos">
             <ScenePropos />
 
-            {/* 1. Accroche : le sceptre 3D (au centre de l'écran) fait le « I » de MAGISTICK */}
-            <section className="propos-section propos-hero">
-                <h1 className="propos-logo" aria-label="L'histoire de Magistick">
-                    <span className="propos-logo-gauche" aria-hidden="true">
-                        <span className="propos-logo-surtitre">L&apos;histoire de</span>
-                        MAG
-                    </span>
-                    <span className="propos-logo-trou" aria-hidden="true" />
-                    <span className="propos-logo-droite" aria-hidden="true">STICK</span>
-                </h1>
-                <div className="propos-hero-bas">
-                    <p>Une pierre, une monture, un manche. Et l&apos;idée de vous laisser composer le vôtre.</p>
-                    <span className="propos-defiler" aria-hidden="true" />
-                </div>
-            </section>
+            {/* 1. Bannière commune du site. data-etape : repère pour la pose n°1 du sceptre */}
+            <div data-etape>
+                <Hero
+                    surtitre="À propos"
+                    titrePlein="Notre"
+                    titreContour="Histoire"
+                    description="Des sceptres façonnés à la main, pièce par pièce, pour celles et ceux qui savent ce qu'ils cherchent."
+                />
+            </div>
 
             {/* 2. Histoire : texte à gauche, sceptre à droite */}
-            <section className="propos-section propos-gauche">
-                <div className="propos-bloc">
-                    <Apparition>
-                        <p className="propos-etiquette">Histoire</p>
-                        <h2>Au début, il y avait un morceau d&apos;ébène et une pierre un peu trop brillante.</h2>
-                    </Apparition>
-                    <Apparition delai={150}>
-                        <p className="propos-texte">
-                            Le premier sceptre a mis des semaines à prendre forme. Depuis, chaque pièce de la
-                            collection est pensée comme celle-là&nbsp;: lentement, à la main, pour quelqu&apos;un.
-                        </p>
-                    </Apparition>
-                </div>
+            <section data-etape className="propos-section propos-gauche">
+                <Apparition className="propos-bloc">
+                    <p className="propos-surtitre">L&apos;atelier</p>
+                    <h2>Au début, un morceau d&apos;ébène et une pierre un peu trop brillante.</h2>
+                    <p className="propos-texte">
+                        Le premier sceptre a mis des semaines à prendre forme. Depuis, chaque pièce de la
+                        collection est pensée comme celle-là&nbsp;: lentement, à la main, pour quelqu&apos;un.
+                    </p>
+                </Apparition>
             </section>
 
-            {/* 3. Savoir-faire : texte à droite, sceptre à gauche */}
-            <section className="propos-section propos-droite">
+            {/* 3. Savoir-faire : cartes à droite, sceptre couché à gauche */}
+            <section data-etape className="propos-section propos-droite">
                 <div className="propos-bloc">
                     <Apparition>
-                        <p className="propos-etiquette">Savoir-faire</p>
+                        <p className="propos-surtitre">Savoir-faire</p>
                         <h2>Trois pièces, assemblées à la main.</h2>
                     </Apparition>
-                    <ol className="propos-etapes">
-                        {FABRICATION.map((etape, i) => (
-                            <li key={etape.numero}>
-                                <Apparition delai={i * 120} className="propos-etape">
-                                    <span className="propos-numero">{etape.numero}</span>
-                                    <h3>{etape.titre}</h3>
-                                    <p>{etape.texte}</p>
+                    <ul className="propos-pieces">
+                        {PIECES.map((piece, i) => (
+                            <li key={piece.nom}>
+                                <Apparition className="propos-carte aura-bordure" delai={i * 120}>
+                                    <h3>{piece.nom}</h3>
+                                    <p>{piece.texte}</p>
                                 </Apparition>
                             </li>
                         ))}
-                    </ol>
+                    </ul>
                 </div>
             </section>
 
-            {/* 4. Sur mesure : une seule phrase, très grande */}
-            <section className="propos-section propos-gauche">
-                <div className="propos-bloc">
-                    <Apparition>
-                        <p className="propos-etiquette">Sur mesure</p>
-                        <p className="propos-citation">
-                            Aucun sceptre ne sort <em>deux&nbsp;fois</em> de l&apos;atelier.
-                        </p>
-                    </Apparition>
-                    <Apparition delai={150}>
-                        <p className="propos-texte">
-                            Pierre, monture, manche&nbsp;: vous choisissez chaque pièce, dans l&apos;ordre que vous
-                            voulez. Et si l&apos;option qu&apos;il vous faut n&apos;existe pas, demandez-la.
-                        </p>
-                    </Apparition>
-                </div>
+            {/* 4. Sur mesure : texte à gauche, sceptre à droite */}
+            <section data-etape className="propos-section propos-gauche">
+                <Apparition className="propos-bloc">
+                    <p className="propos-surtitre">Sur mesure</p>
+                    <h2>
+                        Aucun sceptre ne sort <span className="propos-contour">deux fois</span> de l&apos;atelier.
+                    </h2>
+                    <p className="propos-texte">
+                        Pierre, monture, manche&nbsp;: vous choisissez chaque pièce, dans l&apos;ordre que vous voulez.
+                        Et si l&apos;option qu&apos;il vous faut n&apos;existe pas, demandez-la à notre assistant.
+                    </p>
+                </Apparition>
             </section>
 
             {/* 5. Appel à l'action : le sceptre se couche sous le titre et le souligne */}
-            <section className="propos-section propos-cta">
+            <section data-etape className="propos-section propos-cta">
                 <Apparition>
-                    <h2 className="propos-cta-titre">Composez le vôtre.</h2>
+                    <h2 className="propos-titre propos-cta-titre">
+                        <span className="propos-titre-plein">Composez</span>{' '}
+                        <span className="propos-titre-contour">le vôtre</span>
+                    </h2>
                 </Apparition>
                 {/* Espace vide : c'est là que le sceptre vient se placer, à l'horizontale */}
                 <span className="propos-cta-trou" aria-hidden="true" />
-                <Apparition className="propos-cta-bas" delai={300}>
-                    <p className="propos-texte">
-                        Pierre, monture, manche&nbsp;: choisissez chaque pièce, ou décrivez votre idée à notre assistant.
-                    </p>
-                    <div className="propos-cta-actions">
-                        <Link href="/personnalisation" className="propos-bouton">
-                            Composer mon sceptre
-                        </Link>
-                        <Link href="/catalogue" className="propos-lien">
-                            Voir la collection
-                        </Link>
-                    </div>
+                <Apparition className="propos-cta-actions" delai={300}>
+                    <Link href="/personnalisation" className="propos-bouton propos-bouton-rose">
+                        Composer mon sceptre
+                    </Link>
+                    <Link href="/catalogue" className="propos-bouton propos-bouton-sombre">
+                        Voir la collection
+                    </Link>
                 </Apparition>
             </section>
         </div>

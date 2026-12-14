@@ -1,15 +1,16 @@
 "use client";
 
 // Scène 3D en fond de la page À propos.
-// Le canvas est fixe derrière le contenu : le défilement de la page
-// déplace et fait tourner le sceptre (étapes ETAPES ci-dessous),
+// Le canvas est fixe derrière le contenu. Chaque élément [data-etape] de la page
+// correspond à une étape de ETAPES ci-dessous (dans l'ordre) : en défilant,
+// le sceptre passe d'une étape à l'autre,
 // la souris l'incline légèrement.
 
 import * as THREE from "three";
 
 // React
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import { Environment, Float, Lightformer } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
@@ -17,57 +18,24 @@ import { Canvas, useFrame } from "@react-three/fiber";
 // Ancien sceptre fait en code : import Sceptre from "./Sceptre";
 import SceptreBlender from "./SceptreBlender";
 
-// Une « pose » par section (t : 0 = haut de page, 1 = bas).
-// Chaque pose a son propre angle, sa propre caméra et sa propre animation au repos,
-// pour que le sceptre ne fasse pas toujours le même tour.
+// Une « pose » par élément [data-etape] de la page (t : 0 = premier, 1 = dernier).
+// Chaque pose a son propre angle, sa propre caméra et sa propre animation au repos.
 //   x, y        : position du sceptre        rotX/Y/Z : orientation (radians)
 //   echelle     : taille                     cam      : position de la caméra
 //   eclatement  : 0 = assemblé, 1 = vue éclatée (bois / métal / cristal séparés)
-//   repos       : animation pendant qu'on lit la section
-//                 "toupie" = tourne lentement, "balancier" = oscille, "fixe" = presque immobile
+//   repos       : "toupie" = tourne lentement, "balancier" = oscille, "fixe" = presque immobile
 const ETAPES = [
-    // 1. Accroche : debout, face caméra, tourne lentement sur lui-même
-    { t: 0, x: 0, y: -0.1, rotX: 0, rotY: 0, rotZ: 0.06, echelle: 1.1, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
-    // 2. Histoire : gros plan, penché vers nous, on voit le cristal de près
-    {
-        t: 0.25,
-        x: 1.9,
-        y: -0.9,
-        rotX: 0.45,
-        rotY: -0.7,
-        rotZ: -0.5,
-        echelle: 1.45,
-        cam: [0.8, 0.9, 5.6],
-        eclatement: 0,
-        repos: "balancier",
-    },
-    // 3. Savoir-faire : couché à l'horizontale
-    //    (vue éclatée désactivée : mettre eclatement à 1 pour séparer pierre / or / manche)
-    {
-        t: 0.5,
-        x: -1.6,
-        y: 0.1,
-        rotX: 0.15,
-        rotY: 0.4,
-        rotZ: Math.PI / 2,
-        echelle: 1.1, // plus besoin de place pour la vue éclatée : taille normale
-        cam: [-0.6, 0.5, 7.6],
-        eclatement: 0,
-        repos: "fixe",
-    },
-    // 4. Chiffres : bascule en arrière, vu en contre-plongée
-    {
-        t: 0.75,
-        x: 2.2,
-        y: 0.2,
-        rotX: -0.55,
-        rotY: 2.2,
-        rotZ: -0.3,
-        echelle: 1,
-        cam: [0.4, -1.4, 6.8],
-        eclatement: 0,
-        repos: "balancier",
-    },
+    // Le sceptre reste debout et se place à côté du texte, du côté opposé.
+    // La caméra ne bouge pas : seul le sceptre glisse d'une section à l'autre.
+
+    // 1. Bannière (Hero) : caché sous l'écran, il monte quand on arrive sur la section Histoire
+    { t: 0, x: 2.3, y: -6, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    // 2. Histoire : texte à gauche → sceptre à droite
+    { t: 0.25, x: 2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    // 3. Savoir-faire : texte à droite → sceptre à gauche (penché dans l'autre sens)
+    { t: 0.5, x: -2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: 0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    // 4. Sur mesure : texte à gauche → sceptre à droite
+    { t: 0.75, x: 2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
     // 5. Appel à l'action : couché sous le titre, il le souligne (pierre à droite)
     {
         t: 1,
@@ -228,9 +196,30 @@ export default function ScenePropos() {
     // Le canvas ne reçoit pas les clics (pointer-events: none) :
     // on suit donc le défilement et la souris sur la fenêtre.
     useEffect(() => {
+        // Avancement de 0 à 1 calculé à partir des repères [data-etape] de la page.
+        // On compare le MILIEU de l'écran au milieu de chaque section : le sceptre est posé
+        // quand une section est centrée, et change de côté quand la suivante arrive au milieu.
         const majDefilement = () => {
+            const reperes = Array.from(document.querySelectorAll("[data-etape]"));
             const max = document.documentElement.scrollHeight - window.innerHeight;
-            progression.current = max > 0 ? window.scrollY / max : 0;
+            if (reperes.length < 2) {
+                progression.current = max > 0 ? window.scrollY / max : 0;
+                return;
+            }
+            const centres = reperes.map((el) => {
+                const r = el.getBoundingClientRect();
+                return r.top + window.scrollY + r.height / 2;
+            });
+            const y = window.scrollY + window.innerHeight / 2;
+            let c = 0;
+            for (let i = 0; i < centres.length; i++) {
+                if (y < centres[i]) break;
+                const suivant = centres[i + 1];
+                c = suivant === undefined ? i : i + (y - centres[i]) / Math.max(suivant - centres[i], 1);
+            }
+            // En bas de page, la dernière section ne peut pas toujours arriver au milieu : on force la fin
+            if (window.scrollY >= max - 2) c = centres.length - 1;
+            progression.current = c / (centres.length - 1);
         };
         const majPointeur = (e) => {
             pointeur.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -256,9 +245,9 @@ export default function ScenePropos() {
                 gl={{ antialias: false, powerPreference: "high-performance" }}
                 onCreated={() => setPrete(true)}
             >
-                <color attach="background" args={["#07050c"]} />
+                <color attach="background" args={["#07051a"]} />
                 {/* Brouillard repoussé : il ne doit toucher que les paillettes du fond, pas le sceptre */}
-                <fog attach="fog" args={["#07050c", 10, 20]} />
+                <fog attach="fog" args={["#07051a", 10, 20]} />
 
                 <Suspense fallback={null}>
                     <Eclairage />
@@ -269,10 +258,6 @@ export default function ScenePropos() {
                             <SceptreBlender progression={progression} etat={etat} />
                         </Float>
                     </Rig>
-
-                    {/* Poussière magique en suspension */}
-                    <Sparkles count={140} scale={[12, 8, 6]} size={2.4} speed={0.3} color="#c9a8ff" opacity={0.75} />
-                    <Sparkles count={40} scale={[10, 6, 4]} size={5} speed={0.15} color="#ffd9a0" opacity={0.5} />
 
                     {/* Post-traitement : halo lumineux et vignettage.
                         Pour un sceptre net : pas d'aberration chromatique ni de grain (ils floutaient les contours),
