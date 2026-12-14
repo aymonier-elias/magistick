@@ -96,7 +96,7 @@ export default async function Panier() {
                         <p className="recap-total">
                             Total : <span>{montants.avantLivraison}</span>
                         </p>
-                        {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
+                        {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer la commande</Link>) :
                             (<Link href={"/connexion"} className="panier-bouton-principal">Se connecter</Link>)
                         }
                     </div>

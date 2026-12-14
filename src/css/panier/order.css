@@ -1,8 +1,470 @@
-.formulairesShipping{
+/* =========================================================================
+   Page Commande (/panier/order) — Formulaire tunnel & Récapitulatif MagiStick
+   ========================================================================= */
+
+.commande-page {
+    padding-bottom: 80px;
+}
+
+.commande-conteneur {
+    max-width: 1180px;
+    margin: 28px auto 0;
+    padding: 0 clamp(16px, 4.5vw, 48px);
+}
+
+/* Panier vide */
+.commande-vide {
     display: flex;
-    gap: 24px;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 48px 24px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    text-align: center;
+}
+
+/* Grille principale formulaire à gauche, récapitulatif à droite */
+
+.formulairesShipping {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.commande-colonne-gauche {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Cartes de formulaire (coordonnées, Adresse, Livraison) */
+
+.commande-colonne-gauche form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.commande-colonne-gauche fieldset,
+.commande-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    padding: 26px 28px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Titres des blocs (Coordonnées, Adresse de livraison, Mode de livraison) */
+.commande-colonne-gauche legend,
+.commande-colonne-gauche h2,
+.commande-carte-titre {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 0;
+    font-family: var(--texte);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--blanc);
+}
+.commande-numero {
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--rose, #E35C98);
+}
+
+/* Grilles de champs (2 colonnes pour Prénom/Nom, Email/Tél ; 3 colonnes pour CP/Ville/Pays) */
+.commande-grille-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.commande-grille-3 {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 16px;
+}
+
+/* Labels et inputs */
+.commande-champ,
+.commande-colonne-gauche p,
+.commande-colonne-gauche .champ {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+}
+
+.commande-colonne-gauche label {
+    font-family: var(--texte);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gris, #BDB8D6);
+}
+
+.commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"]),
+.commande-colonne-gauche select {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(7, 5, 26, 0.75);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"])::placeholder {
+    color: rgba(189, 184, 214, 0.45);
+}
+
+.commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"]):focus,
+.commande-colonne-gauche select:focus {
+    border-color: var(--rose, #E35C98);
+    background-color: rgba(10, 8, 34, 0.92);
+    box-shadow: 0 0 0 3px rgba(227, 92, 152, 0.18);
+}
+
+/* Correction autofill navigateur */
+.commande-colonne-gauche input:-webkit-autofill,
+.commande-colonne-gauche input:-webkit-autofill:hover,
+.commande-colonne-gauche input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--blanc);
+    -webkit-box-shadow: 0 0 0 1000px #090720 inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Mode de livraison */
+
+.livraison-options,
+.commande-colonne-gauche ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.livraison-option,
+.commande-colonne-gauche label:has(input[type="radio"]) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(7, 5, 26, 0.65);
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--blanc);
+    cursor: pointer;
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.livraison-option:hover,
+.commande-colonne-gauche label:has(input[type="radio"]):hover {
+    border-color: rgba(227, 92, 152, 0.45);
+}
+
+/* Option sélectionnée : dégradé violet/pourpre lumineux comme sur la maquette */
+.livraison-option.active,
+.commande-colonne-gauche label:has(input[type="radio"]:checked) {
+    border-color: rgba(190, 92, 235, 0.85);
+    background: linear-gradient(90deg,
+            rgba(157, 60, 192, 0.35) 0%,
+            rgba(78, 41, 156, 0.28) 100%);
+    box-shadow:
+        0 0 22px rgba(157, 60, 192, 0.28),
+        inset 0 0 14px rgba(157, 60, 192, 0.22);
+}
+
+/* Bouton radio personnalisé */
+.commande-colonne-gauche input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.commande-colonne-gauche input[type="radio"]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rose, #E35C98);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.commande-colonne-gauche input[type="radio"]:checked {
+    border-color: var(--rose, #E35C98);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.65);
+}
+.commande-colonne-gauche input[type="radio"]:checked::before {
+    transform: scale(1);
+}
+.livraison-option-infos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.livraison-option-texte {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.livraison-option-titre {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--blanc);
+}
+.livraison-option-desc {
+    font-size: 0.78rem;
+    color: var(--gris, #BDB8D6);
+}
+.livraison-option-prix {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--blanc);
+    white-space: nowrap;
+}
+.livraison-option-prix.offert {
+    color: var(--cyan, #78EEFB);
+}
+
+/* Boutons en bas du formulaire */
+.commande-actions-bas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 6px;
+}
+.commande-bouton-retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(13, 13, 48, 0.75);
+    color: var(--gris, #BDB8D6);
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+.commande-bouton-retour:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: var(--blanc);
+    transform: translateX(-2px);
+}
+.panier-bouton-principal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: 50px;
+    border: none;
+    background: var(--rose, #E35C98);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(227, 92, 152, 0.38);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+}
+.panier-bouton-principal:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 6px 24px rgba(227, 92, 152, 0.55);
+}
+
+/* Carte Récapitulatif à droite */
+.recapPanier {
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 26px 28px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.recapPanier h2 {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--blanc);
+}
+
+/* Liste des produits dans le récapitulatif */
+.recap-articles {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0 0 16px;
+    list-style: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.recap-article {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.recap-article-visuel {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.85);
+    display: flex;
+    align-items: center;
     justify-content: center;
 }
-.methodeZone>label{
-    display: block;
+.recap-article-visuel img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
+.recap-article-placeholder {
+    width: 100%;
+    height: 100%;
+    background: rgba(235, 235, 240, 0.9);
+}
+.recap-article-infos {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.recap-article-nom {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blanc);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.recap-article-qte {
+    font-family: var(--texte);
+    font-size: 0.78rem;
+    color: var(--gris, #BDB8D6);
+}
+.recap-article-prix {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blanc);
+    white-space: nowrap;
+}
+
+/* Lignes sous-total, coupoons et livraison */
+.recap-lignes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.recapTexte {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.recapTexte p {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    color: var(--gris, #BDB8D6);
+}
+.recap-valeur {
+    font-weight: 700;
+    color: var(--blanc) !important;
+}
+.recap-livraison-valeur {
+    font-weight: 700;
+    color: var(--cyan, #78EEFB) !important;
+}
+.recap-reduction-valeur {
+    font-weight: 700;
+    color: var(--rose-clair, #FFB5D6) !important;
+}
+.reductioon {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.coupons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Total TTC */
+.recap-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 4px 0 0;
+    font-family: var(--texte);
+}
+.recap-total span {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--blanc);
+}
+.recap-total strong {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--blanc);
+    letter-spacing: -0.01em;
+}
+
+/* ----- Responsive (Tablette & Mobile) ----- */
