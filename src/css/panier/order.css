@@ -96,9 +96,9 @@
 }
 
 .commande-numero {
-    font-family: var(--texte);
-    font-size: 0.88rem;
-    font-weight: 800;
+    font-family: var(--titre);
+    font-size: 20px;
+    font-weight: bold;
     color: var(--rose);
     letter-spacing: 0.05em;
 }
@@ -116,7 +116,7 @@
     gap: 16px;
 }
 
-/* Labels et inputs (alignés sur .codePromoPanier de panier.css) */
+/* Labels et inputs */
 .commande-champ,
 .commande-colonne-gauche .champ {
     display: flex;
@@ -128,11 +128,11 @@
 .commande-colonne-gauche label {
     display: block;
     font-family: var(--texte);
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: bold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--gris);
+    color: var(--blanc);
 }
 
 .commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"]),
@@ -268,18 +268,13 @@
 
 .livraison-option:hover,
 .commande-colonne-gauche label.livraison-option:hover {
-    border-color: rgba(227, 92, 152, 0.45);
+    border-color: var(--rose);
 }
 
 .livraison-option.active,
 .commande-colonne-gauche label.livraison-option.active {
-    border-color: rgba(227, 92, 152, 0.75);
-    background: linear-gradient(90deg,
-            rgba(157, 60, 192, 0.3) 0%,
-            rgba(78, 41, 156, 0.24) 100%);
-    box-shadow:
-        0 0 20px rgba(227, 92, 152, 0.2),
-        inset 0 0 14px rgba(157, 60, 192, 0.2);
+    background: var(--rose);
+    color: var(--nuit);
 }
 
 /* Bouton radio personnalisé */
@@ -290,7 +285,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border: 1.5px solid var(--gris);
     background: transparent;
     display: grid;
     place-content: center;
@@ -300,21 +295,20 @@
 
 .commande-colonne-gauche input[type="radio"]::before {
     content: "";
-    width: 8px;
-    height: 8px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    background: var(--rose, #E35C98);
+    background: var(--blanc);
     transform: scale(0);
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .commande-colonne-gauche input[type="radio"]:checked {
-    border-color: var(--rose, #E35C98);
-    box-shadow: 0 0 8px rgba(227, 92, 152, 0.65);
+    border-color: var(--blanc);
 }
 
 .commande-colonne-gauche input[type="radio"]:checked::before {
-    transform: scale(1);
+    transform: scale(0.7);
 }
 
 .livraison-option-infos {
@@ -330,26 +324,20 @@
 }
 
 .livraison-option-titre {
-    font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--blanc);
+    font-weight: bold;
+    font-size: 16px;
 }
 
 .livraison-option-desc {
-    font-size: 0.82rem;
+    font-size: 16px;
     color: var(--gris);
 }
 
 .livraison-option-prix {
-    font-weight: 700;
+    font-weight: bold;
     font-variant-numeric: tabular-nums;
-    font-size: 0.95rem;
-    color: var(--blanc);
+    font-size: 16px;
     white-space: nowrap;
-}
-
-.livraison-option-prix.offert {
-    color: #5CE3C6;
 }
 
 /* ----- Boutons en bas du formulaire (alignés sur panier.css) ----- */
@@ -403,8 +391,8 @@
     padding: 13px 26px;
     border: none;
     border-radius: 32px;
-    background-color: var(--rose, #E35C98);
-    color: var(--nuit, #07051A);
+    background-color: var(--rose);
+    color: var(--nuit);
     font-family: var(--texte);
     font-size: 16px;
     font-weight: bold;

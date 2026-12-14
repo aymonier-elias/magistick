@@ -174,11 +174,13 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
             {/* Boutons du bas : Retour à gauche + le BoutonPrincipal de ton ami à droite */}
             <div className="commande-actions-bas">
                 <Link href="/panier" className="commande-bouton-retour">
-                    ← Retour au panier
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    Retour au panier
                 </Link>
 
                 <BoutonPrincipal disabled={enCours}>
                     {enCours ? "Passage de la commande..." : "Passer commande"}
+                    <ArrowRight size={16} aria-hidden="true" />
                 </BoutonPrincipal>
             </div>
         </form>
