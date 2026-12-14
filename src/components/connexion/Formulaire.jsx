@@ -60,6 +60,8 @@ export default function Formulaire({ modeInitial }) {
                 {isConnexion ? (
                     <form className={styles.formConnexion} action={actionConnexion}>
 
+                        <input type="hidden" name="redirect" value={modeInitial} />
+
                         <div className={styles.entete}>
                             <h2>Ravis de vous revoir</h2>
                             <p>Connectez-vous pour retrouver vos favoris et vos commandes.</p>
@@ -88,6 +90,8 @@ export default function Formulaire({ modeInitial }) {
                     </form>
                 ) : (
                     <form className={styles.formInscription} action={actionInscription}>
+
+                        <input type="hidden" name="redirect" value={modeInitial} />
 
                         <div className={styles.entete}>
                             <h2>Rejoignez le cercle</h2>
