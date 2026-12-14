@@ -15,6 +15,8 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { enregistrerAdresse, passerCommande } from "@/bdd/panier/actions";
 
 // Composants
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BoutonPrincipal, Champ } from "@/components/form/Champ";
 
 // API Adresse (IGN / Géoplateforme) : gratuite, sans clé, France uniquement
@@ -23,7 +25,7 @@ const API_ADRESSE = "https://data.geopf.fr/geocodage/search";
 
 // client : adresse de facturation du client connecté (billing WooCommerce), pour pré-remplir.
 // aLivraison : le panier a déjà des options de livraison (adresse déjà envoyée).
-export default function FormulaireCommande({ client = {}, aLivraison = false }) {
+export default function FormulaireCommande({ client = {}, aLivraison = false, children }) {
     // passerCommande est une Server Action ('use server') : le navigateur
     // ne reçoit qu'une référence pour l'appeler, jamais son code ni les clés.
     const [etat, action, enCours] = useActionState(passerCommande, null);
@@ -92,61 +94,93 @@ export default function FormulaireCommande({ client = {}, aLivraison = false }) 
 
     return (
         <form action={action}>
-            {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
+            {etat?.erreur ? <p className="commande-alerte" role="alert">{etat.erreur}</p> : null}
 
-            <Champ label="E-Mail" name="email" type="email" defaultValue={client.email ?? ""} required />
+            {/* Carte 01 : Coordonnées */}
+            <fieldset className="commande-carte aura-bordure">
+                <legend className="commande-carte-titre">
+                    <span className="commande-numero">01</span>
+                    Coordonnées
+                </legend>
 
-            <h3>Adresse</h3>
-            <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name ?? ""} required />
-            <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name ?? ""} required />
+                <div className="commande-grille-2">
+                    <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name ?? ""} required />
+                    <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name ?? ""} required />
+                </div>
 
-            <Champ
-                label="Adresse"
-                name="adresse"
-                autoComplete="address-line1"
-                value={adresse}
-                onChange={(e) => setAdresse(e.target.value)}
-                required
-            />
-            {rechercher && suggestions.length > 0 && (
-                <ul aria-label="Suggestions d'adresse">
-                    {suggestions.map((s) => (
-                        <li key={s.id}>
-                            <button type="button" onClick={() => choisir(s)}>{s.label}</button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <p>Suggestions : Base Adresse Nationale</p>
+                <div className="commande-grille-2">
+                    <Champ label="E-Mail" name="email" type="email" defaultValue={client.email ?? ""} required />
+                    <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={client.phone ?? ""} required />
+                </div>
+            </fieldset>
 
-            <Champ label="Complément" name="complement" autoComplete="address-line2" defaultValue={client.address_2 ?? ""} />
-            <Champ
-                label="Code Postal"
-                name="codePostal"
-                autoComplete="postal-code"
-                inputMode="numeric"
-                value={codePostal}
-                onChange={(e) => setCodePostal(e.target.value)}
-                onBlur={finSaisie}
-                required
-            />
-            <Champ
-                label="Ville"
-                name="ville"
-                autoComplete="address-level2"
-                value={ville}
-                onChange={(e) => setVille(e.target.value)}
-                onBlur={finSaisie}
-                required
-            />
-            {erreurAdresse ? <p role="alert">{erreurAdresse}</p> : null}
+            {/* Carte 02 : Adresse de livraison */}
+            <fieldset className="commande-carte aura-bordure">
+                <legend className="commande-carte-titre">
+                    <span className="commande-numero">02</span>
+                    Adresse de livraison
+                </legend>
 
-            <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={client.phone ?? ""} required />
-            {/* Pays : toujours FR dans passerCommande (livraison en France uniquement) */}
+                <div className="commande-adresse-wrapper">
+                    <Champ
+                        label="Adresse"
+                        name="adresse"
+                        autoComplete="address-line1"
+                        value={adresse}
+                        onChange={(e) => setAdresse(e.target.value)}
+                        required
+                    />
+                    {rechercher && suggestions.length > 0 && (
+                        <ul className="commande-suggestions" aria-label="Suggestions d'adresse">
+                            {suggestions.map((s) => (
+                                <li key={s.id}>
+                                    <button type="button" onClick={() => choisir(s)}>{s.label}</button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+                <p className="commande-info-livraison">Suggestions : Base Adresse Nationale</p>
 
-            <BoutonPrincipal disabled={enCours}>
-                {enCours ? "Passage de la commande..." : "Passer commande"}
-            </BoutonPrincipal>
+                <Champ label="Complément" name="complement" autoComplete="address-line2" defaultValue={client.address_2 ?? ""} />
+
+                <div className="commande-grille-2">
+                    <Champ
+                        label="Code Postal"
+                        name="codePostal"
+                        autoComplete="postal-code"
+                        inputMode="numeric"
+                        value={codePostal}
+                        onChange={(e) => setCodePostal(e.target.value)}
+                        onBlur={finSaisie}
+                        required
+                    />
+                    <Champ
+                        label="Ville"
+                        name="ville"
+                        autoComplete="address-level2"
+                        value={ville}
+                        onChange={(e) => setVille(e.target.value)}
+                        onBlur={finSaisie}
+                        required
+                    />
+                </div>
+                {erreurAdresse ? <p className="commande-alerte" role="alert">{erreurAdresse}</p> : null}
+            </fieldset>
+
+            {/* Carte 03 : ShippingZoneRadio s'affichera ici */}
+            {children}
+
+            {/* Boutons du bas : Retour à gauche + le BoutonPrincipal de ton ami à droite */}
+            <div className="commande-actions-bas">
+                <Link href="/panier" className="commande-bouton-retour">
+                    ← Retour au panier
+                </Link>
+
+                <BoutonPrincipal disabled={enCours}>
+                    {enCours ? "Passage de la commande..." : "Passer commande"}
+                </BoutonPrincipal>
+            </div>
         </form>
     );
 }

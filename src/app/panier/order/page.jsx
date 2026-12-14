@@ -57,30 +57,10 @@ export default async function Commande() {
                         <FormulaireCommande
                             client={client}
                             aLivraison={panier.livraison.options.length > 0}
-                        />
-
-                        {/* Options de livraison calculées par WooCommerce (03 Mode de livraison) */}
-                        <ShippingZoneRadio livraison={panier.livraison} />
-
-                        {/* Barre de navigation en bas à gauche */}
-                        <div className="commande-actions-bas">
-                            <Link href="/panier" className="commande-bouton-retour">
-                                <ArrowLeft size={16} />
-                                Retour au panier
-                            </Link>
-
-                            {user ? (
-                                <Link href="/panier/paiement" className="panier-bouton-principal">
-                                    Continuer vers le paiement
-                                    <ArrowRight size={16} />
-                                </Link>
-                            ) : (
-                                <Link href="/connexion" className="panier-bouton-principal">
-                                    Se connecter
-                                    <ArrowRight size={16} />
-                                </Link>
-                            )}
-                        </div>
+                        >
+                            {/* Options de livraison calculées par WooCommerce (03 Mode de livraison) */}
+                            <ShippingZoneRadio livraison={panier.livraison} />
+                        </FormulaireCommande>
                     </div>
 
                     {/* Colonne de droite : Récapitulatif */}
@@ -128,7 +108,7 @@ export default async function Commande() {
                             </div>
 
                             {coupons.length > 0 && (
-                                <div className="reductioon">
+                                <div className="reduction">
                                     <div className="recapTexte">
                                         <p>Coupons actifs</p>
                                         <p className="recap-reduction-valeur">- {montants.reduction}</p>
@@ -150,7 +130,7 @@ export default async function Commande() {
                         </div>
 
                         <div className="recap-total">
-                            <span>Total TTC</span>
+                            <span>Total TTC : </span>
                             <strong>{montants.total}</strong>
                         </div>
                     </aside>

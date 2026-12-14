@@ -3,43 +3,54 @@
    ========================================================================= */
 
 .commande-page {
-    padding-bottom: 80px;
+    padding-bottom: 12px;
 }
 
 .commande-conteneur {
-    max-width: 1180px;
-    margin: 28px auto 0;
-    padding: 0 clamp(16px, 4.5vw, 48px);
+    margin: 36px 64px 72px;
 }
 
-/* Panier vide */
+/* Panier vide (identique à .panier-vide) */
 .commande-vide {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
-    padding: 48px 24px;
-    border-radius: 20px;
-    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    justify-content: center;
+    gap: 20px;
+    padding: 60px 24px;
     text-align: center;
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.7) 0%, rgba(13, 13, 48, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
 }
 
-/* Grille principale formulaire à gauche, récapitulatif à droite */
+.commande-vide p {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 1.05rem;
+    color: var(--gris);
+}
+
+.commande-vide .panier-bouton-principal {
+    width: auto;
+    padding: 12px 28px;
+}
+
+/* ----- Grille principale : identique à .panier (1fr 370px, gap 32px) ----- */
 
 .formulairesShipping {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-    gap: 28px;
+    grid-template-columns: 1fr 370px;
+    gap: 32px;
     align-items: start;
 }
 
 .commande-colonne-gauche {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 22px;
 }
-
-/* Cartes de formulaire (coordonnées, Adresse, Livraison) */
 
 .commande-colonne-gauche form {
     display: flex;
@@ -47,97 +58,106 @@
     gap: 22px;
 }
 
+/* ----- Cartes de formulaire (01 Coordonnées, 02 Adresse, 03 Livraison) ----- */
+
 .commande-colonne-gauche fieldset,
 .commande-carte {
     position: relative;
+    min-inline-size: 0;
     display: flex;
     flex-direction: column;
     gap: 18px;
     margin: 0;
-    padding: 26px 28px;
+    padding: 24px 26px;
     border-radius: 20px;
     background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-/* Titres des blocs (Coordonnées, Adresse de livraison, Mode de livraison) */
+/* Titres des cartes (alignés sur h2 / .panier-numero-section de panier.css) */
 .commande-colonne-gauche legend,
-.commande-colonne-gauche h2,
 .commande-carte-titre {
+    float: left;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
     width: 100%;
-    margin: 0 0 4px;
+    margin: 0 0 14px;
     padding: 0;
     font-family: var(--texte);
-    font-size: 1.15rem;
+    font-size: 22px;
     font-weight: 700;
     color: var(--blanc);
 }
-.commande-numero {
-    font-family: var(--texte);
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: var(--rose, #E35C98);
+
+.commande-carte-titre+* {
+    clear: both;
 }
 
-/* Grilles de champs (2 colonnes pour Prénom/Nom, Email/Tél ; 3 colonnes pour CP/Ville/Pays) */
+.commande-numero {
+    font-family: var(--texte);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--rose);
+    letter-spacing: 0.05em;
+}
+
+/* Grilles de champs */
 .commande-grille-2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
+
 .commande-grille-3 {
     display: grid;
     grid-template-columns: 1fr 1.2fr 1fr;
     gap: 16px;
 }
 
-/* Labels et inputs */
+/* Labels et inputs (alignés sur .codePromoPanier de panier.css) */
 .commande-champ,
-.commande-colonne-gauche p,
 .commande-colonne-gauche .champ {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     margin: 0;
 }
 
 .commande-colonne-gauche label {
+    display: block;
     font-family: var(--texte);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--gris, #BDB8D6);
+    color: var(--gris);
 }
 
 .commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"]),
 .commande-colonne-gauche select {
     width: 100%;
-    height: 44px;
-    padding: 0 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(7, 5, 26, 0.75);
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(7, 5, 26, 0.7);
     color: var(--blanc);
     font-family: var(--texte);
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     outline: none;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"])::placeholder {
-    color: rgba(189, 184, 214, 0.45);
+    color: rgba(255, 255, 255, 0.32);
 }
 
 .commande-colonne-gauche input:not([type="radio"]):not([type="checkbox"]):focus,
 .commande-colonne-gauche select:focus {
     border-color: var(--rose, #E35C98);
-    background-color: rgba(10, 8, 34, 0.92);
-    box-shadow: 0 0 0 3px rgba(227, 92, 152, 0.18);
+    background-color: rgba(10, 8, 34, 0.9);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.28);
 }
 
 /* Correction autofill navigateur */
@@ -149,10 +169,72 @@
     transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Mode de livraison */
+/* ----- Autocomplétion Base Adresse Nationale ----- */
 
-.livraison-options,
-.commande-colonne-gauche ul {
+.commande-adresse-wrapper {
+    position: relative;
+}
+
+.commande-suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 14px;
+    background-color: rgba(13, 13, 48, 0.98);
+    border: 1px solid rgba(227, 92, 152, 0.35);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+}
+
+.commande-suggestions li button {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.commande-suggestions li button:hover {
+    background-color: rgba(227, 92, 152, 0.16);
+    color: var(--rose-clair, #FFB5D6);
+}
+
+.commande-info-livraison {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+/* Messages d'alerte (identiques à .codePromoPanier [role="alert"]) */
+.commande-alerte,
+.commande-colonne-gauche [role="alert"] {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: rgba(255, 92, 124, 0.14);
+    border: 1px solid rgba(255, 92, 124, 0.35);
+    color: #ff8ca3;
+    font-family: var(--texte);
+    font-size: 0.88rem;
+}
+
+/* ----- 03 Mode de livraison ----- */
+
+.livraison-options {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -162,16 +244,16 @@
 }
 
 .livraison-option,
-.commande-colonne-gauche label:has(input[type="radio"]) {
+.commande-colonne-gauche label.livraison-option {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     padding: 16px 20px;
-    border-radius: 14px;
+    border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(7, 5, 26, 0.65);
+    background-color: rgba(7, 5, 26, 0.65);
     text-transform: none;
     letter-spacing: normal;
     font-size: 0.95rem;
@@ -180,25 +262,24 @@
     cursor: pointer;
     transition:
         border-color 0.25s ease,
-        background 0.25s ease,
+        background-color 0.25s ease,
         box-shadow 0.25s ease;
 }
 
 .livraison-option:hover,
-.commande-colonne-gauche label:has(input[type="radio"]):hover {
+.commande-colonne-gauche label.livraison-option:hover {
     border-color: rgba(227, 92, 152, 0.45);
 }
 
-/* Option sélectionnée : dégradé violet/pourpre lumineux comme sur la maquette */
 .livraison-option.active,
-.commande-colonne-gauche label:has(input[type="radio"]:checked) {
-    border-color: rgba(190, 92, 235, 0.85);
+.commande-colonne-gauche label.livraison-option.active {
+    border-color: rgba(227, 92, 152, 0.75);
     background: linear-gradient(90deg,
-            rgba(157, 60, 192, 0.35) 0%,
-            rgba(78, 41, 156, 0.28) 100%);
+            rgba(157, 60, 192, 0.3) 0%,
+            rgba(78, 41, 156, 0.24) 100%);
     box-shadow:
-        0 0 22px rgba(157, 60, 192, 0.28),
-        inset 0 0 14px rgba(157, 60, 192, 0.22);
+        0 0 20px rgba(227, 92, 152, 0.2),
+        inset 0 0 14px rgba(157, 60, 192, 0.2);
 }
 
 /* Bouton radio personnalisé */
@@ -216,6 +297,7 @@
     cursor: pointer;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 .commande-colonne-gauche input[type="radio"]::before {
     content: "";
     width: 8px;
@@ -225,113 +307,151 @@
     transform: scale(0);
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .commande-colonne-gauche input[type="radio"]:checked {
     border-color: var(--rose, #E35C98);
     box-shadow: 0 0 8px rgba(227, 92, 152, 0.65);
 }
+
 .commande-colonne-gauche input[type="radio"]:checked::before {
     transform: scale(1);
 }
+
 .livraison-option-infos {
     display: flex;
     align-items: center;
     gap: 14px;
 }
+
 .livraison-option-texte {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
+
 .livraison-option-titre {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     color: var(--blanc);
 }
+
 .livraison-option-desc {
-    font-size: 0.78rem;
-    color: var(--gris, #BDB8D6);
+    font-size: 0.82rem;
+    color: var(--gris);
 }
+
 .livraison-option-prix {
     font-weight: 700;
-    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
     color: var(--blanc);
     white-space: nowrap;
 }
+
 .livraison-option-prix.offert {
-    color: var(--cyan, #78EEFB);
+    color: #5CE3C6;
 }
 
-/* Boutons en bas du formulaire */
+/* ----- Boutons en bas du formulaire (alignés sur panier.css) ----- */
+
 .commande-actions-bas {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-top: 6px;
+    margin-top: 4px;
 }
+
+/* Identique à .panier-lien-retour */
 .commande-bouton-retour {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 22px;
-    border-radius: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(13, 13, 48, 0.75);
-    color: var(--gris, #BDB8D6);
-    font-family: var(--texte);
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
-}
-.commande-bouton-retour:hover {
-    border-color: rgba(255, 255, 255, 0.35);
-    color: var(--blanc);
-    transform: translateX(-2px);
-}
-.panier-bouton-principal {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 13px 28px;
-    border-radius: 50px;
-    border: none;
-    background: var(--rose, #E35C98);
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 32px;
+    background-color: rgba(15, 18, 41, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     color: var(--blanc);
     font-family: var(--texte);
     font-size: 0.92rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
-    cursor: pointer;
-    box-shadow: 0 4px 18px rgba(227, 92, 152, 0.38);
-    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
-}
-.panier-bouton-principal:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
-    box-shadow: 0 6px 24px rgba(227, 92, 152, 0.55);
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Carte Récapitulatif à droite */
+.commande-bouton-retour svg {
+    color: var(--rose);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.commande-bouton-retour:hover {
+    color: var(--rose-clair);
+}
+
+.commande-bouton-retour:hover svg {
+    transform: translateX(-4px);
+}
+
+.panier-bouton-principal,
+.commande-actions-bas button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 26px;
+    border: none;
+    border-radius: 32px;
+    background-color: var(--rose, #E35C98);
+    color: var(--nuit, #07051A);
+    font-family: var(--texte);
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.panier-bouton-principal:hover:not(:disabled),
+.commande-actions-bas button[type="submit"]:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
+}
+
+.panier-bouton-principal:active:not(:disabled),
+.commande-actions-bas button[type="submit"]:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.panier-bouton-principal:disabled,
+.commande-actions-bas button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ----- Colonne de droite : Récapitulatif (identique à .recapPanier de panier.css) ----- */
+
 .recapPanier {
     position: sticky;
-    top: 100px;
+    top: 96px;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    padding: 26px 26px 28px;
-    border-radius: 20px;
+    padding: 24px 22px;
     background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
     border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
+
 .recapPanier h2 {
     margin: 0;
     font-family: var(--texte);
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--blanc);
+    font-size: 22px;
 }
 
 /* Liste des produits dans le récapitulatif */
@@ -344,32 +464,39 @@
     list-style: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
+
 .recap-article {
     display: flex;
     align-items: center;
     gap: 14px;
 }
+
+/* Vignette sombre pour un article */
 .recap-article-visuel {
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.85);
+    background-color: rgba(7, 5, 26, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     align-items: center;
     justify-content: center;
 }
+
 .recap-article-visuel img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
+
 .recap-article-placeholder {
     width: 100%;
     height: 100%;
-    background: rgba(235, 235, 240, 0.9);
+    background: rgba(255, 255, 255, 0.06);
 }
+
 .recap-article-infos {
     flex: 1;
     min-width: 0;
@@ -377,94 +504,145 @@
     flex-direction: column;
     gap: 2px;
 }
+
 .recap-article-nom {
     margin: 0;
     font-family: var(--texte);
-    font-size: 0.9rem;
+    font-size: 16px;
     font-weight: 700;
     color: var(--blanc);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
 .recap-article-qte {
     font-family: var(--texte);
-    font-size: 0.78rem;
-    color: var(--gris, #BDB8D6);
+    font-size: 14px;
+    color: var(--gris);
 }
+
 .recap-article-prix {
     margin: 0;
     font-family: var(--texte);
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--blanc);
+    font-size: 18px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    color: var(--rose-clair);
     white-space: nowrap;
 }
 
-/* Lignes sous-total, coupoons et livraison */
+/* Lignes Sous-total / Coupons / Livraison (identiques à .recap-details) */
 .recap-lignes {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding-bottom: 16px;
+    gap: 12px;
+    padding-bottom: 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
+
 .recapTexte {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 12px;
+    font-family: var(--texte);
+    font-size: 16px;
 }
+
 .recapTexte p {
     margin: 0;
-    font-family: var(--texte);
-    font-size: 0.9rem;
-    color: var(--gris, #BDB8D6);
 }
+
 .recap-valeur {
-    font-weight: 700;
-    color: var(--blanc) !important;
+    font-variant-numeric: tabular-nums;
+    color: var(--blanc);
 }
+
 .recap-livraison-valeur {
-    font-weight: 700;
-    color: var(--cyan, #78EEFB) !important;
+    font-weight: bold;
+    color: var(--rose-clair);
 }
+
 .recap-reduction-valeur {
-    font-weight: 700;
-    color: var(--rose-clair, #FFB5D6) !important;
+    font-variant-numeric: tabular-nums;
 }
-.reductioon {
+
+.reduction {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
-.coupons {
+
+/* Pastilles de coupons (identiques à panier.css) */
+.recapPanier .coupons {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0;
+    margin: 4px 0 0;
     padding: 0;
     list-style: none;
 }
 
-/* Total TTC */
+.coupon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 12px;
+    border-radius: 32px;
+    background-color: rgba(227, 92, 152, 0.14);
+    border: 1px solid rgba(227, 92, 152, 0.35);
+    font-size: 0.85rem;
+}
+
+.coupon p {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--rose-clair, #FFB5D6);
+    text-transform: uppercase;
+}
+
+.coupon-retirer,
+.coupon button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--rose-clair, #FFB5D6);
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.coupon-retirer:hover,
+.coupon button:hover {
+    color: var(--rose);
+    transform: scale(1.15);
+}
+
+/* Total TTC (identique à .recap-total et .recap-total-prix de panier.css) */
 .recap-total {
     display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    margin: 4px 0 0;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
     font-family: var(--texte);
+    font-size: 20px;
+    font-weight: bold;
 }
-.recap-total span {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--blanc);
-}
+
 .recap-total strong {
-    font-size: 1.65rem;
-    font-weight: 800;
-    color: var(--blanc);
-    letter-spacing: -0.01em;
+    font-family: var(--texte);
+    font-size: 22px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ----- Responsive (Tablette & Mobile) ----- */
