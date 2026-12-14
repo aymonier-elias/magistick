@@ -10,7 +10,7 @@ import * as THREE from "three";
 
 // React
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { Environment, Float, Lightformer } from "@react-three/drei";
+import { Cloud, Clouds, Environment, Float, Lightformer } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
@@ -32,13 +32,11 @@ const TAILLE = 0.95; // taille du sceptre dans les sections Histoire et Sur mesu
 const TAILLE_SAVOIR_FAIRE = 1.15; // taille dans la section Savoir-faire (plus grand, à côté des cartes)
 
 const ETAPES = [
-    // 1. Bannière (Hero) : caché sous l'écran, il monte quand la section Histoire arrive
-    { t: 0, x: 2.3, y: -6, rotX: 0, rotY: 0, rotZ: -0.08, echelle: TAILLE, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
     // 2. Histoire : texte à gauche → sceptre à droite
-    { t: 0.25, x: 2.3, y: 0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: TAILLE, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    { t: 0, x: 2.3, y: 0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: TAILLE, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
     // 3. Savoir-faire : texte à droite → sceptre à gauche
     {
-        t: 0.5,
+        t: 1 / 3,
         x: -2.3,
         y: 0.1,
         rotX: 0,
@@ -53,7 +51,7 @@ const ETAPES = [
     },
     // 4. Sur mesure : texte à gauche → sceptre à droite
     {
-        t: 0.75,
+        t: 2 / 3,
         x: 2.3,
         y: 0.1,
         rotX: 0,
@@ -142,7 +140,6 @@ function Rig({ progression, pointeur, etat, children }) {
     const penche = useRef(0); // inclinaison due à la vitesse (inertie)
     const lisse = useRef(null); // défilement lissé : c'est lui que le sceptre suit
     const ancre = useRef(null); // .propos-cta-trou : place réservée au sceptre à la fin de la page
-    const banniere = useRef(null); // le Hero (premier [data-etape]) : le sceptre ne passe jamais dessous
     const vecteur = useRef(new THREE.Vector3());
 
     useFrame((state, delta) => {
@@ -182,27 +179,11 @@ function Rig({ progression, pointeur, etat, children }) {
             }
         }
 
-        // La bannière (Hero) est par-dessus la scène 3D : si elle est visible, le sceptre reste en dessous
-        // de son bord inférieur. Quand on remonte, elle le pousse vers le bas au lieu de le couper.
-        let limiteHaut = Infinity;
-        if (!banniere.current || !banniere.current.isConnected) banniere.current = document.querySelector("[data-etape]");
-        if (banniere.current) {
-            const bas = banniere.current.getBoundingClientRect().bottom;
-            if (bas > 0) {
-                const limite = ecranVersScene(window.innerWidth / 2, bas, state.camera, vecteur.current).y;
-                const demiHauteur = 2 * g.scale.x * Math.cos(g.rotation.z) + 0.25; // moitié du sceptre + marge (flottement)
-                limiteHaut = limite - demiHauteur;
-                cibleY = Math.min(cibleY, limiteHaut);
-            }
-        }
-
         // Position : suit de près le défilement lissé
         const avantX = g.position.x;
         g.position.x = amorti(g.position.x, cibleX, VITESSE);
         g.position.y = amorti(g.position.y, cibleY + e.arcY, VITESSE);
         g.position.z = amorti(g.position.z, e.arcZ, VITESSE);
-        // Pas d'amorti pour la limite de la bannière : même en remontant vite, il ne passe jamais dessous
-        if (g.position.y > limiteHaut) g.position.y = limiteHaut;
 
         // Inertie : il se penche dans le sens du déplacement, puis se redresse à l'arrivée
         const vitesseX = delta > 0 ? (g.position.x - avantX) / delta : 0;
@@ -221,6 +202,55 @@ function Rig({ progression, pointeur, etat, children }) {
     });
 
     return <group ref={groupe}>{children}</group>;
+}
+
+// ----- Brume réaliste -----
+// Vrais nuages volumétriques (Clouds de drei), très transparents : une nappe basse au sol
+// et un voile lointain derrière le sceptre. Ils sont éclairés par les lumières de la scène
+// et se déforment très lentement. Ils montent un peu quand on défile (parallaxe).
+const BRUME = {
+    opacite: 1, // multiplicateur général : 0.5 = deux fois plus discret, 0 = pas de brume
+    vitesse: 0.08, // vitesse à laquelle la brume se déforme
+};
+
+const NAPPES = [
+    // Nappe basse, au sol, devant le fond
+    { graine: 1, position: [0, -2.9, -3], etendue: [14, 0.6, 1.5], volume: 5, couleur: "#4a3590", opacite: 0.28, parallaxe: 1.5 },
+    // Voile lointain, derrière le sceptre
+    { graine: 2, position: [1.5, 0.4, -9], etendue: [12, 2, 2], volume: 8, couleur: "#5b3fb8", opacite: 0.16, parallaxe: 0.6 },
+];
+
+function BrumeRealiste({ progression }) {
+    const nappes = useRef([]);
+
+    useFrame((state, delta) => {
+        NAPPES.forEach((nappe, i) => {
+            const g = nappes.current[i];
+            if (!g) return;
+            const cible = nappe.position[1] + progression.current * nappe.parallaxe;
+            g.position.y = THREE.MathUtils.damp(g.position.y, cible, 3, delta);
+        });
+    });
+
+    return (
+        <Clouds material={THREE.MeshLambertMaterial} limit={200}>
+            {NAPPES.map((nappe, i) => (
+                <group key={nappe.graine} ref={(g) => (nappes.current[i] = g)} position={nappe.position}>
+                    <Cloud
+                        seed={nappe.graine}
+                        segments={20}
+                        bounds={nappe.etendue}
+                        volume={nappe.volume}
+                        color={nappe.couleur}
+                        opacity={nappe.opacite * BRUME.opacite}
+                        speed={BRUME.vitesse}
+                        growth={3}
+                        fade={25}
+                    />
+                </group>
+            ))}
+        </Clouds>
+    );
 }
 
 // Éclairage « studio photo » : des panneaux lumineux virtuels se reflètent
@@ -347,6 +377,7 @@ export default function ScenePropos() {
                 <fog attach="fog" args={["#07051a", 10, 20]} />
 
                 <Suspense fallback={null}>
+                    <BrumeRealiste progression={progression} />
                     <Eclairage />
 
                     <Rig progression={progression} pointeur={pointeur} etat={etat}>

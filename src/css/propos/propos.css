@@ -1,5 +1,4 @@
 /* Page À propos (app/propos/page.jsx) : scène 3D fixe en fond, sections par-dessus.
-   La bannière est le composant Hero commun du site.
    Couleurs et tailles reprises des maquettes Figma (Fiche produit, Contact). */
 
 .propos {
@@ -14,6 +13,7 @@
 
     position: relative;
     isolation: isolate; /* la scène (z-index: -1) reste derrière le contenu */
+    clip-path: inset(0); /* la scène 3D et le fond (fixes) ne débordent pas sous les éléments après la page (footer…) */
     color: var(--texte);
     background: var(--fond);
     font-family: var(--fira-sans), "Fira Sans", sans-serif;
@@ -39,6 +39,40 @@
 
 .propos-scene-prete {
     opacity: 1;
+}
+
+/* ---------- Fond (composant FondPropos) ---------- */
+/* Même DA que la page avec la roue magique, en discret : halos + vignette.
+   La brume est en 3D dans ScenePropos.
+   Fixe comme la scène 3D, posé juste au-dessus d'elle et derrière les textes.
+   Le « screen » est sur le conteneur : c'est lui qui se mélange avec la scène 3D. */
+
+.propos-fond {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.propos-halos {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 62%, rgba(138, 56, 245, 0.35), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 18% 30%, rgba(76, 29, 149, 0.45), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 85% 78%, rgba(227, 92, 152, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56, 189, 248, 0.12), transparent 70%);
+}
+
+/* Bords assombris (au-dessus du fond, toujours derrière les textes) */
+.propos-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 55%, rgba(7, 5, 26, 0.75) 100%);
 }
 
 /* ---------- Éléments communs (repris des bannières du site) ---------- */
@@ -105,6 +139,11 @@
 
 .propos-bloc {
     max-width: 560px;
+}
+
+/* Première section : laisse la place au menu du site en haut de page */
+.propos-premiere {
+    padding-top: 160px;
 }
 
 /* ---------- 3. Savoir-faire : cartes comme sur la fiche produit ---------- */

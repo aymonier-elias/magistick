@@ -3,7 +3,7 @@ import Link from 'next/link';
 // Composants
 import ScenePropos from '@/components/propos/ScenePropos';
 import Apparition from '@/components/propos/Apparition';
-import Hero from '@/components/global/Hero';
+import FumeePropos from '@/components/propos/FondPropos';
 
 // Style
 import '@/css/propos/propos.css';
@@ -37,19 +37,10 @@ export default function Propos() {
     return (
         <div className="propos">
             <ScenePropos />
+            <FumeePropos />
 
-            {/* 1. Bannière commune du site. data-etape : repère pour la pose n°1 du sceptre */}
-            <div data-etape>
-                <Hero
-                    surtitre="À propos"
-                    titrePlein="Notre"
-                    titreContour="Histoire"
-                    description="Des sceptres façonnés à la main, pièce par pièce, pour celles et ceux qui savent ce qu'ils cherchent."
-                />
-            </div>
-
-            {/* 2. Histoire : texte à gauche, sceptre à droite */}
-            <section data-etape className="propos-section propos-gauche">
+            {/* 1. Histoire : texte à gauche, sceptre à droite */}
+            <section data-etape className="propos-section propos-gauche propos-premiere">
                 <Apparition className="propos-bloc">
                     <p className="propos-surtitre">L&apos;atelier</p>
                     <h2>Au début, un morceau d&apos;ébène et une pierre un peu trop brillante.</h2>
@@ -60,7 +51,7 @@ export default function Propos() {
                 </Apparition>
             </section>
 
-            {/* 3. Savoir-faire : cartes à droite, sceptre à gauche */}
+            {/* 2. Savoir-faire : cartes à droite, sceptre à gauche */}
             <section data-etape className="propos-section propos-droite">
                 <div className="propos-bloc">
                     <Apparition>
@@ -80,7 +71,7 @@ export default function Propos() {
                 </div>
             </section>
 
-            {/* 4. Sur mesure : texte à gauche, sceptre à droite */}
+            {/* 3. Sur mesure : texte à gauche, sceptre à droite */}
             <section data-etape className="propos-section propos-gauche">
                 <Apparition className="propos-bloc">
                     <p className="propos-surtitre">Sur mesure</p>
@@ -94,7 +85,7 @@ export default function Propos() {
                 </Apparition>
             </section>
 
-            {/* 5. Appel à l'action : le sceptre se couche sous le titre et le souligne */}
+            {/* 4. Appel à l'action : le sceptre se couche sous le titre et le souligne */}
             <section data-etape className="propos-section propos-cta">
                 <Apparition>
                     <h2 className="propos-titre propos-cta-titre">
