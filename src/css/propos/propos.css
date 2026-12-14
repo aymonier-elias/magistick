@@ -157,7 +157,7 @@
 .propos-cta-trou {
     display: block;
     width: 100%;
-    height: clamp(70px, 10vh, 110px);
+    height: clamp(140px, 20vh, 220px);
 }
 
 .propos-cta-actions {
