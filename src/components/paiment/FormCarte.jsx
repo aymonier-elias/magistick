@@ -1,7 +1,7 @@
 'use client';
 
 // React
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
 // Compoents
@@ -27,10 +27,28 @@ export default function Carte() {
     const marque = marqueCarte(numero);
     const estAmex = marque === "amex";
 
+    // La souris sert de lampe, même hors de la carte : sa position est donnée à paiment.css.
+    // 0 = centre de la carte, ±0.5 = ses bords, plus loin = hors de la carte.
+    const carteRef = useRef(null);
+    useEffect(() => {
+        const eclairer = (e) => {
+            const carte = carteRef.current;
+            if (!carte) return;
+            const zone = carte.getBoundingClientRect();
+            // offsetWidth / offsetHeight : taille réelle, même pendant que la carte tourne
+            const x = (e.clientX - zone.left - zone.width / 2) / carte.offsetWidth;
+            const y = (e.clientY - zone.top - zone.height / 2) / carte.offsetHeight;
+            carte.style.setProperty("--sourisX", x);
+            carte.style.setProperty("--sourisY", y);
+        };
+        window.addEventListener("mousemove", eclairer);
+        return () => window.removeEventListener("mousemove", eclairer);
+    }, []);
+
     return (
         <form>
 
-            <div className="carte-bancaire">
+            <div className="carte-bancaire" ref={carteRef}>
                 <div className="face">
                     <p className="numero">{formaterNumero(numero.padEnd(estAmex ? 15 : 16, "•"), marque)}</p>
                     {marque ? <img className={`marque ${marque}`} src={LOGOS[marque]} alt={marque} /> : null}

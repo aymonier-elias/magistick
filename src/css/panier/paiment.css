@@ -109,15 +109,57 @@
     width: 400px;
     margin: 10px;
     transform-style: preserve-3d;
-    transition: .5s ease;
+    /* Position de la lampe (la souris, voir FormCarte.jsx) : 0 = centre, ±0.5 = bords.
+       Par défaut (mobile, souris pas encore bougée) : en haut à gauche */
+    --sourisX: -0.3;
+    --sourisY: -0.5;
+    --lampe: calc(50% + var(--sourisX) * 100%) calc(50% + var(--sourisY) * 100%);
+    --pencheX: 0deg;
+    --pencheY: 0deg;
+    transform: perspective(1000px) rotateX(var(--pencheX)) rotateY(var(--pencheY));
+    transition: transform .5s ease-out;
+
+    /* Inclinaison vers la souris, au survol seulement : 10° max au bord */
+    &:hover {
+        --pencheX: calc(var(--sourisY) * -20deg);
+        --pencheY: calc(var(--sourisX) * 20deg);
+    }
 
     .face {
         position: absolute;
         inset: 0;
         padding: 20px;
         border-radius: 20px;
-        background: linear-gradient(50deg,#d10924, #37076b);
+        /* Halo large, fondu dans la couleur : la carte s'éclaire même de loin */
+        background:
+            radial-gradient(circle 700px at var(--lampe), rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.35)),
+            linear-gradient(50deg, #d10924, #37076b);
+        background-blend-mode: overlay;
         backface-visibility: hidden;
+    }
+
+    /* Surface brillante : point lumineux sous la lampe, bande de reflet
+       qui part à l'opposé, et tranche de la carte éclairée */
+    .face::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        --bande: calc(50% - var(--sourisX) * 50%);
+        background:
+            radial-gradient(circle 180px at var(--lampe), rgba(255, 255, 255, 0.3), transparent),
+            linear-gradient(115deg, transparent calc(var(--bande) - 18%), rgba(255, 255, 255, 0.13) var(--bande),
+                transparent calc(var(--bande) + 4%));
+        box-shadow:
+            inset 0 1px 1px rgba(255, 255, 255, 0.35),
+            inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+    }
+
+    /* Reflet métallique de la puce */
+    .puce-reflet {
+        translate: calc((var(--sourisX) + var(--sourisY)) * 60px);
+        transition: translate .15s ease-out;
     }
 
     /* Déjà retourné : il revient à l'endroit quand la carte tourne */
@@ -132,6 +174,10 @@
         height: 45px;
         margin: 10px -20px 25px;
         background: #111;
+    }
+
+    .numero {
+        font-size: 1.5rem;
     }
 
     .code {
@@ -150,11 +196,14 @@
         bottom: 10px;
         left: 20px;
     }
-    .puce{
+
+    .puce {
         position: absolute;
+        z-index: 1; /* au-dessus de la lumière, qui délaverait l'or */
         right: 40px;
         bottom: 85px;
     }
+
     /* Logo de la marque : même pastille pour les trois */
     .marque {
         position: absolute;
@@ -172,5 +221,5 @@
 
 /* Le champ CVC a le focus : la carte se retourne */
 form:has(.cvc:focus) .carte-bancaire {
-    transform: rotateY(180deg);
+    transform: perspective(1000px) rotateX(var(--pencheX)) rotateY(calc(180deg + var(--pencheY)));
 }

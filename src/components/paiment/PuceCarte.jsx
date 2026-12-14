@@ -10,10 +10,25 @@ export default function PuceCarte({ width = 50, ...reste }) {
                     <stop offset="0.7" stopColor="#F3D98B" />
                     <stop offset="1" stopColor="#B08428" />
                 </linearGradient>
+
+                {/* Bandes de lumière répétées, en biais */}
+                <linearGradient id="puce-lumiere" x1="0" y1="0" x2="40" y2="16" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+                    <stop offset="0.36" stopColor="#fff" stopOpacity="0" />
+                    <stop offset="0.5" stopColor="#fff" stopOpacity="0.95" />
+                    <stop offset="0.64" stopColor="#fff" stopOpacity="0" />
+                </linearGradient>
+                <clipPath id="puce-forme">
+                    <rect x="0.75" y="0.75" width="48.5" height="36.5" rx="6.5" />
+                </clipPath>
             </defs>
 
             {/* Plaque */}
             <rect x="0.75" y="0.75" width="48.5" height="36.5" rx="6.5" fill="url(#puce-or)" stroke="#8A6520" strokeWidth="1" />
+
+            {/* Reflet : plus large que la puce, il glisse avec la souris (voir paiment.css) */}
+            <g clipPath="url(#puce-forme)">
+                <rect className="puce-reflet" x="-1000" width="2050" height="38" fill="url(#puce-lumiere)" />
+            </g>
 
             {/* Contacts : centre, puis traits vers les bords */}
             <g stroke="#8A6520" strokeWidth="1.2" strokeLinecap="round">
