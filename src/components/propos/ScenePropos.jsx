@@ -24,32 +24,68 @@ import SceptreBlender from "./SceptreBlender";
 //   echelle     : taille                     cam      : position de la caméra
 //   eclatement  : 0 = assemblé, 1 = vue éclatée (bois / métal / cristal séparés)
 //   repos       : "toupie" = tourne lentement, "balancier" = oscille, "fixe" = presque immobile
-const ETAPES = [
-    // Le sceptre reste debout et se place à côté du texte, du côté opposé.
-    // La caméra ne bouge pas : seul le sceptre glisse d'une section à l'autre.
+// Pendant chaque traversée, le sceptre suit une courbe douce :
+//   arcY : petite bosse vers le haut (+) ou vers le bas (-)
+//   arcZ : recule au loin (-) pour passer derrière, puis revient
+// Il se penche aussi tout seul dans le sens où il avance (voir INCLINAISON plus bas).
+const TAILLE = 0.95; // taille du sceptre dans les sections Histoire et Sur mesure
+const TAILLE_SAVOIR_FAIRE = 1.15; // taille dans la section Savoir-faire (plus grand, à côté des cartes)
 
-    // 1. Bannière (Hero) : caché sous l'écran, il monte quand on arrive sur la section Histoire
-    { t: 0, x: 2.3, y: -6, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+const ETAPES = [
+    // 1. Bannière (Hero) : caché sous l'écran, il monte quand la section Histoire arrive
+    { t: 0, x: 2.3, y: -6, rotX: 0, rotY: 0, rotZ: -0.08, echelle: TAILLE, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
     // 2. Histoire : texte à gauche → sceptre à droite
-    { t: 0.25, x: 2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
-    // 3. Savoir-faire : texte à droite → sceptre à gauche (penché dans l'autre sens)
-    { t: 0.5, x: -2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: 0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    { t: 0.25, x: 2.3, y: 0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: TAILLE, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    // 3. Savoir-faire : texte à droite → sceptre à gauche
+    {
+        t: 0.5,
+        x: -2.3,
+        y: 0.1,
+        rotX: 0,
+        rotY: 0.5,
+        rotZ: 0.08,
+        echelle: TAILLE_SAVOIR_FAIRE,
+        cam: [0, 0, 7],
+        eclatement: 0,
+        repos: "balancier",
+        arcY: 0.35,
+        arcZ: -1.6,
+    },
     // 4. Sur mesure : texte à gauche → sceptre à droite
-    { t: 0.75, x: 2.3, y: -0.1, rotX: 0, rotY: 0, rotZ: -0.08, echelle: 0.9, cam: [0, 0, 7], eclatement: 0, repos: "toupie" },
+    {
+        t: 0.75,
+        x: 2.3,
+        y: 0.1,
+        rotX: 0,
+        rotY: 0,
+        rotZ: -0.08,
+        echelle: TAILLE,
+        cam: [0, 0, 7],
+        eclatement: 0,
+        repos: "toupie",
+        arcY: -0.35,
+        arcZ: -1.6,
+    },
     // 5. Appel à l'action : couché sous le titre, il le souligne (pierre à droite)
     {
         t: 1,
-        x: 0,
-        y: 0.6,
+        x: 0, // (x et y ne servent pas ici : il se place tout seul sur .propos-cta-trou dans la page)
+        y: 0,
         rotX: 0.1,
         rotY: 0,
         rotZ: -Math.PI / 2,
-        echelle: 1.25,
+        echelle: 1.4,
         cam: [0, 0, 6.4],
         eclatement: 0,
         repos: "fixe",
+        arcY: 0.3,
+        arcZ: -0.8,
     },
 ];
+
+const INCLINAISON = 0.1; // force de l'inclinaison quand il se déplace (0 = pas d'inclinaison)
+const LISSAGE = 2.5; // lissage du défilement : plus petit = plus doux mais plus lent, plus grand = plus réactif
+const VITESSE = 5; // vitesse à laquelle le sceptre rattrape sa place : plus petit = plus lent
 
 const CLES = ["x", "y", "rotX", "rotY", "rotZ", "echelle", "eclatement"];
 const LARGEUR_REFERENCE = 7.8; // largeur visible de la scène sur un écran 16/9
@@ -63,7 +99,7 @@ const REPOS = {
 };
 
 // Interpole entre les deux poses qui encadrent t.
-// Le mouvement ne se fait qu'au milieu du trajet (entre 25 % et 75 %) :
+// Le mouvement se fait entre 10 % et 90 % du trajet :
 // le sceptre reste posé pendant qu'on lit une section, puis change de pose.
 function echantillonner(t) {
     const p = THREE.MathUtils.clamp(t, 0, 1);
@@ -72,7 +108,7 @@ function echantillonner(t) {
     const a = ETAPES[i];
     const b = ETAPES[i + 1];
     const local = (p - a.t) / (b.t - a.t);
-    const k = THREE.MathUtils.smootherstep(local, 0.25, 0.75);
+    const k = THREE.MathUtils.smootherstep(local, 0.1, 0.9); // traversée étalée sur 80 % du trajet
 
     const resultat = {};
     for (const cle of CLES) resultat[cle] = THREE.MathUtils.lerp(a[cle], b[cle], k);
@@ -82,21 +118,45 @@ function echantillonner(t) {
     const rb = REPOS[b.repos];
     resultat.vitesse = THREE.MathUtils.lerp(ra.vitesse, rb.vitesse, k);
     resultat.oscillation = THREE.MathUtils.lerp(ra.oscillation, rb.oscillation, k);
+    // Trajet en arc : 0 au départ et à l'arrivée, maximum au milieu de la traversée
+    // 0 → 1 pendant la dernière traversée (vers l'appel à l'action)
+    resultat.versFin = i === ETAPES.length - 2 ? k : 0;
+    const bosse = Math.sin(Math.PI * k);
+    resultat.arcY = bosse * (b.arcY ?? 0);
+    resultat.arcZ = bosse * (b.arcZ ?? 0);
     return resultat;
+}
+
+// Convertit un point de l'écran (en pixels) en position dans la scène, sur le plan du sceptre (z = 0)
+function ecranVersScene(xPx, yPx, cam, vecteur) {
+    const ndcX = (xPx / window.innerWidth) * 2 - 1;
+    const ndcY = -((yPx / window.innerHeight) * 2 - 1);
+    const p = vecteur.set(ndcX, ndcY, 0.5).unproject(cam).sub(cam.position).normalize();
+    const distance = -cam.position.z / p.z;
+    return { x: cam.position.x + p.x * distance, y: cam.position.y + p.y * distance };
 }
 
 function Rig({ progression, pointeur, etat, children }) {
     const groupe = useRef();
     const toupie = useRef(0); // angle accumulé par la rotation automatique
+    const penche = useRef(0); // inclinaison due à la vitesse (inertie)
+    const lisse = useRef(null); // défilement lissé : c'est lui que le sceptre suit
+    const ancre = useRef(null); // .propos-cta-trou : place réservée au sceptre à la fin de la page
+    const banniere = useRef(null); // le Hero (premier [data-etape]) : le sceptre ne passe jamais dessous
+    const vecteur = useRef(new THREE.Vector3());
 
     useFrame((state, delta) => {
         const g = groupe.current;
-        const e = echantillonner(progression.current);
+        // Le défilement est lissé UNE fois ici (molette par crans → mouvement continu),
+        // puis le sceptre le suit de près : fluide, mais sans traîner derrière.
+        if (lisse.current === null) lisse.current = progression.current;
+        lisse.current = THREE.MathUtils.damp(lisse.current, progression.current, LISSAGE, delta);
+        const e = echantillonner(lisse.current);
         etat.current = e; // partagé avec le sceptre (vue éclatée)
 
         // Sur mobile la scène est plus étroite : on rapproche le sceptre du centre
         const ratio = Math.min(1, state.viewport.width / LARGEUR_REFERENCE);
-        const amorti = (actuel, cible, vitesse = 3) => THREE.MathUtils.damp(actuel, cible, vitesse, delta);
+        const amorti = (actuel, cible, vitesse = 6) => THREE.MathUtils.damp(actuel, cible, vitesse, delta);
 
         // Rotation automatique : quand elle s'arrête, on ramène l'angle au tour complet
         // le plus proche pour que la pose suivante soit toujours vue sous le bon angle
@@ -108,11 +168,48 @@ function Rig({ progression, pointeur, etat, children }) {
         }
         const balancier = Math.sin(state.clock.elapsedTime * 0.9) * e.oscillation;
 
-        g.position.x = amorti(g.position.x, e.x * ratio);
-        g.position.y = amorti(g.position.y, e.y);
+        // À la fin, le sceptre vise l'espace réservé entre le titre et les boutons (.propos-cta-trou),
+        // où qu'il soit à l'écran : on convertit sa position à l'écran en position dans la scène.
+        let cibleX = e.x * ratio;
+        let cibleY = e.y;
+        if (e.versFin > 0) {
+            if (!ancre.current || !ancre.current.isConnected) ancre.current = document.querySelector(".propos-cta-trou");
+            if (ancre.current) {
+                const r = ancre.current.getBoundingClientRect();
+                const point = ecranVersScene(r.left + r.width / 2, r.top + r.height / 2, state.camera, vecteur.current);
+                cibleX = THREE.MathUtils.lerp(cibleX, point.x, e.versFin);
+                cibleY = THREE.MathUtils.lerp(cibleY, point.y, e.versFin);
+            }
+        }
+
+        // La bannière (Hero) est par-dessus la scène 3D : si elle est visible, le sceptre reste en dessous
+        // de son bord inférieur. Quand on remonte, elle le pousse vers le bas au lieu de le couper.
+        let limiteHaut = Infinity;
+        if (!banniere.current || !banniere.current.isConnected) banniere.current = document.querySelector("[data-etape]");
+        if (banniere.current) {
+            const bas = banniere.current.getBoundingClientRect().bottom;
+            if (bas > 0) {
+                const limite = ecranVersScene(window.innerWidth / 2, bas, state.camera, vecteur.current).y;
+                const demiHauteur = 2 * g.scale.x * Math.cos(g.rotation.z) + 0.25; // moitié du sceptre + marge (flottement)
+                limiteHaut = limite - demiHauteur;
+                cibleY = Math.min(cibleY, limiteHaut);
+            }
+        }
+
+        // Position : suit de près le défilement lissé
+        const avantX = g.position.x;
+        g.position.x = amorti(g.position.x, cibleX, VITESSE);
+        g.position.y = amorti(g.position.y, cibleY + e.arcY, VITESSE);
+        g.position.z = amorti(g.position.z, e.arcZ, VITESSE);
+        // Pas d'amorti pour la limite de la bannière : même en remontant vite, il ne passe jamais dessous
+        if (g.position.y > limiteHaut) g.position.y = limiteHaut;
+
+        // Inertie : il se penche dans le sens du déplacement, puis se redresse à l'arrivée
+        const vitesseX = delta > 0 ? (g.position.x - avantX) / delta : 0;
+        penche.current = amorti(penche.current, THREE.MathUtils.clamp(-vitesseX * INCLINAISON, -0.45, 0.45), 4);
         g.rotation.x = amorti(g.rotation.x, e.rotX - pointeur.current.y * 0.12);
         g.rotation.y = amorti(g.rotation.y, e.rotY + toupie.current + balancier + pointeur.current.x * 0.3);
-        g.rotation.z = amorti(g.rotation.z, e.rotZ + balancier * 0.3);
+        g.rotation.z = amorti(g.rotation.z, e.rotZ + balancier * 0.3 + penche.current);
         g.scale.setScalar(amorti(g.scale.x, e.echelle * 0.75 * (ratio < 1 ? 0.85 : 1)));
 
         // La caméra bouge elle aussi, plus lentement que le sceptre (effet travelling)

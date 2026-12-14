@@ -60,7 +60,7 @@ export default function Propos() {
                 </Apparition>
             </section>
 
-            {/* 3. Savoir-faire : cartes à droite, sceptre couché à gauche */}
+            {/* 3. Savoir-faire : cartes à droite, sceptre à gauche */}
             <section data-etape className="propos-section propos-droite">
                 <div className="propos-bloc">
                     <Apparition>
