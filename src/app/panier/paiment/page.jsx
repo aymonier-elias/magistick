@@ -1,46 +1,21 @@
+import ModePaiment from "@/components/paiment/ModePaiment";
+import FormCarte from "@/components/paiment/FormCarte";
 import EtapesPanier from "@/components/panier/EtapesPanier";
+
+// Style
+import "@/css/panier/panier.css";
+import "@/css/panier/paiment.css";
 
 export default function paiment() {
     return (
         <>
             <EtapesPanier etapeActive={3} />
 
-            <h1>Choisissez votre mod de paiment !</h1>
+            <h1 className="paiment-titre">Choisissez votre mod de paiment !</h1>
             <ModePaiment />
+            <FormCarte />
         </>
     );
 }
 
-function ModePaiment() {
-    return (
-        <div>
-            <div className="actif">
-                <p>Carte</p>
-                <ul>
-                    <li>Visa</li>
-                    <li>MC</li>
-                    <li>AMEX</li>
-                </ul>
-                <span></span>
-            </div>
-            <div>
-                <p>Virement</p>
-                <p>Sous 2 à 3 jours</p>
-                <span></span>
-            </div>
-            <div>
-                <p>Chèque</p>
-                <p>À l'atelier</p>
-                <span></span>
-            </div>
-        </div>
-    );
-}
 
-function Carte() {
-    return (
-        <>
-            <p>Je suis fatiguer je vais le faire plus at'd ej epense déso je suis trop nul OMG</p>
-        </>
-    );
-}
