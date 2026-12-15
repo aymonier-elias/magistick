@@ -481,7 +481,7 @@
 }
 
 /* =========================================================================
-   03 — Favoris
+   04 — Favoris
    ========================================================================= */
 
 .profil-favoris {
@@ -536,7 +536,7 @@
 }
 
 /* =========================================================================
-   04 — Mes infos
+   03 — Mes infos
    ========================================================================= */
 
 .profil-infos {
@@ -558,7 +558,7 @@
     dd {
         margin: 0;
         font-family: var(--texte);
-        font-size: 1rem;
+        font-size: 16px;
         color: var(--blanc);
         overflow-wrap: anywhere;
     }
@@ -600,7 +600,7 @@
 }
 
 /* =========================================================================
-   Boutons (mêmes formes que les boutons du panier)
+   Boutons
    ========================================================================= */
 
 .profil-bouton {
@@ -629,6 +629,7 @@
     svg {
         width: 16px;
         height: 16px;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 }
 
@@ -639,6 +640,10 @@
 .profil-bouton:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
+
+    svg {
+        transform: translateX(3px);
+    }
 }
 
 .profil-bouton:active:not(:disabled) {

@@ -161,13 +161,13 @@ function Historique({ commandes }) {
 }
 
 // ---------------------------------------------------------------------------
-// 03 — Favoris (3 premiers)
+// 04 — Favoris (3 premiers)
 // ---------------------------------------------------------------------------
 
 function Favoris({ favoris, nbFavoris }) {
     return (
         <article className="profil-carte aura-bordure">
-            <EnteteCarte numero="03" titre="Mes favoris">
+            <EnteteCarte numero="04" titre="Mes favoris">
                 <Link href="/favoris" className="profil-lien">
                     Voir tout mes favoris ({nbFavoris}) <ArrowRight aria-hidden="true" />
                     <span className="sr-only">Voir tout mes favoris</span>
@@ -194,7 +194,7 @@ function Favoris({ favoris, nbFavoris }) {
 }
 
 // ---------------------------------------------------------------------------
-// 04 — Mes infos
+// 03 — Mes infos
 // ---------------------------------------------------------------------------
 
 function MesInfos({ client }) {
@@ -211,7 +211,7 @@ function MesInfos({ client }) {
 
     return (
         <article className="profil-carte aura-bordure">
-            <EnteteCarte numero="04" titre="Mes infos">
+            <EnteteCarte numero="03" titre="Mes infos">
                 <Link href="/profile?onglet=parametres" className="profil-lien">Modifier</Link>
             </EnteteCarte>
 
