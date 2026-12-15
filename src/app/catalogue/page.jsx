@@ -118,6 +118,11 @@ function champsCaches(filtres, noms) {
 // Un seul choix par groupe (boutons radio) ; le premier choix (« Toutes ») retire le filtre.
 function GroupeFiltre({ titre, nom, choix, valeurChoisie, libelleTous }) {
     if (choix.length === 0) return null;
+    let nombreTotal = 0;
+    choix.forEach(e => {
+        nombreTotal += Number(e.nombre)
+    });
+
 
     return (
         <fieldset className="groupe-filtre">
@@ -127,6 +132,7 @@ function GroupeFiltre({ titre, nom, choix, valeurChoisie, libelleTous }) {
                     <label>
                         <input type="radio" name={nom} value="" defaultChecked={!valeurChoisie} />
                         <span className="groupe-filtre-libelle">{libelleTous}</span>
+                        <span className="groupe-filtre-nombre">{nombreTotal}</span>
                     </label>
                 </li>
                 {choix.map((c) => (
@@ -189,14 +195,6 @@ async function FiltresProduits({ filtres, filtresCatalogue, cle }) {
                     choix={a.termes.map((t) => ({ valeur: t.id, libelle: t.nom, nombre: t.nombre }))}
                 />
             ))}
-
-            <GroupeFiltre
-                titre="Disponibilité"
-                nom="disponibilite"
-                libelleTous="Toutes"
-                valeurChoisie={filtres.disponibilite}
-                choix={Object.entries(DISPONIBILITES).map(([valeur, libelle]) => ({ valeur, libelle }))}
-            />
 
             <Link href={lienReinitialiser} className="bouton-reinitialiser">
                 Réinitialiser les filtres
