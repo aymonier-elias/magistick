@@ -184,9 +184,6 @@ export default function StatueMage() {
                 className="modele-mage-canvas"
                 aria-label="Statue 3D interactive d'un mage"
             />
-            <p className="modele-mage-credit">
-                &laquo; PBR Stylized Statue - Mage / Wizard &raquo; par Ignas (CC Attribution)
-            </p>
         </div>
     );
 }

@@ -23,8 +23,25 @@
     grid-column: 1 / -1;
 }
 
+/* tableau de bord, empilement correct des cartes quand certains sont trop courtes */
+.profil-contenu:has(.profil-carte-large) {
+    display: block;
+    columns: 2;
+    column-gap: 28px;
+}
+
+.profil-contenu:has(.profil-carte-large)>.profil-carte-large {
+    column-span: all;
+    margin-bottom: 28px;
+}
+
+.profil-contenu:has(.profil-carte-large)>.profil-carte:not(.profil-carte-large) {
+    break-inside: avoid;
+    margin-bottom: 28px;
+}
+
 /* Les liens d'ancre (#historique, #infos) ne passent pas sous le header collant */
-.profil-contenu > article {
+.profil-contenu>article {
     scroll-margin-top: 110px;
 }
 
@@ -38,7 +55,7 @@
     white-space: nowrap;
 }
 
-/* ----- Carte d'une section ----- */
+/* Carte d'une section */
 
 .profil-carte {
     position: relative;
@@ -66,34 +83,35 @@
 
     h2 {
         margin: 0;
-        font-family: var(--titre, var(--texte));
-        font-size: 1.3rem;
+        font-size: 22px;
     }
 }
 
 .profil-numero {
-    font-size: 0.88rem;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: bold;
     color: var(--rose);
     letter-spacing: 0.05em;
+    font-family: var(--titre);
 }
 
-/* Lien rose de droite (« 5 → », « Modifier ») */
+/* Lien rose de droite comme "modifier" */
 .profil-lien {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     color: var(--rose);
     font-family: var(--texte);
-    font-size: 0.95rem;
-    font-weight: 700;
-    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 4px;
     cursor: pointer;
     transition: color 0.2s ease;
 
     svg {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 }
@@ -109,16 +127,16 @@
 .profil-vide {
     margin: 0;
     font-family: var(--texte);
-    font-size: 0.95rem;
+    font-size: 16px;
     color: var(--gris);
 
     a {
         color: var(--rose);
-        font-weight: 700;
+        font-weight: bold;
     }
 }
 
-/* Carré d'aperçu 3D (identique à l'image d'un article du panier) */
+/* Carré d'aperçu 3D */
 .profil-apercu {
     aspect-ratio: 1 / 1;
     border-radius: 14px;
@@ -137,12 +155,12 @@
         justify-content: center;
         padding: 14px;
         text-align: center;
-        font-size: 0.85rem;
+        font-size: 16px;
         color: var(--gris);
     }
 }
 
-/* Pastille de statut (même forme que les coupons du panier) */
+/* Pastille de statut */
 .profil-statut {
     display: inline-flex;
     align-items: center;
@@ -151,10 +169,9 @@
     border-radius: 32px;
     border: 1px solid rgba(189, 184, 214, 0.35);
     background-color: rgba(189, 184, 214, 0.12);
-    color: var(--gris);
     font-family: var(--texte);
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: bold;
     white-space: nowrap;
 }
 
@@ -220,43 +237,26 @@
     width: 84px;
     height: 84px;
     border-radius: 50%;
-    border: 2px solid var(--pourpre);
-    background: radial-gradient(circle at 30% 30%, var(--violet), var(--indigo));
-    box-shadow: 0 0 18px rgba(157, 60, 192, 0.45);
-    color: var(--blanc);
-    font-family: var(--titre, var(--texte));
-    font-size: 1.8rem;
+    border: 2px solid var(--rose);
+    background: radial-gradient(circle at 30% 30%, var(--rose), var(--violet));
+    font-family: var(--titre);
+    font-size: 32px;
 }
 
 .profil-nav-nom {
     margin: 4px 0 0;
-    font-family: var(--titre, var(--texte));
-    font-size: 1.15rem;
-    color: var(--blanc);
-    overflow-wrap: anywhere;
-}
-
-.profil-nav-statut {
-    padding: 4px 14px;
-    border-radius: 32px;
-    background-color: rgba(227, 92, 152, 0.14);
-    border: 1px solid rgba(227, 92, 152, 0.4);
-    color: var(--rose-clair);
     font-family: var(--texte);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 22px;
 }
 
 .profil-nav-membre {
     margin: 0;
     font-family: var(--texte);
-    font-size: 0.82rem;
-    color: var(--gris);
+    font-size: 14px;
+    color: var(--rose-clair);
 }
 
-/* Liens (même rendu que le menu de la UserCard) */
+/* Liens */
 .profil-nav-liens {
     display: flex;
     flex-direction: column;
@@ -272,10 +272,10 @@
     border: 1px solid transparent;
     border-radius: 12px;
     background: none;
-    color: var(--gris);
+    color: var(--blanc);
     font-family: var(--texte);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: bold;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
@@ -294,27 +294,26 @@
     color: var(--rose-clair);
 }
 
-/* Onglet en cours : encadré violet, comme sur la maquette */
+/* Onglet en cours */
 .profil-nav-lien.actif {
-    border-color: var(--pourpre);
-    background: linear-gradient(90deg, rgba(78, 41, 156, 0.55), rgba(78, 41, 156, 0.25));
-    color: var(--blanc);
+    background: var(--rose);
+    color: var(--nuit);
 
     svg {
-        color: var(--rose-clair);
+        color: var(--nuit);
+        stroke-width: 2px;
     }
 }
 
 /* Petit compteur à droite (commandes, favoris) */
 .profil-nav-compteur {
     margin-left: auto;
-    min-width: 24px;
+    min-width: 26px;
     padding: 2px 8px;
     border-radius: 32px;
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--nuit);
     color: var(--gris);
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 14px;
     text-align: center;
     font-variant-numeric: tabular-nums;
 }
@@ -328,7 +327,7 @@
 
 .profil-nav-lien-deconnexion {
     color: var(--rose);
-    font-weight: 700;
+    font-weight: bold;
 }
 
 .profil-nav-lien-deconnexion:hover,
@@ -353,12 +352,12 @@
     flex-shrink: 0;
 
     .profil-apercu {
-        width: 96px;
+        width: 164px;
     }
 }
 
-/* « Gérer ma commande » poussé à droite */
-.profil-encours > .profil-bouton {
+/* bouton gestion de commande */
+.profil-encours>.profil-bouton {
     margin-left: auto;
 }
 
@@ -366,29 +365,21 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
 
     h3 {
         margin: 0;
-        font-family: var(--titre, var(--texte));
-        font-size: 1.25rem;
+        font-family: var(--texte);
+        font-size: 22px;
         color: var(--blanc);
     }
 
     p {
         margin: 0;
         font-family: var(--texte);
+        font-size: 18px;
+        color: var(--gris);
     }
-}
-
-.profil-encours-ref {
-    font-size: 0.82rem;
-    color: var(--gris);
-}
-
-.profil-encours-details {
-    font-size: 0.92rem;
-    color: var(--gris);
 }
 
 /* Suivi : points reliés par un trait (même logique que la barre d'étapes du panier) */
@@ -433,26 +424,12 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     border: 1.5px solid rgba(255, 255, 255, 0.25);
-
-    svg {
-        width: 13px;
-        height: 13px;
-    }
 }
 
-.profil-suivi-etape.passee {
-    color: var(--blanc);
-
-    .profil-suivi-point {
-        border-color: var(--cyan);
-        background-color: rgba(120, 238, 251, 0.12);
-        color: var(--cyan);
-    }
-}
 
 .profil-suivi-etape.passee::after {
     background-color: var(--cyan);
@@ -460,7 +437,8 @@
 
 .profil-suivi-etape.active {
     color: var(--blanc);
-    font-weight: 700;
+    font-weight: bold;
+    font-size: 16px;
 
     .profil-suivi-point {
         border-color: var(--rose-clair);
@@ -477,14 +455,14 @@
     width: 100%;
     border-collapse: collapse;
     font-family: var(--texte);
-    font-size: 0.92rem;
+    font-size: 16px;
     font-variant-numeric: tabular-nums;
 
     th {
         padding: 0 8px 12px 0;
         text-align: left;
-        font-size: 0.72rem;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: bold;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--gris);
@@ -493,14 +471,13 @@
     td {
         padding: 16px 8px 16px 0;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
-        color: var(--gris);
     }
 }
 
 .profil-tableau-numero,
-.profil-tableau-total {
-    font-weight: 700;
-    color: var(--blanc) !important;
+.profil-tableau-total,
+.profil-tableau-date {
+    font-weight: bold;
 }
 
 /* =========================================================================
@@ -516,35 +493,37 @@
     list-style: none;
 }
 
-.profil-favori {
+.profil-favori-lien {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    min-width: 0;
+    color: inherit;
+    text-decoration: none;
 
     .profil-apercu {
         aspect-ratio: 3 / 4;
         margin-bottom: 4px;
-    }
-
-    a {
-        color: inherit;
-        text-decoration: none;
+        transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     h3 {
         margin: 0;
         overflow: hidden;
         font-family: var(--texte);
-        font-size: 0.9rem;
-        font-weight: 700;
+        font-size: 18px;
+        font-weight: bold;
         color: var(--blanc);
         text-overflow: ellipsis;
         white-space: nowrap;
         transition: color 0.2s ease;
     }
 
-    a:hover h3 {
+    &:hover .profil-apercu {
+        border-color: rgba(227, 92, 152, 0.55);
+        transform: translateY(-2px);
+    }
+
+    &:hover h3 {
         color: var(--rose-clair);
     }
 }
@@ -552,7 +531,7 @@
 .profil-favori-prix {
     margin: 0;
     font-family: var(--texte);
-    font-size: 0.85rem;
+    font-size: 16px;
     color: var(--gris);
 }
 
@@ -569,8 +548,8 @@
     dt {
         margin-bottom: 4px;
         font-family: var(--texte);
-        font-size: 0.72rem;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: bold;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--gris);
@@ -977,15 +956,15 @@
     transition: transform 0.2s ease;
 }
 
-.profil-option input:checked + .profil-option-interrupteur {
+.profil-option input:checked+.profil-option-interrupteur {
     background-color: var(--rose);
 }
 
-.profil-option input:checked + .profil-option-interrupteur::after {
+.profil-option input:checked+.profil-option-interrupteur::after {
     transform: translateX(18px);
 }
 
-.profil-option input:focus-visible + .profil-option-interrupteur {
+.profil-option input:focus-visible+.profil-option-interrupteur {
     outline: 2px solid var(--rose-clair);
     outline-offset: 2px;
 }
@@ -1019,7 +998,7 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     font-family: var(--texte);
 
-    > div {
+    >div {
         flex: 1 1 320px;
     }
 
@@ -1047,7 +1026,7 @@
         align-items: stretch;
     }
 
-    &[open] > summary {
+    &[open]>summary {
         display: none;
     }
 
@@ -1056,7 +1035,7 @@
         border-top: none;
     }
 
-    .profil-formulaire > button {
+    .profil-formulaire>button {
         align-self: flex-start;
     }
 }
@@ -1122,7 +1101,7 @@
         grid-template-columns: 1fr;
     }
 
-    .profil-encours > .profil-bouton {
+    .profil-encours>.profil-bouton {
         margin-left: 0;
     }
 

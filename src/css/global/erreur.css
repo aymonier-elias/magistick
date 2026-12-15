@@ -86,15 +86,10 @@
 .modele-mage-canvas {
     width: 100%;
     height: 580px;
-    cursor: grab;
     touch-action: pan-y;
-    /* Fondu très doux en bas pour intégrer le socle dans le fond nuit */
+    /* Fondu en bas pour intégrer le socle dans le fond nuit */
     -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-}
-
-.modele-mage-canvas:active {
-    cursor: grabbing;
 }
 
 .modele-mage-credit {

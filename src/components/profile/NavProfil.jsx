@@ -3,7 +3,7 @@
 
 // Next
 import Link from "next/link";
-import { Diamond, Heart, List, Power, Settings } from "lucide-react";
+import { LayoutDashboard, Heart, RotateCcwClock, Power, Settings } from "lucide-react";
 
 // bdd
 import { deconnexion } from "@/bdd/auth/actions";
@@ -11,8 +11,8 @@ import { deconnexion } from "@/bdd/auth/actions";
 // Onglets affichés dans la page /profile (« Mes favoris » mène à /favoris).
 // La clé est la valeur de ?onglet= dans l'URL.
 export const ONGLETS = {
-    tableau: { libelle: "Tableau de bord", icone: Diamond },
-    commandes: { libelle: "Mes commandes", icone: List },
+    tableau: { libelle: "Tableau de bord", icone: LayoutDashboard },
+    commandes: { libelle: "Mes commandes", icone: RotateCcwClock },
     parametres: { libelle: "Paramètres", icone: Settings },
 };
 
@@ -44,7 +44,6 @@ export default function NavProfil({ client, onglet, nbCommandes, nbFavoris }) {
             <div className="profil-nav-identite">
                 <span className="profil-nav-avatar" aria-hidden="true">{initiales}</span>
                 <h2 className="profil-nav-nom">{client.first_name} {client.last_name}</h2>
-                <span className="profil-nav-statut">✦ Apprenti mage</span>
                 <p className="profil-nav-membre">Membre depuis {membreDepuis}</p>
             </div>
 

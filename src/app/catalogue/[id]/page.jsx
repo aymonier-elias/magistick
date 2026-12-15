@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import sanitizeHtml from 'sanitize-html';
-import { ArrowLeft, Sparkles, Heart, Lock } from 'lucide-react';
+import { ArrowLeft, Wand, Lock } from 'lucide-react';
 
 // utils
 import { formatPrix } from '@/utils/format';
@@ -118,7 +118,7 @@ export default async function Produit({ params }) {
               />
             ) : (
               <div className="produit-image-vide">
-                <Sparkles size={32} aria-hidden="true" />
+                <Wand size={32} aria-hidden="true" />
                 <p>Aperçu du produit</p>
               </div>
             )}
