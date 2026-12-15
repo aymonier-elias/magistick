@@ -17,7 +17,7 @@ import { enregistrerAdresse, passerCommande } from "@/bdd/panier/actions";
 // Composants
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+import { BoutonPrincipal, Champ, ChampTelephone } from "@/components/form/Champ";
 
 // Utils
 import { MESSAGE_NUMERO_RUE, PATTERN_NUMERO_RUE } from "@/utils/adresse";
@@ -118,8 +118,8 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                 </div>
 
                 <div className="commande-grille-2">
-                    <Champ label="E-Mail" name="email" type="email" defaultValue={client.email ?? ""} required />
-                    <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={client.phone ?? ""} required />
+                    <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email ?? ""} required />
+                    <ChampTelephone name="telephone" defaultValue={client.phone ?? ""} required />
                 </div>
             </fieldset>
 

@@ -21,7 +21,7 @@ export default function FormulaireAvis({ idProduit }) {
         <form action={action}>
             <h3>Donner mon avis</h3>
 
-            <Champ label="Commentaire" name="comment" required />
+            <Champ label="Commentaire" name="comment" autoComplete="off" required />
             <label>
                 Note (1 à 5) *
                 <input type="number" name="rating" min={1} max={5} defaultValue={5} required />

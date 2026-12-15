@@ -12,7 +12,7 @@ import { useActionState } from "react";
 import { updateProfil } from "@/bdd/auth/profile";
 
 // Composants
-import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+import { BoutonPrincipal, Champ, ChampTelephone } from "@/components/form/Champ";
 
 
 export default function FormulaireProfile({ client }) {
@@ -27,8 +27,8 @@ export default function FormulaireProfile({ client }) {
                 <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name} />
                 <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name} />
             </div>
-            <Champ label="E-Mail" name="email" type="email" defaultValue={client.email} />
-            <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={billing.phone} />
+            <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email} />
+            <ChampTelephone name="telephone" defaultValue={billing.phone} />
             <Champ label="Adresse" name="adresse" autoComplete="address-line1" defaultValue={billing.address_1} />
             <div className="profil-formulaire-ligne">
                 <Champ label="Code postal" name="codePostal" autoComplete="postal-code" defaultValue={billing.postcode} />
