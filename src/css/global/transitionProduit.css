@@ -1,0 +1,25 @@
+/* =========================================================================
+   Transition catalogue -> page produit (voir TransitionProduit.jsx)
+   Positions et tailles posées en JS à chaque image.
+   ========================================================================= */
+
+/* Bloque les clics pendant l'animation */
+.transition-produit {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+}
+
+.transition-produit-fond,
+.transition-produit-modele {
+    position: fixed;
+    /* Masqués tant que le canvas n'affiche pas encore le modèle */
+    visibility: hidden;
+}
+
+/* Reprend l'apparence de .carte-produit */
+.transition-produit-fond {
+    box-sizing: border-box;
+    background-color: var(--indigo);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}

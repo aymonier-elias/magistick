@@ -7,6 +7,7 @@ import AuraSouris from "@/components/global/EffetSouris";
 import Hide from "@/components/global/Hide";
 import Footer from "@/components/global/Footer";
 import EcranChargement from "@/components/chargement/EcranChargement";
+import TransitionProduit from "@/components/transition/TransitionProduit";
 
 // bdd
 import { getAccessibilite } from "@/bdd/accessibilite/accessibilite";
@@ -45,18 +46,21 @@ export default async function RootLayout({ children }) {
       <body>
         {/* <EcranChargement /> */}
 
-        <Hide chemins={["/connexion"]}>
-          <Header />
-        </Hide>
+        {/* Animation carte du catalogue -> page produit */}
+        <TransitionProduit>
+          <Hide chemins={["/connexion"]}>
+            <Header />
+          </Hide>
 
-        <BackToTopBtn />
-        <AuraSouris />
+          <BackToTopBtn />
+          <AuraSouris />
 
-        {children}
+          {children}
 
-        <Hide chemins={["/connexion"]}>
-          <Footer />
-        </Hide>
+          <Hide chemins={["/connexion"]}>
+            <Footer />
+          </Hide>
+        </TransitionProduit>
       </body>
     </html>
   );

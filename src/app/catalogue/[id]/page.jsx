@@ -8,11 +8,13 @@ import sanitizeHtml from 'sanitize-html';
 // bdd
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import { getProduitPublie } from '@/bdd/produits/produits';
+import { urlModele3d } from '@/bdd/produits/modeles3d';
 import { getAvisByProduct } from '@/bdd/avis/avis';
 
 // Composants
 import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
+import Modele3DProduit from '@/components/catalogue/Modele3DProduit';
 import Hero from "@/components/global/Hero";
 
 // Style
@@ -61,6 +63,7 @@ export default async function Produit({ params }) {
 
   const description = sanitizeHtml(produit.description, OPTIONS_SANITIZE);
   const image = produit.images[0];
+  const modele3d = urlModele3d(produit);
   const prix = formatPrix(produit.price);
 
   const avis = await getAvisByProduct(id);
@@ -94,7 +97,10 @@ export default async function Produit({ params }) {
       <div className="produit-corps">
 
         <div className="produit-image">
-          {image ? (
+          {/* Modèle 3D en priorité (point d'arrivée de l'animation du catalogue), sinon image */}
+          {modele3d ? (
+            <Modele3DProduit idProduit={produit.id} url={modele3d} nom={produit.name} />
+          ) : image ? (
             <Image
               src={image.src}
               alt={image.alt || produit.name}

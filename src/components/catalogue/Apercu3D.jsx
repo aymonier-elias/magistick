@@ -12,28 +12,12 @@
 //   même s'il apparaît dans plusieurs cartes.
 
 // React
-import { Suspense, useEffect, useRef, useState } from "react";
-import { Clone, Stage, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 
+// Composants
+import Vue3D from "./Vue3D";
 
-function Modele({ url }) {
-    const { scene } = useGLTF(url);
-    const groupe = useRef(null);
-
-    // Rotation lente sur lui-même
-    useFrame((_, delta) => {
-        if (groupe.current) groupe.current.rotation.y += delta * 0.6;
-    });
-
-    // Clone : la même scène ne peut pas être affichée dans deux canvas à la fois
-    return (
-        <group ref={groupe}>
-            <Clone object={scene} />
-        </group>
-    );
-}
 
 export default function Apercu3D({ url, nom }) {
     // Même mode que le chargeur de three.js (fetch same-origin), pour que le
@@ -58,22 +42,7 @@ export default function Apercu3D({ url, nom }) {
 
     return (
         <div ref={conteneur} className="apercu3d" role="img" aria-label={`Modèle 3D : ${nom}`}>
-            {dejaVu && (
-                <Canvas
-                    frameloop={visible ? "always" : "never"}
-                    dpr={[1, 1.5]}
-                    camera={{ fov: 40, position: [0, 0, 4] }}
-                    gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-                >
-                    <Suspense fallback={null}>
-                        <Stage environment={null} intensity={1} adjustCamera={1.2} shadows={false}>
-                            <Modele url={url} />
-                        </Stage>
-                        <ambientLight intensity={0.6} />
-                        <directionalLight position={[5, 5, 5]} intensity={1.5} />
-                    </Suspense>
-                </Canvas>
-            )}
+            {dejaVu && <Vue3D url={url} actif={visible} />}
         </div>
     );
 }

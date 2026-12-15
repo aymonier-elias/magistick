@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { formatPrix } from "@/utils/format";
 
 // Composants
 import Apercu3D from "./Apercu3D";
+import LienProduit from "./LienProduit";
 import BoutonPanier from "./BoutonPanier";
 import BoutonFavoris from "./BoutonFavoris";
 import Etoiles from "./Etoiles";
@@ -44,7 +44,13 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
 
             <h2 className="carte-nom">
                 {produit.name}
-                <Link href={lien} className="carte-lien"></Link>
+                <LienProduit
+                    href={lien}
+                    idProduit={produit.id}
+                    modele3d={produit.modele3d}
+                    className="carte-lien"
+                    aria-label={produit.name}
+                />
             </h2>
 
             <div className="carte-ligne">

@@ -18,6 +18,11 @@
     border: 1px solid white;
 }
 
+.produit-modele3d {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+}
+
 .produit-image img {
     display: block;
     width: 100%;
