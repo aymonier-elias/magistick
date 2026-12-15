@@ -22,6 +22,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getPanier, modifierPanier, oublierPanier } from './panier';
 import { texte, EMAIL_VALIDE } from '../utils';
+import { aUnNumeroDeRue, MESSAGE_NUMERO_RUE } from '@/utils/adresse';
 import { getUtilisateurConnecte } from '../auth/session';
 import { wc } from '../woocommerce';
 
@@ -162,6 +163,8 @@ export async function passerCommande(etatPrecedent, formData) {
   const manquants = ['first_name', 'last_name', 'address_1', 'postcode', 'city'].filter((c) => !adresse[c]);
   if (manquants.length || !email) return { erreur: 'Merci de remplir tous les champs obligatoires.' };
   if (!EMAIL_VALIDE.test(email)) return { erreur: 'Adresse email invalide.' };
+  // Même règle que le formulaire (qui peut être contourné) : numéro de rue obligatoire
+  if (!aUnNumeroDeRue(adresse.address_1)) return { erreur: MESSAGE_NUMERO_RUE };
 
   const resultat = await executer('cart/update-customer', {
     billing_address: { ...adresse, email },
