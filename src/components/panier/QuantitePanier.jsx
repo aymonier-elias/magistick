@@ -10,7 +10,7 @@ import { useState, useTransition, useEffect } from 'react';
 import { changerQuantite } from '@/bdd/panier/actions';
 
 
-export default function QuantitePanier({ cle, quantite }) {
+export default function QuantitePanier({ cle, quantite, stock = 4 }) {
     const [enCours, demarrer] = useTransition();
     const [erreur, setErreur] = useState(null);
 
@@ -52,8 +52,8 @@ export default function QuantitePanier({ cle, quantite }) {
             <button
                 type="button"
                 // onClick={() => changer(quantite + 1)}
-                onClick={() => setNewQuantite(newQuantite < 99 ? newQuantite + 1 : newQuantite)}
-                disabled={enCours || quantite >= 99}
+                onClick={() => setNewQuantite(newQuantite < stock ? newQuantite + 1 : newQuantite)}
+                disabled={enCours || quantite >= stock}
                 aria-label="Augmenter la quantité"
             >
                 +

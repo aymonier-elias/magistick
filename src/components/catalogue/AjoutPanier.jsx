@@ -9,9 +9,7 @@ import { useActionState, useState } from 'react';
 import { ajouterAuPanier } from '@/bdd/panier/actions';
 
 
-const QUANTITE_MAX = 99; // même limite que la Server Action
-
-export default function AjoutPanier({ idProduit, indisponible = false }) {
+export default function AjoutPanier({ idProduit, indisponible = false, stock = 99}) {
     const [quantite, setQuantite] = useState(1);
 
     // useActionState appelle (etatPrecedent, formData) : on transmet l'id
@@ -20,6 +18,7 @@ export default function AjoutPanier({ idProduit, indisponible = false }) {
         (_etatPrecedent, formData) => ajouterAuPanier(idProduit, formData),
         null
     );
+    if(stock == null) stock = 99;
 
     return (
         <form action={action}>
@@ -35,8 +34,8 @@ export default function AjoutPanier({ idProduit, indisponible = false }) {
                 <output aria-live="polite"> {quantite} </output>
                 <button
                     type="button"
-                    onClick={() => setQuantite((q) => Math.min(QUANTITE_MAX, q + 1))}
-                    disabled={quantite >= QUANTITE_MAX}
+                    onClick={() => setQuantite((q) => Math.min(stock, q + 1))}
+                    disabled={quantite >= stock}
                     aria-label="Augmenter la quantité"
                 >
                     +

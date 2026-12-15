@@ -90,6 +90,8 @@ export default async function Produit({ params }) {
   const favoris = utilisateur ? await getFavoris() : [];
   const estFavoris = favoris.some((fav) => Number(fav.id || fav.product_id || fav) === Number(produit.id));
 
+  console.log(produit);
+
   return (
     <div className="produit-page">
       <Link href="/catalogue" className="bouton-retour aura-bordure">
@@ -173,7 +175,7 @@ export default async function Produit({ params }) {
 
               <div className="produit-action">
                 {utilisateur ? (
-                  <AjoutPanier idProduit={produit.id} indisponible={enRupture} />
+                  <AjoutPanier idProduit={produit.id} indisponible={enRupture} stock={produit.stock_quantity}/>
                 ) : (
                   <Link href="/connexion" className="produit-bouton-connexion">
                     <Lock size={15} aria-hidden="true" />
