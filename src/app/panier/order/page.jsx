@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 // bdd
-import { enEuros, getPanier } from '@/bdd/panier/panier';
+import { getPanier } from '@/bdd/panier/panier';
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import { getClientById } from '@/bdd/auth/clients';
 
 // Composants
 import FormulaireCommande from '@/components/panier/order/FormulaireCommande';
 import ShippingZoneRadio from '@/components/panier/order/ShippingZoneRadio';
-import Coupons from "@/components/panier/Coupons";
+import RecapPanier from "@/components/panier/RecapPanier";
 import EtapesPanier from "@/components/panier/EtapesPanier";
 
 // Style
@@ -37,13 +37,12 @@ export default async function Commande() {
         );
     }
 
-    // Client connecté : son adresse de facturation pré-remplit le formulaire
+    // Pré-remplissage : coordonnées déjà enregistrées dans le panier (retour depuis
+    // la page Paiement), sinon adresse de facturation du client connecté
     const user = await getUtilisateurConnecte();
-    const client = user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
-
-    const montants = panier.montants;
-    const coupons = panier.coupons ?? [];
-    const articles = panier.items ?? [];
+    const client = panier.billing_address?.email
+        ? panier.billing_address
+        : user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
 
     console.log(articles)
 
@@ -133,21 +132,23 @@ export default async function Commande() {
                             <strong>{montants.total}</strong>
                         </div>
 
-                        {user ? (
-                            <button
-                                type="submit"
-                                form="form-commande"
-                                className="commande-bouton-principal"
-                            >
-                                Passer commande
-                                <ArrowRight size={16} aria-hidden="true" />
-                            </button>
-                        ) : (
-                            <Link href="/connexion" className="commande-bouton-principal">
-                                Se connecter
-                                <ArrowRight size={16} aria-hidden="true" />
-                            </Link>
-                        )}
+                        <RecapPanier panier={panier}>
+                            {user ? (
+                                <button
+                                    type="submit"
+                                    form="form-commande"
+                                    className="commande-bouton-principal"
+                                >
+                                    Continuer vers le paiement
+                                    <ArrowRight size={16} aria-hidden="true" />
+                                </button>
+                            ) : (
+                                <Link href="/connexion" className="commande-bouton-principal">
+                                    Se connecter
+                                    <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            )}
+                        </RecapPanier>
                     </aside>
                 </div>
             </div>

@@ -3,8 +3,13 @@
 // (panier/actions.js), qui passe par la Store API et recalcule les prix.
 import 'server-only';
 import { wc } from '../woocommerce';
+import { formatPrix } from '@/utils/format';
 
-// Commande passée, pour la page de confirmation, ou null.
+// Montant TTC formaté : montant hors taxes + ses taxes (chaînes en euros dans l'API)
+const ttc = (montant, taxes) => formatPrix(Number(montant || 0) + Number(taxes || 0));
+
+// Commande passée, pour les pages de paiement et de confirmation, ou null.
+// montants{ sousTotal, reduction, livraison, total } et lignes[].montant : TTC, déjà formatés.
 // La clé de commande (order_key, renvoyée au checkout) est obligatoire :
 // sans elle, impossible de lire la commande de quelqu'un d'autre en changeant l'ID.
 export async function getCommande(id, cle) {
@@ -25,12 +30,23 @@ export async function getCommande(id, cle) {
       paiement: commande.payment_method_title,
       facturation: commande.billing,
       adresseLivraison: commande.shipping,
+      coupons: commande.coupon_lines.map((c) => c.code),
+      montants: {
+        // Articles avant réduction
+        sousTotal: formatPrix(commande.line_items.reduce((s, l) => s + Number(l.subtotal) + Number(l.subtotal_tax), 0)),
+        reduction: ttc(commande.discount_total, commande.discount_tax),
+        livraison: ttc(commande.shipping_total, commande.shipping_tax),
+        total: formatPrix(commande.total),
+      },
       lignes: commande.line_items.map((l) => ({
+        idLigne: l.id,
         id: l.product_id,
         nom: l.name,
         quantite: l.quantity,
         total: l.total,
         sku: l.sku,
+        image: l.image?.src || null,
+        montant: ttc(l.subtotal, l.subtotal_tax), // avant réduction, comme le sous-total
       })),
     };
   } catch (e) {
