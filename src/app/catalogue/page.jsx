@@ -18,7 +18,7 @@ import Hero from "@/components/global/Hero";
 import '@/css/catalogue/catalogue.css';
 
 
-const PAR_PAGE = 8;
+const PAR_PAGE = 12;
 const NOMS_FILTRES = ["recherche", "categorie", "prixMin", "prixMax", "disponibilite"];
 
 // Disposition : filtres à gauche, résultats en grille à droite, pagination en bas.
