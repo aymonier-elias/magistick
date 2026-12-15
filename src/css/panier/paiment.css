@@ -227,3 +227,47 @@
 form:has(.cvc:focus) .carte-bancaire {
     transform: perspective(1000px) rotateX(var(--pencheX)) rotateY(calc(180deg + var(--pencheY)));
 }
+/* ----- Textes de la page ----- */
+
+/* Explication des modes virement et chèque */
+.paiment-info {
+    color: var(--gris);
+    line-height: 1.5;
+}
+
+/* Bandeau « paiement de démonstration » */
+.paiment-demo {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: rgba(120, 238, 251, 0.08);
+    border: 1px solid rgba(120, 238, 251, 0.3);
+    color: var(--cyan);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* ----- Page de confirmation ----- */
+
+.confirmation .paiment-titre {
+    margin-bottom: 0;
+}
+
+.confirmation-infos {
+    display: grid;
+    gap: 10px;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    dt {
+        color: var(--gris);
+    }
+
+    dd {
+        font-weight: 700;
+        text-align: right;
+    }
+}

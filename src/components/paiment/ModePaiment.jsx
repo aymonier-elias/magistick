@@ -1,31 +1,38 @@
 'use client';
 
-import { useState } from "react";
-
-export default function ModePaiment() {
-    const [mode, setMode] = useState("cart")
+// Boutons de choix du mode de paiement. Le choix est gardé par le parent (Paiement.jsx).
+export default function ModePaiment({ mode, setMode }) {
+    // Bouton d'un mode, actif s'il est choisi
+    const bouton = (cle, contenu) => (
+        <button
+            type="button"
+            className={mode === cle ? "actif" : undefined}
+            aria-pressed={mode === cle}
+            onClick={() => setMode(cle)}
+        >
+            {contenu}
+            <span></span>
+        </button>
+    );
 
     return (
         <div className="modes-paiment">
-            <button className={mode === "cart" ? "actif" : undefined} onClick={() => setMode("cart")}>
+            {bouton("carte", <>
                 <p>Carte</p>
                 <ul>
                     <li>Visa</li>
                     <li>MC</li>
                     <li>AMEX</li>
                 </ul>
-                <span></span>
-            </button>
-            <button className={mode === "virement" ? "actif" : undefined} onClick={() => setMode("virement")}>
+            </>)}
+            {bouton("virement", <>
                 <p>Virement</p>
                 <p>Sous 2 à 3 jours</p>
-                <span></span>
-            </button>
-            <button className={mode === "cheque" ? "actif" : undefined} onClick={() => setMode("cheque")}>
+            </>)}
+            {bouton("cheque", <>
                 <p>Chèque</p>
                 <p>À l&apos;atelier</p>
-                <span></span>
-            </button>
+            </>)}
         </div>
     );
 }

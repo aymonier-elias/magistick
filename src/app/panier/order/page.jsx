@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 // bdd
-import { enEuros, getPanier } from '@/bdd/panier/panier';
+import { getPanier } from '@/bdd/panier/panier';
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import { getClientById } from '@/bdd/auth/clients';
 
 // Composants
 import FormulaireCommande from '@/components/panier/order/FormulaireCommande';
 import ShippingZoneRadio from '@/components/panier/order/ShippingZoneRadio';
-import Coupons from "@/components/panier/Coupons";
+import RecapPanier from "@/components/panier/RecapPanier";
 import EtapesPanier from "@/components/panier/EtapesPanier";
 
 // Style
@@ -37,13 +37,12 @@ export default async function Commande() {
         );
     }
 
-    // Client connecté : son adresse de facturation pré-remplit le formulaire
+    // Pré-remplissage : coordonnées déjà enregistrées dans le panier (retour depuis
+    // la page Paiement), sinon adresse de facturation du client connecté
     const user = await getUtilisateurConnecte();
-    const client = user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
-
-    const montants = panier.montants;
-    const coupons = panier.coupons ?? [];
-    const articles = panier.items ?? [];
+    const client = panier.billing_address?.email
+        ? panier.billing_address
+        : user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
 
     return (
         <div className="commande-page">
@@ -64,83 +63,14 @@ export default async function Commande() {
                     </div>
 
                     {/* Colonne de droite : Récapitulatif */}
-                    <aside className="recapPanier aura-bordure">
-                        <h2>Récapitulatif</h2>
-
-                        {/* Liste des articles du panier */}
-                        {articles.length > 0 && (
-                            <ul className="recap-articles">
-                                {articles.map((item) => {
-                                    const image = item.images?.[0]?.src;
-                                    const prixLigne = item.totals?.line_total
-                                        ? enEuros(item.totals.line_total, item.totals.currency_minor_unit)
-                                        : item.prix;
-
-                                    return (
-                                        <li key={item.key || item.id} className="recap-article">
-                                            <div className="recap-article-visuel">
-                                                {image ? (
-                                                    <img src={image} alt={item.name} />
-                                                ) : (
-                                                    <span className="recap-article-placeholder" />
-                                                )}
-                                            </div>
-                                            <div className="recap-article-infos">
-                                                <p className="recap-article-nom">{item.name}</p>
-                                                <span className="recap-article-qte">
-                                                    Quantité :  {item.quantity}
-                                                </span>
-                                            </div>
-                                            <p className="recap-article-prix">{prixLigne} €</p>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-
-                        <div className="recap-lignes">
-                            <div className="recapTexte">
-                                <p>
-                                    Sous-total ({panier.items_count}{" "}
-                                    {panier.items_count > 1 ? "articles" : "article"})
-                                </p>
-                                <p className="recap-valeur">{montants.sousTotal}</p>
-                            </div>
-
-                            {coupons.length > 0 && (
-                                <div className="reduction">
-                                    <div className="recapTexte">
-                                        <p>Coupons actifs</p>
-                                        <p className="recap-reduction-valeur">- {montants.reduction}</p>
-                                    </div>
-                                    <ul className="coupons">
-                                        {coupons.map((coupon) => (
-                                            <li key={coupon.code}>
-                                                <Coupons coupon={coupon} />
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-
-                            <div className="livrason recapTexte">
-                                <p>Livraison</p>
-                                <p className="recap-livraison-valeur">{montants.livraison}</p>
-                            </div>
-                        </div>
-
-                        <div className="recap-total">
-                            <span>Total TTC : </span>
-                            <strong>{montants.total}</strong>
-                        </div>
-
+                    <RecapPanier panier={panier}>
                         {user ? (
                             <button
                                 type="submit"
                                 form="form-commande"
                                 className="commande-bouton-principal"
                             >
-                                Passer commande
+                                Continuer vers le paiement
                                 <ArrowRight size={16} aria-hidden="true" />
                             </button>
                         ) : (
@@ -149,7 +79,7 @@ export default async function Commande() {
                                 <ArrowRight size={16} aria-hidden="true" />
                             </Link>
                         )}
-                    </aside>
+                    </RecapPanier>
                 </div>
             </div>
         </div>

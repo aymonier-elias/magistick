@@ -20,7 +20,7 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { modifierPanier, oublierPanier } from './panier';
+import { getPanier, modifierPanier, oublierPanier } from './panier';
 import { texte, EMAIL_VALIDE } from '../utils';
 import { getUtilisateurConnecte } from '../auth/session';
 import { wc } from '../woocommerce';
@@ -140,10 +140,12 @@ export async function choisirLivraison(packageId, rateId) {
 // Commande
 // ---------------------------------------------------------------------------
 
-// Passer la commande (à utiliser avec useActionState).
+// Étape Livraison (à utiliser avec useActionState) : enregistre les coordonnées
+// du client dans le panier, sans créer la commande. Le panier reste modifiable ;
+// la commande sera créée au paiement.
 // Champs du formulaire : prenom, nom, email, telephone, adresse, complement,
-// codePostal, ville, note, paiement (cheque par défaut). Pays : France uniquement.
-// En cas de succès : redirige vers /commande/confirmation?id=...&cle=...
+// codePostal, ville. Pays : France uniquement.
+// En cas de succès : redirige vers /panier/paiment
 export async function passerCommande(etatPrecedent, formData) {
   const adresse = {
     first_name: texte(formData, 'prenom'),
@@ -156,31 +158,81 @@ export async function passerCommande(etatPrecedent, formData) {
     phone: texte(formData, 'telephone'),
   };
   const email = texte(formData, 'email').toLowerCase();
-  const user = await getUtilisateurConnecte();
 
   const manquants = ['first_name', 'last_name', 'address_1', 'postcode', 'city'].filter((c) => !adresse[c]);
   if (manquants.length || !email) return { erreur: 'Merci de remplir tous les champs obligatoires.' };
   if (!EMAIL_VALIDE.test(email)) return { erreur: 'Adresse email invalide.' };
 
+  const resultat = await executer('cart/update-customer', {
+    billing_address: { ...adresse, email },
+    shipping_address: adresse,
+  });
+  if (resultat.erreur) return resultat;
+
+  redirect('/panier/paiment');
+}
+
+// Moyens de paiement du site -> moyen « hors ligne » activé dans WooCommerce.
+// La carte est simulée : la commande est créée en chèque, puis marquée payée.
+const PAIEMENTS = { carte: 'cheque', virement: 'bacs', cheque: 'cheque' };
+
+// Étape Paiement : crée la commande à partir du panier (coordonnées enregistrées
+// par passerCommande), la marque payée si c'est par carte, puis vide le panier.
+// moyen : "carte", "virement" ou "cheque". Les données de la carte ne sont jamais
+// envoyées ici : elles sont vérifiées dans le navigateur (paiement de démonstration).
+// Renvoie { erreur }, ou redirige vers /commande/confirmation?id=...&cle=...
+//
+// ATTENTION : démonstration seulement. N'importe qui peut appeler cette action
+// avec "carte" et obtenir une commande payée sans payer.
+export async function payer(moyen) {
+  if (!Object.hasOwn(PAIEMENTS, moyen)) return { erreur: 'Moyen de paiement invalide.' };
+
+  const panier = await getPanier();
+  if (!panier?.items_count) return { erreur: 'Votre panier est vide.' };
+  if (!panier.billing_address?.email) {
+    return { erreur: 'Complétez d’abord vos coordonnées à l’étape Livraison.' };
+  }
+
+  // 1. Création de la commande : WooCommerce recalcule les prix et vide le panier.
+  // En cas d'erreur (stock, livraison…), rien n'est créé et le panier reste intact.
   let commande;
   try {
     commande = await modifierPanier('checkout', {
-      billing_address: { ...adresse, email },
-      shipping_address: adresse,
-      // Moyen de paiement « hors ligne » activé dans WooCommerce (chèque, virement…)
-      payment_method: texte(formData, 'paiement') || 'cheque',
-      customer_note: texte(formData, 'note'),
+      billing_address: panier.billing_address,
+      shipping_address: panier.shipping_address,
+      payment_method: PAIEMENTS[moyen],
     });
-    if (user) {
-      await wc((api) => api.put(`orders/${commande.order_id}`, { customer_id: user.id }));
-    }
   } catch (e) {
-    console.error('Erreur commande :', e);
+    console.error('Erreur création commande :', e);
     return { erreur: message(e) };
   }
 
-  // WooCommerce a vidé ce panier : on oublie son jeton
   await oublierPanier();
   revalidatePath('/', 'layout');
-  redirect(`/panier/paiment?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
+
+  // 2. Rattachement au client connecté et paiement (carte uniquement :
+  // virement et chèque restent en attente jusqu'à réception)
+  try {
+    const user = await getUtilisateurConnecte();
+    await wc((api) => api.put(`orders/${commande.order_id}`, {
+      ...(user && { customer_id: user.id }),
+      ...(moyen === 'carte' && {
+        // Le chèque a mis la commande « En attente » (on-hold) au checkout, et WooCommerce
+        // n'applique set_paid qu'aux commandes « En attente de paiement » (pending) :
+        // on l'y remet, puis set_paid la passe « En préparation » avec la date de paiement.
+        status: 'pending',
+        set_paid: true,
+        payment_method_title: 'Carte bancaire (test)',
+        transaction_id: `TEST-${Date.now()}`,
+      }),
+    }));
+  } catch (e) {
+    console.error(`Erreur paiement commande ${commande.order_id} :`, e);
+    return {
+      erreur: `Commande n° ${commande.order_id} créée, mais le paiement a échoué. Contactez-nous.`,
+    };
+  }
+
+  revalidatePath('/profile');
+  redirect(`/commande/confirmation?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
 }

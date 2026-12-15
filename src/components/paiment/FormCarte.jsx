@@ -5,11 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 
 // Compoents
-import { Champ } from "../form/Champ";
+import { BoutonPrincipal, Champ } from "../form/Champ";
 import PuceCarte from "@/components/paiment/PuceCarte";
 
 // Utils
-import { formaterNumero, formaterDate, chiffres, marqueCarte } from "@/utils/carte";
+import { formaterNumero, formaterDate, chiffres, marqueCarte, verifierCarte } from "@/utils/carte";
 
 // Logos des marques (le dossier public est la racine du site : /svg/...)
 const LOGOS = {
@@ -18,7 +18,10 @@ const LOGOS = {
     amex: "/svg/american-express.svg",
 };
 
-export default function Carte() {
+// Formulaire de carte (paiement de démonstration). La carte est vérifiée ici, dans
+// le navigateur, et n'est jamais envoyée au serveur : seul payer("carte") est appelé.
+// total : montant formaté ; payer, enCours, erreur, setErreur : fournis par Paiement.jsx
+export default function Carte({ total, payer, enCours, erreur, setErreur }) {
     const [titulaire, setTitulaire] = useState(null);
     const [numero, setNumero] = useState("");
     const [date, setDate] = useState("");
@@ -46,11 +49,24 @@ export default function Carte() {
     }, []);
 
     return (
-        <form className="commande-carte aura-bordure">
+        <form
+            className="commande-carte aura-bordure"
+            onSubmit={(e) => {
+                e.preventDefault();
+                const probleme = verifierCarte({ numero, date, cvc });
+                if (probleme) setErreur(probleme);
+                else payer("carte");
+            }}
+        >
             <h2 className="commande-carte-titre">
                 <span className="commande-numero">02</span>
                 Informations de la carte
             </h2>
+
+            <p className="paiment-demo">
+                Paiement de démonstration : n&apos;entrez pas de vraie carte.
+                Carte de test : 4242 4242 4242 4242, une date future et n&apos;importe quel CVC.
+            </p>
 
             <div className="carte-bancaire" ref={carteRef}>
                 <div className="face">
@@ -91,6 +107,11 @@ export default function Carte() {
                     onChange={(e) => setCvc(chiffres(e.target.value, estAmex ? 4 : 3))}
                     required />
             </div>
+
+            {erreur ? <p role="alert">{erreur}</p> : null}
+            <BoutonPrincipal disabled={enCours}>
+                {enCours ? "Paiement en cours..." : `Payer ${total}`}
+            </BoutonPrincipal>
         </form>
     );
 }
