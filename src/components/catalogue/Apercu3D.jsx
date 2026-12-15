@@ -13,18 +13,18 @@
 
 // React
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Clone, Stage, useGLTF } from "@react-three/drei";
+import { Clone, OrbitControls, Stage, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { preload } from "react-dom";
 
 
-function Modele({ url }) {
+function Modele({ url, autoRotate = true }) {
     const { scene } = useGLTF(url);
     const groupe = useRef(null);
 
     // Rotation lente sur lui-même
     useFrame((_, delta) => {
-        if (groupe.current) groupe.current.rotation.y += delta * 0.6;
+        if (autoRotate && groupe.current) groupe.current.rotation.y += delta * 0.6;
     });
 
     // Clone : la même scène ne peut pas être affichée dans deux canvas à la fois
@@ -35,7 +35,7 @@ function Modele({ url }) {
     );
 }
 
-export default function Apercu3D({ url, nom }) {
+export default function Apercu3D({ url, nom, interactif = false }) {
     // Même mode que le chargeur de three.js (fetch same-origin), pour que le
     // navigateur réutilise le fichier préchargé au lieu de le retélécharger
     preload(url, { as: "fetch", crossOrigin: "anonymous" });
@@ -67,13 +67,24 @@ export default function Apercu3D({ url, nom }) {
                 >
                     <Suspense fallback={null}>
                         <Stage environment={null} intensity={1} adjustCamera={1.2} shadows={false}>
-                            <Modele url={url} />
+                            <Modele url={url} autoRotate={!interactif} />
                         </Stage>
+                        {interactif && (
+                            <OrbitControls
+                                enablePan={false}
+                                enableZoom={true}
+                                minDistance={2.2}
+                                maxDistance={7}
+                                autoRotate
+                                autoRotateSpeed={1.2}
+                            />
+                        )}
                         <ambientLight intensity={0.6} />
                         <directionalLight position={[5, 5, 5]} intensity={1.5} />
                     </Suspense>
                 </Canvas>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 }

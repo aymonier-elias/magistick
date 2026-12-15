@@ -1,6 +1,9 @@
+// React
+import { Send } from "lucide-react";
+
 export default function FormulaireContact() {
     return (
-        <form className="formulaireContact">
+        <form className="formulaireContact aura-bordure">
             <div className="nomPrenom">
                 <label>Votre prénom
                     <input type="text" name="prenom" placeholder="Votre prénom" />
@@ -23,7 +26,10 @@ export default function FormulaireContact() {
                 <textarea name="description" placeholder="Décrivez votre demande" maxLength="500" />
             </label>
 
-            <button type="submit">Envoyer</button>
+            <button type="submit">
+                Envoyer le message
+                <Send size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
         </form>
     );
 }

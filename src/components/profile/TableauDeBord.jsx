@@ -68,7 +68,7 @@ async function CommandeEnCours({ commande }) {
     const lignes = commande.line_items;
     const produits = await getProduitsParIds(lignes.slice(0, 2).map((l) => l.product_id));
 
-    const noms = lignes.slice(0, 2).map((l) => l.name).join(" + ");
+    const noms = lignes.slice(0, 2).map((l) => l.name).join(", ");
     const autres = lignes.length - 2;
     const livraison = commande.shipping_lines[0]?.method_title;
     const etapeAtteinte = ETAPE_ATTEINTE[commande.status] ?? 0;
@@ -85,10 +85,10 @@ async function CommandeEnCours({ commande }) {
                 </div>
 
                 <div className="profil-encours-infos">
-                    <p className="profil-encours-ref">n° {commande.number} · {dateCourte(commande.date_created)}</p>
-                    <h3>{noms}{autres > 0 ? ` et ${autres} autre${autres > 1 ? "s" : ""}` : ""}</h3>
+                    <p className="profil-encours-ref">n° {commande.number} · le {dateCourte(commande.date_created)}</p>
+                    <h3>{noms}{autres > 0 ? `, ...` : ""}</h3>
                     <p className="profil-encours-details">
-                        {formatPrix(commande.total)}{livraison ? ` · ${livraison}` : ""}
+                        montant payé : {formatPrix(commande.total)}{livraison ? ` · ${livraison}` : ""}
                     </p>
                 </div>
 
@@ -146,7 +146,7 @@ function Historique({ commandes }) {
                         {commandes.slice(0, 3).map((commande) => (
                             <tr key={commande.id}>
                                 <td className="profil-tableau-numero">{commande.number}</td>
-                                <td>{new Date(commande.date_created).toLocaleDateString("fr-FR")}</td>
+                                <td className="profil-tableau-date">{new Date(commande.date_created).toLocaleDateString("fr-FR")}</td>
                                 <td className="profil-tableau-total">{formatPrix(commande.total)}</td>
                                 <td><Statut statut={commande.status} /></td>
                             </tr>
@@ -161,16 +161,16 @@ function Historique({ commandes }) {
 }
 
 // ---------------------------------------------------------------------------
-// 03 — Favoris (3 premiers)
+// 04 — Favoris (3 premiers)
 // ---------------------------------------------------------------------------
 
 function Favoris({ favoris, nbFavoris }) {
     return (
         <article className="profil-carte aura-bordure">
-            <EnteteCarte numero="03" titre="Mes favoris">
+            <EnteteCarte numero="04" titre="Mes favoris">
                 <Link href="/favoris" className="profil-lien">
-                    {nbFavoris} <ArrowRight aria-hidden="true" />
-                    <span className="sr-only">Voir tous mes favoris</span>
+                    Voir tout mes favoris ({nbFavoris}) <ArrowRight aria-hidden="true" />
+                    <span className="sr-only">Voir tout mes favoris</span>
                 </Link>
             </EnteteCarte>
 
@@ -178,11 +178,11 @@ function Favoris({ favoris, nbFavoris }) {
                 <ul className="profil-favoris">
                     {favoris.slice(0, 3).map((fav) => (
                         <li key={fav.id} className="profil-favori">
-                            <Apercu produit={fav} />
-                            <Link href={`/catalogue/${fav.id}`}>
+                            <Link href={`/catalogue/${fav.id}`} className="profil-favori-lien">
+                                <Apercu produit={fav} />
                                 <h3>{fav.name}</h3>
+                                <p className="profil-favori-prix">{formatPrix(fav.price)}</p>
                             </Link>
-                            <p className="profil-favori-prix">{formatPrix(fav.price)}</p>
                         </li>
                     ))}
                 </ul>
@@ -194,7 +194,7 @@ function Favoris({ favoris, nbFavoris }) {
 }
 
 // ---------------------------------------------------------------------------
-// 04 — Mes infos
+// 03 — Mes infos
 // ---------------------------------------------------------------------------
 
 function MesInfos({ client }) {
@@ -211,7 +211,7 @@ function MesInfos({ client }) {
 
     return (
         <article className="profil-carte aura-bordure">
-            <EnteteCarte numero="04" titre="Mes infos">
+            <EnteteCarte numero="03" titre="Mes infos">
                 <Link href="/profile?onglet=parametres" className="profil-lien">Modifier</Link>
             </EnteteCarte>
 
