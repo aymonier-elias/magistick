@@ -33,7 +33,8 @@ const PIECES = [
 // Page /propos : la scène 3D reste fixe en fond, les sections défilent par-dessus.
 // Chaque élément data-etape correspond à une pose du sceptre (ETAPES dans ScenePropos), dans l'ordre :
 // si tu ajoutes ou enlèves une section, ajoute ou enlève aussi une pose.
-export default function Propos() {
+export default async  function Propos() { // ENLEVER ASYNC !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    await new Promise((resolve) => setTimeout(resolve, 4000)); // ENLEVER !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     return (
         <div className="propos">
             <ScenePropos />
