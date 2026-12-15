@@ -45,6 +45,8 @@ export default async function Commande() {
     const coupons = panier.coupons ?? [];
     const articles = panier.items ?? [];
 
+    console.log(articles)
+
     return (
         <div className="commande-page">
             <EtapesPanier etapeActive={2} />
@@ -72,9 +74,6 @@ export default async function Commande() {
                             <ul className="recap-articles">
                                 {articles.map((item) => {
                                     const image = item.images?.[0]?.src;
-                                    const prixLigne = item.totals?.line_total
-                                        ? enEuros(item.totals.line_total, item.totals.currency_minor_unit)
-                                        : item.prix;
 
                                     return (
                                         <li key={item.key || item.id} className="recap-article">
@@ -91,7 +90,7 @@ export default async function Commande() {
                                                     Quantité :  {item.quantity}
                                                 </span>
                                             </div>
-                                            <p className="recap-article-prix">{prixLigne} €</p>
+                                            <p className="recap-article-prix">{item.montant}</p>
                                         </li>
                                     );
                                 })}
