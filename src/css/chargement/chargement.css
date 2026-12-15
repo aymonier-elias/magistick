@@ -628,3 +628,689 @@
         animation: cr-point 2.4s ease-in-out infinite both;
     }
 }
+
+
+/* ============================================================
+   Écrans de chargement Magistick
+   - .chargement : grand écran du premier chargement (EcranChargement.jsx)
+   - .cr         : petit loader des changements de page (app/loading.jsx)
+   Remplacez les variables ci-dessous par celles de propos.css
+   pour que les loaders collent exactement à la DA du Figma.
+   ============================================================ */
+
+.chargement,
+.cr {
+    --charg-fond: #07060d;
+    --charg-fond-clair: #1a1430;
+    --charg-texte: #efe9dc;
+    --charg-police-titre: inherit;
+    --charg-police-texte: inherit;
+    --charg-police-runes: 'Segoe UI Historic', 'Noto Sans Runic', serif;
+
+    /* Rose du site : à remplacer par la couleur du bouton rose (propos.css) */
+    --charg-rose: #f2a7c6;
+    --charg-rose-pale: #ffdcea;
+
+    /* Lumière de la pierre (utilisée par le dégradé du petit loader) */
+    --charg-cristal: var(--charg-rose);
+}
+
+/* Grain léger, effet papier / gravure (les deux loaders) */
+.chargement::before,
+.cr::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Grand écran de chargement (EcranChargement.jsx)
+   ============================================================ */
+
+/* Rayon de l'iris de sortie (animable grâce à @property) */
+@property --trou {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.chargement {
+    --cx: 50vw;
+    --cy: 30vh;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--charg-texte);
+    font-family: var(--charg-police-texte);
+    background:
+        radial-gradient(ellipse 55% 45% at 50% 40%, color-mix(in srgb, var(--charg-rose) 8%, transparent), transparent 70%),
+        radial-gradient(ellipse at 50% 40%, var(--charg-fond-clair) 0%, var(--charg-fond) 68%);
+}
+
+/* ---------- Mise en page ---------- */
+
+.chargement-scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.3rem;
+    text-align: center;
+    transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.8s ease;
+}
+
+.chargement-surtitre {
+    margin: 0;
+    font-family: var(--charg-police-titre);
+    font-size: 0.72rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--charg-rose);
+    opacity: 0;
+    animation: chargement-apparition 1.2s 0.2s ease forwards;
+}
+
+/* ---------- Le sceau ---------- */
+
+.chargement-sceau {
+    display: block;
+    width: min(50vh, 420px);
+    height: auto;
+    overflow: visible;
+}
+
+.chargement-sceau circle,
+.chargement-sceau path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chargement-cadran,
+.chargement-runes,
+.chargement-progression,
+.chargement-curseur,
+.chargement-onde {
+    transform-box: view-box;
+    transform-origin: center;
+}
+
+.chargement-cadran {
+    animation: chargement-rotation 80s linear infinite;
+}
+
+.chargement-trait {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.6;
+    opacity: 0.45;
+}
+
+/* 120 petites graduations */
+.chargement-graduations {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 3;
+    stroke-linecap: butt;
+    stroke-dasharray: 0.5 9.134;
+    opacity: 0.3;
+}
+
+/* 4 graduations principales */
+.chargement-reperes {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 8;
+    stroke-linecap: butt;
+    stroke-dasharray: 1.2 287.83;
+    opacity: 0.7;
+}
+
+.chargement-losange {
+    fill: var(--charg-rose);
+    stroke: none;
+    opacity: 0.8;
+}
+
+.chargement-runes {
+    animation: chargement-rotation 120s linear infinite reverse;
+}
+
+.chargement-runes text {
+    fill: var(--charg-rose);
+    stroke: none;
+    font-family: var(--charg-police-runes);
+    font-size: 13px;
+    opacity: 0.4;
+}
+
+.chargement-cercle-interieur {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.5;
+    stroke-dasharray: 1 4;
+    opacity: 0.35;
+}
+
+/* ---------- Progression ---------- */
+
+.chargement-piste {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.6;
+    opacity: 0.14;
+}
+
+.chargement-progression {
+    fill: none;
+    stroke: var(--charg-rose-pale);
+    stroke-width: 1.6;
+    stroke-dasharray: 1 1;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 3px var(--charg-rose));
+    transition: stroke-width 0.4s ease, filter 0.4s ease;
+}
+
+.chargement-curseur circle {
+    fill: var(--charg-rose-pale);
+    stroke: none;
+    filter: drop-shadow(0 0 4px var(--charg-rose));
+}
+
+.chargement-onde {
+    fill: none;
+    stroke: var(--charg-rose-pale);
+    stroke-width: 1;
+    opacity: 0;
+}
+
+/* ---------- Le sceptre ---------- */
+
+.chargement-piece path {
+    fill: none;
+    stroke-width: 1.3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--trace, 0));
+}
+
+/* L'ébène : trait plus discret */
+.chargement-manche path {
+    stroke: var(--charg-rose-pale);
+    opacity: 0.55;
+}
+
+/* L'or de la monture */
+.chargement-monture path {
+    stroke: var(--charg-rose);
+}
+
+/* L'améthyste */
+.chargement-pierre path {
+    stroke: var(--charg-rose-pale);
+    filter: drop-shadow(0 0 2px var(--charg-rose));
+}
+
+/* La pierre se remplit de lumière à mesure qu'elle se dessine */
+.chargement-pierre .chargement-lueur {
+    fill: url(#chargement-lumiere);
+    stroke: none;
+    stroke-dasharray: none;
+    filter: none;
+    opacity: calc(var(--trace, 0) * var(--trace, 0) * 0.45);
+    transition: opacity 0.5s ease;
+}
+
+.chargement-etincelle {
+    fill: #fff5f9;
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px var(--charg-rose));
+}
+
+/* ---------- Compteur et étapes ---------- */
+
+.chargement-compteur {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+    font-family: var(--charg-police-titre);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.chargement-compteur small {
+    font-size: 0.35em;
+    color: var(--charg-rose);
+}
+
+.chargement-etapes {
+    display: flex;
+    gap: clamp(1rem, 4vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.chargement-etapes li {
+    position: relative;
+    padding-bottom: 0.55rem;
+    opacity: 0.35;
+    transition: opacity 0.5s ease;
+}
+
+.chargement-etapes li.est-active {
+    opacity: 1;
+}
+
+/* Filet de progression sous chaque étape */
+.chargement-etapes li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--charg-rose);
+    transform: scaleX(var(--trace, 0));
+    transform-origin: left;
+}
+
+.chargement-numero {
+    margin-right: 0.5em;
+    font-family: var(--charg-police-titre);
+    font-style: italic;
+    text-transform: none;
+    color: var(--charg-rose);
+}
+
+.chargement-message {
+    min-height: 1.5em;
+    margin: 0;
+    font-family: var(--charg-police-titre);
+    font-style: italic;
+    opacity: 0.75;
+    animation: chargement-message 0.6s ease;
+}
+
+/* ---------- Fin 1 : éveil de la pierre ---------- */
+
+.chargement--eveil .chargement-pierre .chargement-lueur {
+    opacity: 1;
+}
+
+.chargement--eveil .chargement-pierre path {
+    filter: drop-shadow(0 0 6px var(--charg-rose));
+}
+
+.chargement--eveil .chargement-progression {
+    stroke-width: 2.4;
+    filter: drop-shadow(0 0 8px var(--charg-rose));
+}
+
+.chargement--eveil .chargement-etincelle {
+    animation: chargement-etincelle 0.9s ease-out forwards;
+}
+
+.chargement--eveil .chargement-onde {
+    animation: chargement-onde 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+/* ---------- Fin 2 : le sceau s'ouvre comme un iris ---------- */
+
+.chargement--sortie {
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--trou), #000 calc(var(--trou) + 80px));
+    mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--trou), #000 calc(var(--trou) + 80px));
+    animation: chargement-iris 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+.chargement--sortie .chargement-scene {
+    transform: scale(1.08);
+    opacity: 0;
+}
+
+/* ============================================================
+   Petit loader des changements de page (app/loading.jsx)
+   Sceau d'astrolabe gravé + comète + cristal en boucle — en rose
+   ============================================================ */
+
+.cr {
+    --cr-cycle: 3.6s;
+
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    color: var(--charg-rose);
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 45%, color-mix(in srgb, var(--charg-rose) 9%, transparent), transparent 70%),
+        radial-gradient(ellipse at 50% 45%, var(--charg-fond-clair) 0%, var(--charg-fond) 72%);
+
+    /* Petit délai : pas de flash si la page arrive très vite */
+    animation: cr-apparition 0.5s ease 0.15s both;
+}
+
+.cr-scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* ---------- Le sceau ---------- */
+
+.cr-sceau {
+    display: block;
+    width: clamp(240px, 30vw, 340px);
+    height: auto;
+    overflow: visible;
+}
+
+.cr-sceau circle,
+.cr-sceau path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cr-cadran,
+.cr-runes,
+.cr-comete {
+    transform-box: view-box;
+    transform-origin: center;
+}
+
+.cr-cadran {
+    animation: chargement-rotation 60s linear infinite;
+}
+
+.cr-trait {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.5;
+    opacity: 0.45;
+}
+
+/* 60 petites graduations */
+.cr-graduations {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 2.2;
+    stroke-linecap: butt;
+    stroke-dasharray: 0.4 8.606;
+    opacity: 0.35;
+}
+
+/* 4 graduations principales */
+.cr-reperes {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 5;
+    stroke-linecap: butt;
+    stroke-dasharray: 0.8 134.29;
+    opacity: 0.7;
+}
+
+.cr-losange {
+    fill: var(--charg-rose);
+    stroke: none;
+    opacity: 0.8;
+}
+
+.cr-runes {
+    animation: chargement-rotation 90s linear infinite reverse;
+}
+
+.cr-runes text {
+    fill: var(--charg-rose);
+    stroke: none;
+    font-family: var(--charg-police-runes);
+    font-size: 9px;
+    opacity: 0.45;
+}
+
+.cr-cercle-interieur {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.4;
+    stroke-dasharray: 1 3;
+    opacity: 0.4;
+}
+
+/* ---------- La comète ---------- */
+
+.cr-orbite {
+    fill: none;
+    stroke: var(--charg-rose);
+    stroke-width: 0.4;
+    opacity: 0.12;
+}
+
+.cr-comete {
+    fill: none;
+    stroke: var(--charg-rose-pale);
+    stroke-width: 1.4;
+    stroke-dasharray: 34 544;
+    filter: drop-shadow(0 0 2px var(--charg-rose));
+    animation: chargement-rotation 2.4s cubic-bezier(0.55, 0.1, 0.35, 0.9) infinite;
+}
+
+/* ---------- Le cristal ---------- */
+
+.cr-facette {
+    fill: none;
+    stroke: var(--charg-rose-pale);
+    stroke-width: 0.9;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: cr-trace var(--cr-cycle) cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+}
+
+.cr-facette--couronne {
+    stroke-width: 0.6;
+    animation-delay: 0.2s;
+}
+
+.cr-facette--interne {
+    stroke-width: 0.5;
+    opacity: 0.7;
+    animation-delay: 0.35s;
+}
+
+.cr-lueur {
+    fill: url(#cr-lumiere);
+    stroke: none;
+    opacity: 0;
+    animation: cr-lueur var(--cr-cycle) ease-in-out infinite both;
+}
+
+.cr-etincelle {
+    fill: #fff5f9;
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px var(--charg-rose));
+    animation: cr-etincelle var(--cr-cycle) ease-out infinite both;
+}
+
+/* ---------- Texte ---------- */
+
+.cr-message {
+    margin: 0;
+    font-family: var(--charg-police-titre);
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--charg-rose-pale);
+    opacity: 0.9;
+}
+
+.cr-points span {
+    animation: cr-point 1.4s ease-in-out infinite both;
+}
+
+.cr-points span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.cr-points span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+/* Filet décoratif : — ◆ — */
+.cr-ornement {
+    position: relative;
+    display: block;
+    width: 160px;
+    height: 8px;
+}
+
+.cr-ornement::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--charg-rose) 30%, transparent 46%, transparent 54%, var(--charg-rose) 70%, transparent);
+    opacity: 0.6;
+}
+
+.cr-ornement::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--charg-rose);
+    transform: translate(-50%, -50%) rotate(45deg);
+    opacity: 0.8;
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+
+@keyframes chargement-apparition {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes chargement-message {
+    from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+    to { opacity: 0.75; transform: none; filter: none; }
+}
+
+@keyframes chargement-rotation {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes chargement-etincelle {
+    0% { opacity: 0; transform: scale(0) rotate(0deg); }
+    40% { opacity: 1; transform: scale(1.4) rotate(45deg); }
+    100% { opacity: 0.9; transform: scale(1) rotate(90deg); }
+}
+
+@keyframes chargement-onde {
+    0% { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes chargement-iris {
+    from { --trou: 0px; }
+    to { --trou: 150vmax; }
+}
+
+@keyframes cr-apparition {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes cr-trace {
+    0% { stroke-dashoffset: 1; }
+    35% { stroke-dashoffset: 0; }
+    72% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -1; }
+}
+
+@keyframes cr-lueur {
+    0%, 28% { opacity: 0; }
+    50%, 66% { opacity: 0.85; }
+    88%, 100% { opacity: 0; }
+}
+
+@keyframes cr-etincelle {
+    0%, 44% { opacity: 0; transform: scale(0) rotate(0deg); }
+    54% { opacity: 1; transform: scale(1) rotate(45deg); }
+    70%, 100% { opacity: 0; transform: scale(0) rotate(90deg); }
+}
+
+@keyframes cr-point {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+}
+
+/* ============================================================
+   Accessibilité : mouvements réduits
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    /* Grand écran : pas de rotation, pas d'onde, pas d'iris → simple fondu */
+    .chargement-cadran,
+    .chargement-runes,
+    .chargement--eveil .chargement-etincelle,
+    .chargement--eveil .chargement-onde {
+        animation: none;
+    }
+
+    .chargement {
+        transition: opacity 1.1s ease;
+    }
+
+    .chargement--sortie {
+        animation: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+        opacity: 0;
+    }
+
+    .chargement--sortie .chargement-scene {
+        transform: none;
+    }
+
+    /* Petit loader : tout s'arrête, le cristal reste dessiné et respire doucement */
+    .cr-cadran,
+    .cr-runes,
+    .cr-comete,
+    .cr-etincelle {
+        animation: none;
+    }
+
+    .cr-facette {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .cr-lueur {
+        animation: cr-point 2.4s ease-in-out infinite both;
+    }
+}

@@ -9,11 +9,11 @@ import '@/css/chargement/chargement.css';
 
 
 // Les trois étapes reprennent la section « Savoir-faire » de la page À propos.
-// debut / fin = la plage de pourcentage pendant laquelle chaque partie du sceptre se dessine.
+// debut / fin = la plage de pourcentage pendant laquelle chaque pièce du sceptre se dessine.
 const ETAPES = [
-    { numero: '01', titre: 'Le bois', message: 'Tournage du bois ancien…', debut: 0, fin: 45 },
-    { numero: '02', titre: 'Le métal', message: 'Coulée du laiton doré…', debut: 35, fin: 75 },
-    { numero: '03', titre: 'La pierre', message: 'Éveil du cristal…', debut: 65, fin: 100 },
+    { numero: 'I', titre: 'Le manche', message: "Tournage de l'ébène…", debut: 0, fin: 45 },
+    { numero: 'II', titre: 'La monture', message: "Façonnage des pétales d'or…", debut: 35, fin: 75 },
+    { numero: 'III', titre: 'La pierre', message: "Éveil de l'améthyste…", debut: 65, fin: 100 },
 ];
 
 const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
@@ -35,8 +35,9 @@ function avancement(valeur, debut, fin) {
 }
 
 // Écran de chargement affiché au premier chargement du site (placé dans layout.jsx).
-// Il suit le chargement réel des modèles 3D (useProgress de drei), puis le cristal
-// s'illumine, éclate en lumière et dévoile la page.
+// Il suit le chargement réel des modèles 3D (useProgress de drei) : l'anneau se remplit,
+// le sceptre se dessine pièce par pièce, puis la pierre s'éveille et le sceau
+// s'ouvre comme un iris pour dévoiler la page.
 export default function EcranChargement() {
     const { active, progress, total } = useProgress();
 
@@ -45,11 +46,9 @@ export default function EcranChargement() {
     const [pageChargee, setPageChargee] = useState(false);
 
     const racineRef = useRef(null);
-    const canvasRef = useRef(null);
     const cristalRef = useRef(null);
     const cibleRef = useRef(0);
     const afficheRef = useRef(0);
-    const phaseRef = useRef('charge');
 
     // Cible du compteur : la progression des modèles 3D s'il y en a,
     // sinon 100 % une fois la page chargée (pour les pages sans 3D).
@@ -118,10 +117,8 @@ export default function EcranChargement() {
 
     // Enchaînement des phases de fin
     useEffect(() => {
-        phaseRef.current = phase;
-
         if (phase === 'eveil') {
-            // Position du cristal à l'écran, pour centrer l'éclair dessus
+            // Position de la pierre à l'écran : l'iris s'ouvrira depuis ce point
             const r = cristalRef.current?.getBoundingClientRect();
             if (r && racineRef.current) {
                 racineRef.current.style.setProperty('--cx', `${r.left + r.width / 2}px`);
@@ -140,145 +137,10 @@ export default function EcranChargement() {
         return undefined;
     }, [phase]);
 
-    // Particules : des étincelles spiralent vers le cristal, puis explosent à l'éveil
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return undefined;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
-        const ctx = canvas.getContext('2d');
-        const styles = getComputedStyle(racineRef.current);
-        const couleurs = [
-            styles.getPropertyValue('--charg-or').trim() || '#d9b25f',
-            styles.getPropertyValue('--charg-cristal').trim() || '#8fd3ff',
-            styles.getPropertyValue('--charg-violet').trim() || '#9b7bff',
-        ];
-
-        let largeur = 0;
-        let hauteur = 0;
-        let id;
-        let explosee = false;
-        const particules = [];
-
-        const redimensionner = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            largeur = window.innerWidth;
-            hauteur = window.innerHeight;
-            canvas.width = largeur * dpr;
-            canvas.height = hauteur * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        redimensionner();
-        window.addEventListener('resize', redimensionner);
-
-        const centreCristal = () => {
-            const r = cristalRef.current?.getBoundingClientRect();
-            return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: largeur / 2, y: hauteur / 2 };
-        };
-
-        const couleurAuHasard = () => couleurs[Math.floor(Math.random() * couleurs.length)];
-
-        const creerAspiree = () => ({
-            type: 'aspiree',
-            angle: Math.random() * Math.PI * 2,
-            distance: Math.max(largeur, hauteur) * (0.4 + Math.random() * 0.45),
-            vitesse: 0.008 + Math.random() * 0.012,
-            rotation: (Math.random() < 0.5 ? -1 : 1) * (0.008 + Math.random() * 0.02),
-            taille: 0.6 + Math.random() * 1.8,
-            couleur: couleurAuHasard(),
-        });
-
-        const creerEclat = (c) => {
-            const angle = Math.random() * Math.PI * 2;
-            const v = 3 + Math.random() * 12;
-            return {
-                type: 'eclat',
-                x: c.x,
-                y: c.y,
-                vx: Math.cos(angle) * v,
-                vy: Math.sin(angle) * v,
-                vie: 1,
-                taille: 0.8 + Math.random() * 2.4,
-                couleur: couleurAuHasard(),
-            };
-        };
-
-        const boucle = () => {
-            const c = centreCristal();
-            const p = afficheRef.current / 100;
-            const phaseActuelle = phaseRef.current;
-
-            // Traînées : on efface partiellement l'image précédente
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-            ctx.fillRect(0, 0, largeur, hauteur);
-            ctx.globalCompositeOperation = 'lighter';
-
-            // De plus en plus d'étincelles à mesure que le chargement avance
-            if (phaseActuelle === 'charge') {
-                const nombre = 1 + Math.floor(p * 4);
-                for (let i = 0; i < nombre; i += 1) particules.push(creerAspiree());
-            }
-            if (phaseActuelle === 'eveil' && !explosee) {
-                explosee = true;
-                for (let i = 0; i < 220; i += 1) particules.push(creerEclat(c));
-            }
-
-            for (let i = particules.length - 1; i >= 0; i -= 1) {
-                const part = particules[i];
-                let x;
-                let y;
-                let alpha;
-
-                if (part.type === 'aspiree') {
-                    // À l'éveil, les étincelles restantes sont absorbées d'un coup
-                    const acceleration = phaseActuelle === 'charge' ? 1 + p * 1.5 : 6;
-                    part.distance *= 1 - part.vitesse * acceleration;
-                    part.angle += part.rotation * (1 + p);
-                    x = c.x + Math.cos(part.angle) * part.distance;
-                    y = c.y + Math.sin(part.angle) * part.distance * 0.85;
-                    alpha = Math.min(1, 40 / part.distance + 0.15);
-                    if (part.distance < 5) {
-                        particules.splice(i, 1);
-                        continue;
-                    }
-                } else {
-                    part.x += part.vx;
-                    part.y += part.vy;
-                    part.vx *= 0.955;
-                    part.vy *= 0.955;
-                    part.vie -= 0.014;
-                    x = part.x;
-                    y = part.y;
-                    alpha = Math.max(0, part.vie);
-                    if (part.vie <= 0) {
-                        particules.splice(i, 1);
-                        continue;
-                    }
-                }
-
-                ctx.globalAlpha = alpha;
-                ctx.fillStyle = part.couleur;
-                ctx.beginPath();
-                ctx.arc(x, y, part.taille, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.globalAlpha = 1;
-
-            id = requestAnimationFrame(boucle);
-        };
-        id = requestAnimationFrame(boucle);
-
-        return () => {
-            cancelAnimationFrame(id);
-            window.removeEventListener('resize', redimensionner);
-        };
-    }, []);
-
     if (termine) return null;
 
-    const traceBois = avancement(affiche, ETAPES[0].debut, ETAPES[0].fin);
-    const traceMetal = avancement(affiche, ETAPES[1].debut, ETAPES[1].fin);
+    const traceManche = avancement(affiche, ETAPES[0].debut, ETAPES[0].fin);
+    const traceMonture = avancement(affiche, ETAPES[1].debut, ETAPES[1].fin);
     const tracePierre = avancement(affiche, ETAPES[2].debut, ETAPES[2].fin);
 
     const etapeEnCours = [...ETAPES].reverse().find((e) => affiche >= e.debut) ?? ETAPES[0];
@@ -288,35 +150,67 @@ export default function EcranChargement() {
         <div
             ref={racineRef}
             className={`chargement chargement--${phase}`}
-            style={{ '--avance': affiche / 100 }}
             role="status"
             aria-live="polite"
             aria-label={`Chargement de Magistick : ${Math.floor(affiche)} %`}
         >
-            <canvas ref={canvasRef} className="chargement-particules" aria-hidden="true" />
-
             <div className="chargement-scene">
                 <p className="chargement-surtitre">Maison Magistick</p>
 
-                <div className="chargement-sceptre" aria-hidden="true">
-                    <div className="chargement-halo" />
+                <svg className="chargement-sceau" viewBox="0 0 400 400" aria-hidden="true">
+                    <defs>
+                        <path
+                            id="chargement-chemin-runes"
+                            d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"
+                        />
+                        <radialGradient id="chargement-lumiere" cx="50%" cy="40%" r="62%">
+                            <stop offset="0%" style={{ stopColor: '#fff5f9', stopOpacity: 0.95 }} />
+                            <stop offset="40%" style={{ stopColor: 'var(--charg-rose)', stopOpacity: 0.6 }} />
+                            <stop offset="100%" style={{ stopColor: 'var(--charg-rose)', stopOpacity: 0 }} />
+                        </radialGradient>
+                    </defs>
 
-                    <svg className="chargement-runes" viewBox="0 0 300 300">
-                        <defs>
-                            <path
-                                id="chargement-cercle-runes"
-                                d="M150,150 m-125,0 a125,125 0 1,1 250,0 a125,125 0 1,1 -250,0"
-                            />
-                        </defs>
-                        <circle className="chargement-runes-cercle" cx="150" cy="150" r="108" />
+                    {/* Cadran gradué, tourne très lentement */}
+                    <g className="chargement-cadran">
+                        <circle className="chargement-trait" cx="200" cy="200" r="190" />
+                        <circle className="chargement-graduations" cx="200" cy="200" r="184" />
+                        <circle className="chargement-reperes" cx="200" cy="200" r="184" />
+                        <path className="chargement-losange" d="M200 2 L204 8 L200 14 L196 8 Z" />
+                        <path className="chargement-losange" d="M398 200 L392 204 L386 200 L392 196 Z" />
+                        <path className="chargement-losange" d="M200 398 L196 392 L200 386 L204 392 Z" />
+                        <path className="chargement-losange" d="M2 200 L8 196 L14 200 L8 204 Z" />
+                    </g>
+
+                    {/* Anneau de runes, tourne en sens inverse */}
+                    <g className="chargement-runes">
                         <text>
-                            <textPath href="#chargement-cercle-runes">{RUNES + RUNES}</textPath>
+                            <textPath href="#chargement-chemin-runes" textLength="930" lengthAdjust="spacing">
+                                {RUNES + RUNES}
+                            </textPath>
                         </text>
-                    </svg>
+                    </g>
 
-                    <svg className="chargement-dessin" viewBox="0 0 120 400">
-                        {/* 01 — Le bois : le manche */}
-                        <g className="chargement-bois" style={{ '--trace': traceBois }}>
+                    <circle className="chargement-cercle-interieur" cx="200" cy="200" r="136" />
+
+                    {/* Progression : l'arc fait le tour de l'anneau */}
+                    <circle className="chargement-piste" cx="200" cy="200" r="170" />
+                    <circle
+                        className="chargement-progression"
+                        cx="200"
+                        cy="200"
+                        r="170"
+                        pathLength="1"
+                        style={{ strokeDashoffset: 1 - affiche / 100 }}
+                    />
+                    <g className="chargement-curseur" style={{ transform: `rotate(${affiche * 3.6}deg)` }}>
+                        <circle cx="200" cy="30" r="3.2" />
+                    </g>
+                    <circle className="chargement-onde" cx="200" cy="200" r="170" />
+
+                    {/* Le sceptre, centré dans le sceau */}
+                    <g transform="translate(146 20) scale(0.9)">
+                        {/* I — Le manche (ébène) */}
+                        <g className="chargement-piece chargement-manche" style={{ '--trace': traceManche }}>
                             <path pathLength="1" d="M50 146 C47 220, 54 290, 52 352" />
                             <path pathLength="1" d="M70 146 C73 220, 66 290, 68 352" />
                             <path pathLength="1" d="M52 190 C57 185, 63 195, 69 189" />
@@ -324,8 +218,8 @@ export default function EcranChargement() {
                             <path pathLength="1" d="M52 305 C56 300, 62 310, 67 304" />
                         </g>
 
-                        {/* 02 — Le métal : bagues, griffes et embout */}
-                        <g className="chargement-metal" style={{ '--trace': traceMetal }}>
+                        {/* II — La monture (pétales d'or, bagues, embout) */}
+                        <g className="chargement-piece chargement-monture" style={{ '--trace': traceMonture }}>
                             <path pathLength="1" d="M47 126 H73 Q76 126 76 129 V133 Q76 136 73 136 H47 Q44 136 44 133 V129 Q44 126 47 126 Z" />
                             <path pathLength="1" d="M50 140 H70 Q72 140 72 142 V144 Q72 146 70 146 H50 Q48 146 48 144 V142 Q48 140 50 140 Z" />
                             <path pathLength="1" d="M60 126 C36 120, 30 90, 42 64" />
@@ -335,20 +229,21 @@ export default function EcranChargement() {
                             <path pathLength="1" d="M54 360 L60 386 L66 360" />
                         </g>
 
-                        {/* 03 — La pierre : le cristal */}
-                        <g className="chargement-pierre" style={{ '--trace': tracePierre }}>
-                            <path
-                                ref={cristalRef}
-                                className="chargement-cristal"
-                                pathLength="1"
-                                d="M60 18 L80 58 L60 112 L40 58 Z"
-                            />
+                        {/* III — La pierre (améthyste) */}
+                        <g className="chargement-piece chargement-pierre" style={{ '--trace': tracePierre }}>
+                            <path className="chargement-lueur" d="M60 18 L80 58 L60 112 L40 58 Z" />
+                            <path ref={cristalRef} pathLength="1" d="M60 18 L80 58 L60 112 L40 58 Z" />
                             <path pathLength="1" d="M40 58 L80 58" />
-                            <path pathLength="1" d="M60 18 L60 112" />
                             <path pathLength="1" d="M60 18 L50 58 L60 112 M60 18 L70 58 L60 112" />
                         </g>
-                    </svg>
-                </div>
+                    </g>
+
+                    {/* Étincelle à la pointe de la pierre, au moment de l'éveil */}
+                    <path
+                        className="chargement-etincelle"
+                        d="M200 22 L201.8 34.2 L214 36 L201.8 37.8 L200 50 L198.2 37.8 L186 36 L198.2 34.2 Z"
+                    />
+                </svg>
 
                 <div className="chargement-compteur">
                     <span>{Math.floor(affiche)}</span>
@@ -373,8 +268,6 @@ export default function EcranChargement() {
 
                 <p className="chargement-message" key={message}>{message}</p>
             </div>
-
-            <div className="chargement-eclair" aria-hidden="true" />
         </div>
     );
 }
