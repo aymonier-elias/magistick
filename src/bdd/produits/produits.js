@@ -131,6 +131,15 @@ const listerAttributs = unstable_cache(async () => {
   );
 }, ['attributs-produits'], CACHE_CATALOGUE);
 
+// Ordre d'affichage des catégories (niveaux de puissance, du plus faible au plus fort).
+// Une catégorie absente de la liste s'affiche à la fin, par ordre alphabétique.
+const ORDRE_CATEGORIES = ['Apprenti', 'Adepte', 'Maître', 'Archimage'];
+
+const rangCategorie = (nom) => {
+  const rang = ORDRE_CATEGORIES.indexOf(nom);
+  return rang === -1 ? ORDRE_CATEGORIES.length : rang;
+};
+
 // Options des menus de filtres, calculées selon les AUTRES filtres choisis :
 // si « Eau » est choisi, seules les catégories contenant de l'eau sont proposées, et inversement.
 // Chaque menu ignore son propre filtre, pour qu'on puisse changer de choix.
@@ -182,7 +191,9 @@ export async function getFiltresDisponibles(filtres = {}) {
 
     const termeChoisi = idPositif(filtres.attribut?.terme);
     return {
-      categories: [...categories.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')),
+      categories: [...categories.values()].sort(
+        (a, b) => rangCategorie(a.nom) - rangCategorie(b.nom) || a.nom.localeCompare(b.nom, 'fr')
+      ),
       attributs: attributs.map((a) => ({
         slug: a.slug,
         nom: a.nom,
