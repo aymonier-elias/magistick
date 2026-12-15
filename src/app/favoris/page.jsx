@@ -4,6 +4,8 @@ import Link from "next/link";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
 
+import { getFavoris } from "@/bdd/favoris/favoris";
+
 // Composants
 import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
 import ProduitCard from "@/components/catalogue/ProduitCard";
@@ -20,6 +22,8 @@ export default async function favoris() {
     const utilisateur = await getUtilisateurConnecte();
 
     const nbFavoris = favorisDetailed.favoris_count;
+
+    console.log(favorisDetailed)
 
     return (
         <div className="favoris-page">

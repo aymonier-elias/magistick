@@ -1,5 +1,8 @@
 // Composants
-import NavLinks from "./NavLinks"; // Utilisation temporaire
+import FooterLinks from "./FooterLinks";
+
+// Style
+import "@/css/global/footer.css";
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
@@ -12,7 +15,7 @@ const LIENS = [
 export default function Footer() {
     return (
         <footer>
-             <NavLinks liens={LIENS} /> {/* Utilisation temporaire de navlinks pour simplifier */}
+             <FooterLinks liens={LIENS} /> {/* Utilisation temporaire de navlinks pour simplifier */}
         </footer>
     );
 }
