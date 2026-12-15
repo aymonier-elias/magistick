@@ -2,7 +2,7 @@
 import FooterLinks from "./FooterLinks";
 
 // Style
-import styles from "@/css/global/header.module.css";
+import "@/css/global/footer.css";
 
 // Liens de navigation (href "#" : pages pas encore créées)
 const LIENS = [
