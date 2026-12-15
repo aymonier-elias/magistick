@@ -44,8 +44,6 @@ export default async function Commande() {
         ? panier.billing_address
         : user ? (await getClientById(user.id).catch(() => null))?.billing ?? {} : {};
 
-    console.log(articles)
-
     return (
         <div className="commande-page">
             <EtapesPanier etapeActive={2} />
@@ -65,91 +63,23 @@ export default async function Commande() {
                     </div>
 
                     {/* Colonne de droite : Récapitulatif */}
-                    <aside className="recapPanier aura-bordure">
-                        <h2>Récapitulatif</h2>
-
-                        {/* Liste des articles du panier */}
-                        {articles.length > 0 && (
-                            <ul className="recap-articles">
-                                {articles.map((item) => {
-                                    const image = item.images?.[0]?.src;
-
-                                    return (
-                                        <li key={item.key || item.id} className="recap-article">
-                                            <div className="recap-article-visuel">
-                                                {image ? (
-                                                    <img src={image} alt={item.name} />
-                                                ) : (
-                                                    <span className="recap-article-placeholder" />
-                                                )}
-                                            </div>
-                                            <div className="recap-article-infos">
-                                                <p className="recap-article-nom">{item.name}</p>
-                                                <span className="recap-article-qte">
-                                                    Quantité :  {item.quantity}
-                                                </span>
-                                            </div>
-                                            <p className="recap-article-prix">{item.montant}</p>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
+                    <RecapPanier panier={panier}>
+                        {user ? (
+                            <button
+                                type="submit"
+                                form="form-commande"
+                                className="commande-bouton-principal"
+                            >
+                                Continuer vers le paiement
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </button>
+                        ) : (
+                            <Link href="/connexion" className="commande-bouton-principal">
+                                Se connecter
+                                <ArrowRight size={16} aria-hidden="true" />
+                            </Link>
                         )}
-
-                        <div className="recap-lignes">
-                            <div className="recapTexte">
-                                <p>
-                                    Sous-total ({panier.items_count}{" "}
-                                    {panier.items_count > 1 ? "articles" : "article"})
-                                </p>
-                                <p className="recap-valeur">{montants.sousTotal}</p>
-                            </div>
-
-                            {coupons.length > 0 && (
-                                <div className="reduction">
-                                    <div className="recapTexte">
-                                        <p>Coupons actifs</p>
-                                        <p className="recap-reduction-valeur">- {montants.reduction}</p>
-                                    </div>
-                                    <ul className="coupons">
-                                        {coupons.map((coupon) => (
-                                            <li key={coupon.code}>
-                                                <Coupons coupon={coupon} />
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-
-                            <div className="livrason recapTexte">
-                                <p>Livraison</p>
-                                <p className="recap-livraison-valeur">{montants.livraison}</p>
-                            </div>
-                        </div>
-
-                        <div className="recap-total">
-                            <span>Total TTC : </span>
-                            <strong>{montants.total}</strong>
-                        </div>
-
-                        <RecapPanier panier={panier}>
-                            {user ? (
-                                <button
-                                    type="submit"
-                                    form="form-commande"
-                                    className="commande-bouton-principal"
-                                >
-                                    Continuer vers le paiement
-                                    <ArrowRight size={16} aria-hidden="true" />
-                                </button>
-                            ) : (
-                                <Link href="/connexion" className="commande-bouton-principal">
-                                    Se connecter
-                                    <ArrowRight size={16} aria-hidden="true" />
-                                </Link>
-                            )}
-                        </RecapPanier>
-                    </aside>
+                    </RecapPanier>
                 </div>
             </div>
         </div>
