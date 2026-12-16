@@ -10,638 +10,6 @@
 .cr {
     --charg-fond: #07060d;
     --charg-fond-clair: #1a1430;
-    --charg-or: #d9b25f;
-    --charg-or-pale: #f1dfae;
-    --charg-bois: #b98a5e;
-    --charg-cristal: #8fd3ff;
-    --charg-violet: #9b7bff;
-    --charg-texte: #efe9dc;
-    --charg-police-titre: inherit;
-    --charg-police-texte: inherit;
-    --charg-police-runes: 'Segoe UI Historic', 'Noto Sans Runic', serif;
-
-    /* Rose du site : à remplacer par la couleur du bouton rose (propos.css) */
-    --charg-rose: #f2a7c6;
-    --charg-rose-pale: #ffdcea;
-}
-
-.chargement {
-    --cx: 50vw;
-    --cy: 40vh;
-
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    color: var(--charg-texte);
-    font-family: var(--charg-police-texte);
-    background: radial-gradient(ellipse at 50% 35%, var(--charg-fond-clair) 0%, var(--charg-fond) 65%);
-    transition: opacity 1.1s ease, filter 1.1s ease;
-}
-
-.chargement-particules {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-/* ---------- Mise en page ---------- */
-
-.chargement-scene {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.1rem;
-    text-align: center;
-    transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1);
-}
-
-.chargement-surtitre {
-    margin: 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: var(--charg-or);
-    opacity: 0;
-    animation: chargement-apparition 1.2s 0.2s ease forwards;
-}
-
-/* ---------- Le sceptre ---------- */
-
-.chargement-sceptre {
-    position: relative;
-    height: min(44vh, 360px);
-    aspect-ratio: 120 / 400;
-}
-
-.chargement-dessin {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-}
-
-.chargement-dessin path {
-    fill: none;
-    stroke: var(--charg-or);
-    stroke-width: 1.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - var(--trace, 0));
-    filter: drop-shadow(0 0 3px var(--charg-or));
-}
-
-.chargement-bois path {
-    stroke: var(--charg-bois);
-    filter: drop-shadow(0 0 2px var(--charg-bois));
-}
-
-.chargement-pierre path {
-    stroke: var(--charg-cristal);
-    filter: drop-shadow(0 0 5px var(--charg-cristal));
-}
-
-/* Le cristal se remplit de lumière à mesure qu'il se dessine */
-.chargement-pierre .chargement-cristal {
-    fill: var(--charg-cristal);
-    fill-opacity: calc(var(--trace, 0) * var(--trace, 0) * 0.3);
-    transition: fill-opacity 0.4s ease;
-}
-
-/* Halo derrière le cristal (centré sur la pierre : 65/400 = 16.25 %) */
-.chargement-halo {
-    position: absolute;
-    left: 50%;
-    top: 16.25%;
-    width: 160%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, var(--charg-cristal) 0%, var(--charg-violet) 30%, transparent 65%);
-    opacity: calc(0.08 + var(--avance, 0) * 0.4);
-    filter: blur(14px);
-    mix-blend-mode: screen;
-    animation: chargement-pulsation 2.4s ease-in-out infinite;
-    pointer-events: none;
-}
-
-/* Anneau de runes qui tourne autour de la pierre */
-.chargement-runes {
-    position: absolute;
-    left: 50%;
-    top: 16.25%;
-    width: 240%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    opacity: calc(0.15 + var(--avance, 0) * 0.65);
-    overflow: visible;
-    pointer-events: none;
-}
-
-.chargement-runes text {
-    fill: var(--charg-or);
-    font-family: var(--charg-police-runes);
-    font-size: 15px;
-    letter-spacing: 6px;
-}
-
-.chargement-runes,
-.chargement-runes-cercle {
-    transform-origin: 50% 50%;
-}
-
-.chargement-runes text {
-    transform-origin: 150px 150px;
-    animation: chargement-rotation 28s linear infinite;
-}
-
-.chargement-runes-cercle {
-    fill: none;
-    stroke: var(--charg-or);
-    stroke-width: 0.6;
-    stroke-dasharray: 2 7;
-    opacity: 0.6;
-    transform-origin: 150px 150px;
-    animation: chargement-rotation 18s linear infinite reverse;
-}
-
-/* ---------- Compteur et étapes ---------- */
-
-.chargement-compteur {
-    display: flex;
-    align-items: baseline;
-    gap: 0.2rem;
-    font-family: var(--charg-police-titre);
-    font-size: clamp(2.6rem, 6vw, 4.5rem);
-    font-weight: 300;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-}
-
-.chargement-compteur small {
-    font-size: 0.35em;
-    color: var(--charg-or);
-}
-
-.chargement-etapes {
-    display: flex;
-    gap: clamp(1rem, 4vw, 2.5rem);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.chargement-etapes li {
-    position: relative;
-    padding-bottom: 0.5rem;
-    opacity: 0.3;
-    transition: opacity 0.5s ease;
-}
-
-.chargement-etapes li.est-active {
-    opacity: 1;
-}
-
-/* Barre de progression sous chaque étape */
-.chargement-etapes li::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--charg-or);
-    transform: scaleX(var(--trace, 0));
-    transform-origin: left;
-    box-shadow: 0 0 6px var(--charg-or);
-}
-
-.chargement-numero {
-    margin-right: 0.45em;
-    color: var(--charg-or);
-}
-
-.chargement-message {
-    min-height: 1.5em;
-    margin: 0;
-    font-style: italic;
-    opacity: 0.75;
-    animation: chargement-message 0.6s ease;
-}
-
-/* ---------- Fin : éveil du cristal puis sortie ---------- */
-
-.chargement-eclair {
-    position: fixed;
-    left: var(--cx);
-    top: var(--cy);
-    width: 24px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0);
-    background: radial-gradient(circle, #fff 0%, var(--charg-cristal) 35%, var(--charg-violet) 60%, transparent 72%);
-    pointer-events: none;
-}
-
-.chargement--eveil .chargement-cristal {
-    fill-opacity: 0.95;
-}
-
-.chargement--eveil .chargement-pierre path {
-    filter: drop-shadow(0 0 14px var(--charg-cristal)) drop-shadow(0 0 30px var(--charg-violet));
-}
-
-.chargement--eveil .chargement-scene {
-    animation: chargement-tremblement 0.5s ease-in-out;
-}
-
-.chargement--eveil .chargement-eclair {
-    animation: chargement-eclair 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.35s forwards;
-}
-
-.chargement--eveil .chargement-runes text,
-.chargement--eveil .chargement-runes-cercle {
-    animation-duration: 1.5s;
-}
-
-.chargement--sortie {
-    opacity: 0;
-    filter: blur(10px);
-    pointer-events: none;
-}
-
-.chargement--sortie .chargement-scene {
-    transform: scale(1.2) translateY(-3vh);
-}
-
-.chargement--sortie .chargement-eclair {
-    transform: translate(-50%, -50%) scale(180);
-}
-
-/* ============================================================
-   Petit loader des changements de page (app/loading.jsx)
-   Sceau d'astrolabe gravé + comète + cristal en boucle — en rose
-   ============================================================ */
-
-.cr {
-    --cr-cycle: 3.6s;
-
-    /* La lumière du cristal (dégradé dans loading.jsx) passe en rose,
-       uniquement dans le petit loader */
-    --charg-cristal: var(--charg-rose);
-
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    color: var(--charg-rose);
-    background:
-        radial-gradient(ellipse 60% 50% at 50% 45%, color-mix(in srgb, var(--charg-rose) 9%, transparent), transparent 70%),
-        radial-gradient(ellipse at 50% 45%, var(--charg-fond-clair) 0%, var(--charg-fond) 72%);
-
-    /* Petit délai : pas de flash si la page arrive très vite */
-    animation: cr-apparition 0.5s ease 0.15s both;
-}
-
-/* Grain léger, effet papier / gravure */
-.cr::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.cr-scene {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-}
-
-/* ---------- Le sceau ---------- */
-
-.cr-sceau {
-    display: block;
-    width: clamp(240px, 30vw, 340px);
-    height: auto;
-    overflow: visible;
-}
-
-.cr-sceau circle,
-.cr-sceau path {
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.cr-cadran,
-.cr-runes,
-.cr-comete {
-    transform-box: view-box;
-    transform-origin: center;
-}
-
-.cr-cadran {
-    animation: chargement-rotation 60s linear infinite;
-}
-
-.cr-trait {
-    fill: none;
-    stroke: var(--charg-rose);
-    stroke-width: 0.5;
-    opacity: 0.45;
-}
-
-/* 60 petites graduations */
-.cr-graduations {
-    fill: none;
-    stroke: var(--charg-rose);
-    stroke-width: 2.2;
-    stroke-linecap: butt;
-    stroke-dasharray: 0.4 8.606;
-    opacity: 0.35;
-}
-
-/* 4 graduations principales */
-.cr-reperes {
-    fill: none;
-    stroke: var(--charg-rose);
-    stroke-width: 5;
-    stroke-linecap: butt;
-    stroke-dasharray: 0.8 134.29;
-    opacity: 0.7;
-}
-
-.cr-losange {
-    fill: var(--charg-rose);
-    stroke: none;
-    opacity: 0.8;
-}
-
-.cr-runes {
-    animation: chargement-rotation 90s linear infinite reverse;
-}
-
-.cr-runes text {
-    fill: var(--charg-rose);
-    stroke: none;
-    font-family: var(--charg-police-runes);
-    font-size: 9px;
-    opacity: 0.45;
-}
-
-.cr-cercle-interieur {
-    fill: none;
-    stroke: var(--charg-rose);
-    stroke-width: 0.4;
-    stroke-dasharray: 1 3;
-    opacity: 0.4;
-}
-
-/* ---------- La comète ---------- */
-
-.cr-orbite {
-    fill: none;
-    stroke: var(--charg-rose);
-    stroke-width: 0.4;
-    opacity: 0.12;
-}
-
-.cr-comete {
-    fill: none;
-    stroke: var(--charg-rose-pale);
-    stroke-width: 1.4;
-    stroke-dasharray: 34 544;
-    filter: drop-shadow(0 0 2px var(--charg-rose));
-    animation: chargement-rotation 2.4s cubic-bezier(0.55, 0.1, 0.35, 0.9) infinite;
-}
-
-/* ---------- Le cristal ---------- */
-
-.cr-facette {
-    fill: none;
-    stroke: var(--charg-rose-pale);
-    stroke-width: 0.9;
-    stroke-dasharray: 1 1;
-    stroke-dashoffset: 1;
-    animation: cr-trace var(--cr-cycle) cubic-bezier(0.65, 0, 0.35, 1) infinite both;
-}
-
-.cr-facette--couronne {
-    stroke-width: 0.6;
-    animation-delay: 0.2s;
-}
-
-.cr-facette--interne {
-    stroke-width: 0.5;
-    opacity: 0.7;
-    animation-delay: 0.35s;
-}
-
-.cr-lueur {
-    fill: url(#cr-lumiere);
-    stroke: none;
-    opacity: 0;
-    animation: cr-lueur var(--cr-cycle) ease-in-out infinite both;
-}
-
-.cr-etincelle {
-    fill: #fff5f9;
-    stroke: none;
-    transform-box: fill-box;
-    transform-origin: center;
-    opacity: 0;
-    filter: drop-shadow(0 0 3px var(--charg-rose));
-    animation: cr-etincelle var(--cr-cycle) ease-out infinite both;
-}
-
-/* ---------- Texte ---------- */
-
-.cr-message {
-    margin: 0;
-    font-family: var(--charg-police-titre);
-    font-size: 0.95rem;
-    font-weight: 400;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    color: var(--charg-rose-pale);
-    opacity: 0.9;
-}
-
-.cr-points span {
-    animation: cr-point 1.4s ease-in-out infinite both;
-}
-
-.cr-points span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.cr-points span:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-/* Filet décoratif : — ◆ — */
-.cr-ornement {
-    position: relative;
-    display: block;
-    width: 160px;
-    height: 8px;
-}
-
-.cr-ornement::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--charg-rose) 30%, transparent 46%, transparent 54%, var(--charg-rose) 70%, transparent);
-    opacity: 0.6;
-}
-
-.cr-ornement::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 6px;
-    height: 6px;
-    border: 1px solid var(--charg-rose);
-    transform: translate(-50%, -50%) rotate(45deg);
-    opacity: 0.8;
-}
-
-/* ---------- Animations ---------- */
-
-@keyframes chargement-apparition {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-}
-
-@keyframes chargement-message {
-    from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
-    to { opacity: 0.75; transform: none; filter: none; }
-}
-
-@keyframes chargement-pulsation {
-    0%, 100% { transform: translate(-50%, -50%) scale(0.92); }
-    50% { transform: translate(-50%, -50%) scale(1.08); }
-}
-
-@keyframes chargement-rotation {
-    to { transform: rotate(360deg); }
-}
-
-@keyframes chargement-tremblement {
-    0%, 100% { transform: none; }
-    20% { transform: translate(-2px, 1px); }
-    40% { transform: translate(2px, -1px); }
-    60% { transform: translate(-1px, -1px); }
-    80% { transform: translate(1px, 1px); }
-}
-
-@keyframes chargement-eclair {
-    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(180); opacity: 1; }
-}
-
-@keyframes cr-apparition {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes cr-trace {
-    0% { stroke-dashoffset: 1; }
-    35% { stroke-dashoffset: 0; }
-    72% { stroke-dashoffset: 0; }
-    100% { stroke-dashoffset: -1; }
-}
-
-@keyframes cr-lueur {
-    0%, 28% { opacity: 0; }
-    50%, 66% { opacity: 0.85; }
-    88%, 100% { opacity: 0; }
-}
-
-@keyframes cr-etincelle {
-    0%, 44% { opacity: 0; transform: scale(0) rotate(0deg); }
-    54% { opacity: 1; transform: scale(1) rotate(45deg); }
-    70%, 100% { opacity: 0; transform: scale(0) rotate(90deg); }
-}
-
-@keyframes cr-point {
-    0%, 100% { opacity: 0.15; }
-    50% { opacity: 1; }
-}
-
-/* ---------- Accessibilité : mouvements réduits ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-    .chargement-halo,
-    .chargement-runes text,
-    .chargement-runes-cercle,
-    .chargement--eveil .chargement-scene {
-        animation: none;
-    }
-
-    /* Pas d'éclair ni de zoom : simple fondu */
-    .chargement--eveil .chargement-eclair {
-        animation: none;
-    }
-
-    .chargement--sortie .chargement-eclair {
-        transform: translate(-50%, -50%) scale(0);
-    }
-
-    .chargement--sortie .chargement-scene {
-        transform: none;
-    }
-
-    /* Petit loader : tout s'arrête, le cristal reste dessiné et respire doucement */
-    .cr-cadran,
-    .cr-runes,
-    .cr-comete,
-    .cr-etincelle {
-        animation: none;
-    }
-
-    .cr-facette {
-        animation: none;
-        stroke-dashoffset: 0;
-    }
-
-    .cr-lueur {
-        animation: cr-point 2.4s ease-in-out infinite both;
-    }
-}
-
-
-/* ============================================================
-   Écrans de chargement Magistick
-   - .chargement : grand écran du premier chargement (EcranChargement.jsx)
-   - .cr         : petit loader des changements de page (app/loading.jsx)
-   Remplacez les variables ci-dessous par celles de propos.css
-   pour que les loaders collent exactement à la DA du Figma.
-   ============================================================ */
-
-.chargement,
-.cr {
-    --charg-fond: #07060d;
-    --charg-fond-clair: #1a1430;
     --charg-texte: #efe9dc;
     --charg-police-titre: inherit;
     --charg-police-texte: inherit;
@@ -671,16 +39,25 @@
    Grand écran de chargement (EcranChargement.jsx)
    ============================================================ */
 
-/* Rayon de l'iris de sortie (animable grâce à @property) */
+/* Rayon de l'iris de sortie */
 @property --trou {
     syntax: '<length>';
     inherits: false;
     initial-value: 0px;
 }
 
+/* Angle du balayage d'ouverture */
+@property --balayage {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
 .chargement {
     --cx: 50vw;
     --cy: 30vh;
+    --incl-x: 0deg;
+    --incl-y: 0deg;
 
     position: fixed;
     inset: 0;
@@ -695,6 +72,114 @@
         radial-gradient(ellipse at 50% 40%, var(--charg-fond-clair) 0%, var(--charg-fond) 68%);
 }
 
+/* ---------- Cadre de gravure ---------- */
+
+.chargement-cadre {
+    position: absolute;
+    inset: clamp(14px, 3vw, 32px);
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+/* Les quatre coins ornés */
+.chargement-coin {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-top: 1px solid color-mix(in srgb, var(--charg-rose) 60%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--charg-rose) 60%, transparent);
+    transform-origin: top left;
+    animation: chargement-coin 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+
+/* Petit losange à l'angle */
+.chargement-coin::before {
+    content: '';
+    position: absolute;
+    top: -3.5px;
+    left: -3.5px;
+    width: 6px;
+    height: 6px;
+    background: var(--charg-rose);
+    transform: rotate(45deg);
+}
+
+/* Second filet, plus court, à l'intérieur */
+.chargement-coin::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 18px;
+    height: 18px;
+    border-top: 1px solid color-mix(in srgb, var(--charg-rose) 35%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--charg-rose) 35%, transparent);
+}
+
+.chargement-coin--hg { top: 0; left: 0; }
+.chargement-coin--hd { top: 0; right: 0; rotate: 90deg; transform-origin: top right; translate: 0 0; }
+.chargement-coin--bd { bottom: 0; right: 0; rotate: 180deg; }
+.chargement-coin--bg { bottom: 0; left: 0; rotate: 270deg; }
+
+/* Les rotations se font autour du coin de l'écran */
+.chargement-coin--hd { transform-origin: center; }
+.chargement-coin--bd { transform-origin: center; }
+.chargement-coin--bg { transform-origin: center; }
+
+/* Légendes dans les coins */
+.chargement-legende {
+    position: absolute;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--charg-police-titre);
+    font-size: 0.66rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--charg-rose-pale);
+    opacity: 0;
+    animation: chargement-apparition-douce 1s ease 1.2s forwards;
+}
+
+.chargement-legende small {
+    font-family: var(--charg-police-texte);
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    color: var(--charg-rose);
+    opacity: 0.7;
+}
+
+.chargement-legende--hg { top: 22px; left: 62px; }
+.chargement-legende--hd { top: 22px; right: 62px; text-align: right; align-items: flex-end; }
+.chargement-legende--bg { bottom: 22px; left: 62px; }
+.chargement-legende--bd { bottom: 22px; right: 62px; text-align: right; align-items: flex-end; }
+
+/* Textes verticaux sur les côtés */
+.chargement-vertical {
+    position: absolute;
+    top: 50%;
+    margin: 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--charg-rose);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    opacity: 0;
+    animation: chargement-apparition-verticale 1.2s ease 1.4s forwards;
+}
+
+.chargement-vertical--g {
+    left: 4px;
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.chargement-vertical--d {
+    right: 4px;
+    transform: translateY(-50%);
+}
+
 /* ---------- Mise en page ---------- */
 
 .chargement-scene {
@@ -707,7 +192,11 @@
     transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.8s ease;
 }
 
+/* Surtitre encadré de deux filets : — Maison Magistick — */
 .chargement-surtitre {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin: 0;
     font-family: var(--charg-police-titre);
     font-size: 0.72rem;
@@ -718,12 +207,96 @@
     animation: chargement-apparition 1.2s 0.2s ease forwards;
 }
 
+.chargement-surtitre::before,
+.chargement-surtitre::after {
+    content: '';
+    width: 42px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--charg-rose));
+}
+
+.chargement-surtitre::after {
+    background: linear-gradient(90deg, var(--charg-rose), transparent);
+}
+
+/* ---------- L'emblème : sphère 3D + sceau ---------- */
+
+.chargement-embleme {
+    position: relative;
+    width: min(50vh, 420px);
+    aspect-ratio: 1;
+    perspective: 1100px;
+
+    /* Inclinaison qui suit la souris */
+    transform: perspective(1100px) rotateX(var(--incl-y)) rotateY(var(--incl-x));
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Ouverture : un rayon de lumière fait le tour et dévoile le sceau */
+    -webkit-mask-image: conic-gradient(from 0deg, #000 var(--balayage), transparent calc(var(--balayage) + 25deg));
+    mask-image: conic-gradient(from 0deg, #000 var(--balayage), transparent calc(var(--balayage) + 25deg));
+    animation: chargement-balayage 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+
+/* Sphère armillaire : contenant qui implose à l'éveil */
+.chargement-sphere {
+    position: absolute;
+    inset: 9%;
+    transform-style: preserve-3d;
+    transform-origin: 50% 19.5%; /* = position de la pierre : l'implosion va vers elle */
+    transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.8s ease;
+}
+
+/* Précession lente de toute la sphère */
+.chargement-sphere-rotation {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: chargement-precession 30s linear infinite;
+}
+
+.chargement-anneau {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--charg-rose) 32%, transparent);
+    transform-style: preserve-3d;
+}
+
+/* Le point lumineux qui orbite sur chaque anneau */
+.chargement-anneau::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--charg-rose-pale);
+    box-shadow: 0 0 10px 2px var(--charg-rose);
+    transform: translateX(-50%);
+}
+
+.chargement-anneau--1 {
+    inset: 0;
+    animation: chargement-anneau-1 9s linear infinite;
+}
+
+.chargement-anneau--2 {
+    inset: 6%;
+    animation: chargement-anneau-2 12s linear infinite;
+}
+
+.chargement-anneau--3 {
+    inset: 12%;
+    animation: chargement-anneau-3 15s linear infinite;
+}
+
 /* ---------- Le sceau ---------- */
 
 .chargement-sceau {
+    position: relative;
     display: block;
-    width: min(50vh, 420px);
-    height: auto;
+    width: 100%;
+    height: 100%;
     overflow: visible;
 }
 
@@ -888,6 +461,25 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
+    opacity: 0;
+    animation: chargement-apparition 1s 0.9s ease forwards;
+}
+
+/* Reflet lumineux qui passe sur les chiffres */
+.chargement-compteur span {
+    background: linear-gradient(
+        100deg,
+        var(--charg-texte) 40%,
+        var(--charg-rose-pale) 48%,
+        #fff 50%,
+        var(--charg-rose-pale) 52%,
+        var(--charg-texte) 60%
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: chargement-reflet-texte 3.2s linear infinite;
 }
 
 .chargement-compteur small {
@@ -904,10 +496,14 @@
     font-size: 0.78rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
+    opacity: 0;
+    animation: chargement-apparition 1s 1.05s ease forwards;
 }
 
 .chargement-etapes li {
     position: relative;
+    display: flex;
+    align-items: center;
     padding-bottom: 0.55rem;
     opacity: 0.35;
     transition: opacity 0.5s ease;
@@ -930,6 +526,22 @@
     transform-origin: left;
 }
 
+/* Petit losange qui s'allume quand l'étape est finie */
+.chargement-pastille {
+    width: 6px;
+    height: 6px;
+    margin-right: 0.7em;
+    border: 1px solid var(--charg-rose);
+    transform: rotate(45deg) scale(0.85);
+    transition: background-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.chargement-etapes li.est-finie .chargement-pastille {
+    background: var(--charg-rose-pale);
+    box-shadow: 0 0 8px var(--charg-rose);
+    transform: rotate(45deg) scale(1.15);
+}
+
 .chargement-numero {
     margin-right: 0.5em;
     font-family: var(--charg-police-titre);
@@ -943,11 +555,32 @@
     margin: 0;
     font-family: var(--charg-police-titre);
     font-style: italic;
+    letter-spacing: 0.04em;
     opacity: 0.75;
     animation: chargement-message 0.6s ease;
 }
 
-/* ---------- Fin 1 : éveil de la pierre ---------- */
+/* ---------- Trait de lumière (éveil) ---------- */
+
+.chargement-reflet {
+    position: fixed;
+    left: 0;
+    top: var(--cy);
+    width: 100vw;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--charg-rose) 30%, #fff 50%, var(--charg-rose) 70%, transparent);
+    box-shadow: 0 0 14px 1px var(--charg-rose);
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- Fin 1 : éveil — implosion, éclat, trait de lumière ---------- */
+
+.chargement--eveil .chargement-sphere {
+    transform: scale(0.08);
+    opacity: 0;
+}
 
 .chargement--eveil .chargement-pierre .chargement-lueur {
     opacity: 1;
@@ -963,11 +596,15 @@
 }
 
 .chargement--eveil .chargement-etincelle {
-    animation: chargement-etincelle 0.9s ease-out forwards;
+    animation: chargement-etincelle 0.9s ease-out 0.45s forwards;
 }
 
 .chargement--eveil .chargement-onde {
-    animation: chargement-onde 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+    animation: chargement-onde 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) 0.45s forwards;
+}
+
+.chargement--eveil .chargement-reflet {
+    animation: chargement-trait-lumiere 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s forwards;
 }
 
 /* ---------- Fin 2 : le sceau s'ouvre comme un iris ---------- */
@@ -982,6 +619,33 @@
 .chargement--sortie .chargement-scene {
     transform: scale(1.08);
     opacity: 0;
+}
+
+.chargement--sortie .chargement-sphere {
+    transform: scale(0.08);
+    opacity: 0;
+}
+
+.chargement--sortie .chargement-cadre {
+    opacity: 0;
+}
+
+/* ---------- Petits écrans : on allège le cadre ---------- */
+
+@media (max-width: 720px) {
+    .chargement-legende,
+    .chargement-vertical {
+        display: none;
+    }
+
+    .chargement-coin {
+        width: 30px;
+        height: 30px;
+    }
+
+    .chargement-coin::after {
+        display: none;
+    }
 }
 
 /* ============================================================
@@ -1215,6 +879,21 @@
     to { opacity: 1; transform: none; }
 }
 
+@keyframes chargement-apparition-douce {
+    from { opacity: 0; }
+    to { opacity: 0.75; }
+}
+
+@keyframes chargement-apparition-verticale {
+    from { opacity: 0; }
+    to { opacity: 0.45; }
+}
+
+@keyframes chargement-coin {
+    from { opacity: 0; scale: 0; }
+    to { opacity: 1; scale: 1; }
+}
+
 @keyframes chargement-message {
     from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
     to { opacity: 0.75; transform: none; filter: none; }
@@ -1224,15 +903,52 @@
     to { transform: rotate(360deg); }
 }
 
+@keyframes chargement-balayage {
+    from { --balayage: 0deg; }
+    to { --balayage: 360deg; }
+}
+
+@keyframes chargement-precession {
+    from { transform: rotateY(0deg) rotateX(8deg); }
+    to { transform: rotateY(360deg) rotateX(8deg); }
+}
+
+@keyframes chargement-anneau-1 {
+    from { transform: rotateX(72deg) rotateZ(0deg); }
+    to { transform: rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes chargement-anneau-2 {
+    from { transform: rotateY(68deg) rotateZ(360deg); }
+    to { transform: rotateY(68deg) rotateZ(0deg); }
+}
+
+@keyframes chargement-anneau-3 {
+    from { transform: rotateX(55deg) rotateY(45deg) rotateZ(0deg); }
+    to { transform: rotateX(55deg) rotateY(45deg) rotateZ(360deg); }
+}
+
+@keyframes chargement-reflet-texte {
+    from { background-position: 100% 0; }
+    to { background-position: -50% 0; }
+}
+
 @keyframes chargement-etincelle {
     0% { opacity: 0; transform: scale(0) rotate(0deg); }
-    40% { opacity: 1; transform: scale(1.4) rotate(45deg); }
+    40% { opacity: 1; transform: scale(1.6) rotate(45deg); }
     100% { opacity: 0.9; transform: scale(1) rotate(90deg); }
 }
 
 @keyframes chargement-onde {
     0% { opacity: 0.8; transform: scale(1); }
     100% { opacity: 0; transform: scale(1.3); }
+}
+
+@keyframes chargement-trait-lumiere {
+    0% { opacity: 0; transform: translateY(-50%) scaleX(0); }
+    25% { opacity: 1; }
+    60% { opacity: 1; transform: translateY(-50%) scaleX(1); }
+    100% { opacity: 0; transform: translateY(-50%) scaleX(1) scaleY(0.5); }
 }
 
 @keyframes chargement-iris {
@@ -1274,13 +990,29 @@
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-    /* Grand écran : pas de rotation, pas d'onde, pas d'iris → simple fondu */
+    /* Grand écran : rien ne tourne, pas de balayage, pas d'iris → simple fondu */
     .chargement-cadran,
     .chargement-runes,
+    .chargement-sphere-rotation,
+    .chargement-anneau,
+    .chargement-compteur span,
+    .chargement-coin,
     .chargement--eveil .chargement-etincelle,
-    .chargement--eveil .chargement-onde {
+    .chargement--eveil .chargement-onde,
+    .chargement--eveil .chargement-reflet {
         animation: none;
     }
+
+    .chargement-embleme {
+        animation: none;
+        transform: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .chargement-anneau--1 { transform: rotateX(72deg); }
+    .chargement-anneau--2 { transform: rotateY(68deg); }
+    .chargement-anneau--3 { transform: rotateX(55deg) rotateY(45deg); }
 
     .chargement {
         transition: opacity 1.1s ease;

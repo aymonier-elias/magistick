@@ -43,7 +43,7 @@ export default async function RootLayout({ children }) {
       className={[audiowide.variable, fira_sans.variable, ...accessibilite].join(" ")}
     >
       <body>
-        {/* <EcranChargement /> */}
+        <EcranChargement />
 
         <Hide chemins={["/connexion"]}>
           <Header />
