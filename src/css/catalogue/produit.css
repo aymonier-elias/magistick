@@ -308,6 +308,21 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Prix unitaire, affiché à côté du total quand on prend plusieurs exemplaires */
+.produit-prix-unite {
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: var(--gris);
+}
+
+/* « Plus que N en stock » quand la quantité atteint le stock */
+.produit-stock-max {
+    margin: 0;
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    color: var(--rose-clair);
+}
+
 /* Barre d'action du bas : AjoutPanier + Personnaliser côte à côte */
 .produit-action {
     display: flex;

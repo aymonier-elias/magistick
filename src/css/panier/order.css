@@ -161,6 +161,31 @@
     box-shadow: 0 0 12px rgba(227, 92, 152, 0.28);
 }
 
+/* Champ téléphone (ChampTelephone) : la boîte prend le style des champs de la
+   page, le numéro à l'intérieur n'a ni bordure ni fond (il est déjà dans la boîte) */
+.commande-colonne-gauche .champ-telephone {
+    height: auto;
+    min-height: 46px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(7, 5, 26, 0.7);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.commande-colonne-gauche .champ-telephone:focus-within {
+    border-color: var(--rose, #E35C98);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.28);
+}
+
+.commande-colonne-gauche .champ-telephone input[type="tel"],
+.commande-colonne-gauche .champ-telephone input[type="tel"]:focus {
+    width: auto;
+    min-width: 0;
+    padding: 11px 12px 11px 6px;
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+}
+
 /* Correction autofill navigateur */
 .commande-colonne-gauche input:-webkit-autofill,
 .commande-colonne-gauche input:-webkit-autofill:hover,

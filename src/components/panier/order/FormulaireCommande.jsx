@@ -17,7 +17,10 @@ import { enregistrerAdresse, passerCommande } from "@/bdd/panier/actions";
 // Composants
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { BoutonPrincipal, Champ } from "@/components/form/Champ";
+import { BoutonPrincipal, Champ, ChampTelephone } from "@/components/form/Champ";
+
+// Utils
+import { MESSAGE_NUMERO_RUE, PATTERN_NUMERO_RUE } from "@/utils/adresse";
 
 // API Adresse (IGN / Géoplateforme) : gratuite, sans clé, France uniquement
 const API_ADRESSE = "https://data.geopf.fr/geocodage/search";
@@ -69,7 +72,13 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                 const url = `${API_ADRESSE}?index=address&limit=5&q=${encodeURIComponent(adresse)}`;
                 const reponse = await fetch(url, { signal: requete.current.signal });
                 const donnees = await reponse.json();
-                setSuggestions(donnees.features?.map((f) => f.properties) ?? []);
+                // Seulement les adresses complètes (avec numéro de rue) :
+                // les rues et villes seules ne sont pas livrables
+                setSuggestions(
+                    donnees.features
+                        ?.map((f) => f.properties)
+                        .filter((s) => s.type === "housenumber") ?? []
+                );
             } catch (e) {
                 // Recherche annulée ou API indisponible : la saisie manuelle reste possible
                 if (e.name !== "AbortError") setSuggestions([]);
@@ -109,8 +118,8 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                 </div>
 
                 <div className="commande-grille-2">
-                    <Champ label="E-Mail" name="email" type="email" defaultValue={client.email ?? ""} required />
-                    <Champ label="Téléphone" name="telephone" type="tel" autoComplete="tel" defaultValue={client.phone ?? ""} required />
+                    <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email ?? ""} required />
+                    <ChampTelephone name="telephone" defaultValue={client.phone ?? ""} required />
                 </div>
             </fieldset>
 
@@ -128,6 +137,9 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                         autoComplete="address-line1"
                         value={adresse}
                         onChange={(e) => setAdresse(e.target.value)}
+                        // Doit commencer par un numéro (règle partagée avec le serveur)
+                        pattern={PATTERN_NUMERO_RUE}
+                        title={MESSAGE_NUMERO_RUE}
                         required
                     />
                     {rechercher && suggestions.length > 0 && (
