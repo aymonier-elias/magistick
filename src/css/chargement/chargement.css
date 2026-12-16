@@ -653,6 +653,8 @@
    Sceau d'astrolabe gravé + comète + cristal en boucle — en rose
    ============================================================ */
 
+/* Le fond s'affiche immédiatement et couvre tout :
+   rien de la page ne transparaît pendant le chargement */
 .cr {
     --cr-cycle: 3.6s;
 
@@ -662,20 +664,20 @@
     display: grid;
     place-items: center;
     color: var(--charg-rose);
-    background:
+    background-color: var(--charg-fond);
+    background-image:
         radial-gradient(ellipse 60% 50% at 50% 45%, color-mix(in srgb, var(--charg-rose) 9%, transparent), transparent 70%),
         radial-gradient(ellipse at 50% 45%, var(--charg-fond-clair) 0%, var(--charg-fond) 72%);
-
-    /* Petit délai : pas de flash si la page arrive très vite */
-    animation: cr-apparition 0.5s ease 0.15s both;
 }
 
+/* Seul le sceau apparaît en fondu (petit délai pour rester doux) */
 .cr-scene {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2rem;
+    animation: cr-apparition 0.5s ease 0.15s both;
 }
 
 /* ---------- Le sceau ---------- */
