@@ -38,24 +38,24 @@
     align-items: start;
 }
 
-.profil-contenu:has(.profil-carte-large) > .profil-carte-large {
+.profil-contenu:has(.profil-carte-large)>.profil-carte-large {
     grid-column: 1 / -1;
 }
 
 /* 02 Historique : en haut à gauche */
-.profil-contenu:has(.profil-carte-large) > .profil-carte:nth-child(2) {
+.profil-contenu:has(.profil-carte-large)>.profil-carte:nth-child(2) {
     grid-column: 1;
     grid-row: 2;
 }
 
 /* 04 Mes favoris (3e dans le DOM) : en bas à gauche, juste sous 02 Historique */
-.profil-contenu:has(.profil-carte-large) > .profil-carte:nth-child(3) {
+.profil-contenu:has(.profil-carte-large)>.profil-carte:nth-child(3) {
     grid-column: 1;
     grid-row: 3;
 }
 
 /* 03 Mes infos (4e dans le DOM) : à droite */
-.profil-contenu:has(.profil-carte-large) > .profil-carte:nth-child(4) {
+.profil-contenu:has(.profil-carte-large)>.profil-carte:nth-child(4) {
     grid-column: 2;
     grid-row: 2 / span 2;
 }
@@ -422,8 +422,8 @@
     flex: 1;
     color: var(--gris);
     font-family: var(--texte);
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: bold;
     white-space: nowrap;
 }
 
@@ -448,15 +448,33 @@
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     border: 1.5px solid rgba(255, 255, 255, 0.25);
+
+    svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2.5px;
+    }
 }
 
+.profil-suivi-etape.passee {
+    color: var(--rose-clair);
+
+    .profil-suivi-point {
+        border-color: var(--rose);
+        background-color: rgba(227, 92, 152, 0.18);
+        color: var(--rose-clair);
+    }
+}
 
 .profil-suivi-etape.passee::after {
-    background-color: var(--cyan);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--rose) 0%, var(--rose-clair) 100%);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.45);
 }
 
 .profil-suivi-etape.active {
@@ -733,7 +751,7 @@
 
 .profil-compteur-texte {
     font-family: var(--texte);
-    font-size: 0.9rem;
+    font-size: 18px;
     color: var(--gris);
 }
 
@@ -748,8 +766,8 @@
         flex-direction: column;
         gap: 6px;
         font-family: var(--texte);
-        font-size: 0.8rem;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: bold;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--gris);
@@ -798,7 +816,7 @@
     list-style: none;
 }
 
-/* Une commande : encart sombre (comme les lignes du panier) */
+/* Une commande */
 .profil-commande-carte {
     display: flex;
     flex-direction: column;
@@ -818,14 +836,13 @@
 
     h3 {
         margin: 0;
-        font-family: var(--titre, var(--texte));
-        font-size: 1.05rem;
-        color: var(--blanc);
+        font-family: var(--texte);
+        font-size: 20px;
     }
 
     p {
         margin: 4px 0 0;
-        font-size: 0.85rem;
+        font-size: 14px;
         color: var(--gris);
     }
 }
@@ -835,8 +852,8 @@
     summary {
         width: fit-content;
         color: var(--rose);
-        font-size: 0.88rem;
-        font-weight: 700;
+        font-size: 14px;
+        font-weight: bold;
         cursor: pointer;
     }
 
@@ -862,14 +879,14 @@
         gap: 16px;
         padding: 10px 0;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
-        font-size: 0.9rem;
+        font-size: 16px;
         color: var(--gris);
         font-variant-numeric: tabular-nums;
     }
 
     a {
         color: var(--blanc);
-        font-weight: 600;
+        font-weight: bold;
         text-decoration: none;
     }
 
@@ -882,7 +899,7 @@
     gap: 12px;
 
     dd {
-        font-size: 0.92rem;
+        font-size: 14px;
     }
 }
 
@@ -899,13 +916,14 @@
 .profil-commande-total {
     margin: 0;
     align-self: center;
-    font-size: 0.95rem;
+    font-size: 16px;
     color: var(--gris);
+    font-weight: bold;
 
     span {
         margin-left: 6px;
-        font-family: var(--titre, var(--texte));
-        font-size: 1.2rem;
+        font-family: var(--titre);
+        font-size: 20px;
         color: var(--rose-clair);
     }
 }
@@ -1074,21 +1092,22 @@
    ========================================================================= */
 
 @media (max-width: 1100px) {
+
     .profil-contenu,
     .profil-contenu:has(.profil-carte-large) {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .profil-contenu:has(.profil-carte-large) > .profil-carte {
+    .profil-contenu:has(.profil-carte-large)>.profil-carte {
         grid-column: 1;
         grid-row: auto;
     }
 
-    .profil-contenu:has(.profil-carte-large) > .profil-carte:nth-child(4) {
+    .profil-contenu:has(.profil-carte-large)>.profil-carte:nth-child(4) {
         order: 3;
     }
 
-    .profil-contenu:has(.profil-carte-large) > .profil-carte:nth-child(3) {
+    .profil-contenu:has(.profil-carte-large)>.profil-carte:nth-child(3) {
         order: 4;
     }
 }

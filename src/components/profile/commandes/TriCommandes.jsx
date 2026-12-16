@@ -5,7 +5,10 @@
 // <Form> de Next change l'URL sans recharger la page ; la liste se met à jour
 // dès qu'on change un menu.
 
+// Next / React
 import Form from "next/form";
+import { ChevronDown } from "lucide-react";
+
 
 // tris : [{ cle, libelle }], statuts : [{ cle, libelle }] (uniquement ceux présents)
 export default function TriCommandes({ tris, tri, statuts, statut }) {
@@ -23,6 +26,7 @@ export default function TriCommandes({ tris, tri, statuts, statut }) {
                         <option key={t.cle} value={t.cle}>{t.libelle}</option>
                     ))}
                 </select>
+                <ChevronDown className="profil-select-fleche" aria-hidden="true" />
             </label>
 
             <label>
