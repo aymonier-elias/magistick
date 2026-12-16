@@ -71,6 +71,12 @@ function Commande({ commande }) {
     const livraison = commande.shipping_lines[0]?.method_title;
     const nbArticles = commande.line_items.reduce((somme, l) => somme + l.quantity, 0);
 
+    const moisPrecedent = new Date();
+    moisPrecedent.setMonth(moisPrecedent.getMonth() - 1);
+    const plusUnMois = new Date(commande.date_created_gmt + "Z") < moisPrecedent;
+
+    console.log(plusUnMois);
+
     return (
         <div className="profil-commande-carte">
             <div className="profil-commande-entete">
@@ -128,7 +134,17 @@ function Commande({ commande }) {
                         >
                             Annuler
                         </BoutonActionCommande>
-                    ) : null}
+                    ) : plusUnMois ? (
+                        null
+                    ) : (
+                        <div className="profil-action">
+                            <a 
+                            href={`/remboursement?commande=${commande.number}`} 
+                            className="profil-bouton profil-bouton-secondaire"
+                            >Demander un remboursement</a>
+                        </div>
+                    )}
+
                     <BoutonActionCommande action={recommander.bind(null, commande.id)} enCoursTexte="Ajout au panier...">
                         Commander à nouveau
                     </BoutonActionCommande>
