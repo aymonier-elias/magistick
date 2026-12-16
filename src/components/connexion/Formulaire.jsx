@@ -68,7 +68,7 @@ export default function Formulaire({ modeInitial }) {
                             <p>Connectez-vous pour retrouver vos favoris et vos commandes.</p>
                         </div>
 
-                        <Champ label="E-Mail" name="email" type="email" required />
+                        <Champ label="E-Mail" name="email" type="email" autoComplete="username" required />
                         <ChampMotDePasse label="Mot de passe" name="mdp" autoComplete="current-password" required />
 
                         <div className={styles.mdpOublie}>
@@ -104,7 +104,7 @@ export default function Formulaire({ modeInitial }) {
                             <Champ label="Nom" name="nom" autoComplete="family-name" required />
                         </div>
 
-                        <Champ label="E-Mail" name="email" type="email" required />
+                        <Champ label="E-Mail" name="email" type="email" autoComplete="username" required />
                         <ChampMotDePasse label="Mot de passe" name="mdp" autoComplete="new-password" required />
 
                         <label className={styles.accepter}>

@@ -6,7 +6,6 @@ import sanitizeHtml from 'sanitize-html';
 import { ArrowLeft, Wand, Lock } from 'lucide-react';
 
 // utils
-import { formatPrix } from '@/utils/format';
 
 // bdd
 import { getUtilisateurConnecte } from '@/bdd/auth/session';
@@ -82,13 +81,14 @@ export default async function Produit({ params }) {
   const description = sanitizeHtml(produit.description, OPTIONS_SANITIZE);
   const courteDescription = texteBrut(produit.short_description, OPTIONS_SANITIZE);
   const image = produit.images[0];
-  const prix = formatPrix(produit.price);
   const enRupture = produit.stock_status === 'outofstock';
 
   const puissance = produit.categories?.[0]?.name;
   const couleurBadge = couleurs_puissance[puissance?.toLowerCase()];
   const favoris = utilisateur ? await getFavoris() : [];
   const estFavoris = favoris.some((fav) => Number(fav.id || fav.product_id || fav) === Number(produit.id));
+
+  console.log(produit);
 
   return (
     <div className="produit-page">
@@ -169,22 +169,16 @@ export default async function Produit({ params }) {
                 </div>
               ) : null}
 
-              <p className="produit-prix">Prix : {prix ?? 'Prix non renseigné'}</p>
-
-              <div className="produit-action">
-                {utilisateur ? (
-                  <AjoutPanier idProduit={produit.id} indisponible={enRupture} />
-                ) : (
-                  <Link href="/connexion" className="produit-bouton-connexion">
-                    <Lock size={15} aria-hidden="true" />
-                    Se connecter
-                  </Link>
-                )}
-
+              <AjoutPanier
+                idProduit={produit.id}
+                indisponible={enRupture}
+                prix={Number(produit.price)}
+                stock={produit.manage_stock && !produit.backorders_allowed ? produit.stock_quantity : null}
+              >
                 <Link href={`/personnaliser?produit=${produit.id}`} className="produit-bouton-personnaliser">
                   Personnaliser
                 </Link>
-              </div>
+              </AjoutPanier>
             </section>
 
             {/* Carte 2 : Description longue */}

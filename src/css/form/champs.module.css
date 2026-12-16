@@ -47,10 +47,207 @@
     border: none;
     border-radius: 10px;
     background: transparent;
-    color: var(--cyan);
+    color: var(--rose-clair);
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
+}
+
+/* Téléphone : [FR ▾ | +33 | 06 12 34 56 78] dans une seule boîte */
+.telephone {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--indigo);
+    border: 1px solid var(--bordure);
+    transition: border-color .2s;
+}
+
+.telephone:focus-within {
+    border-color: var(--rose);
+}
+
+/* ----- Choix du pays : bouton « drapeau ▾ » + liste déroulante ----- */
+
+.pays {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    border-right: 1px solid var(--bordure);
+}
+
+.paysBouton {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 0 14px;
+    border: none;
+    border-radius: 13px 0 0 13px;
+    background: transparent;
+    color: var(--blanc);
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.paysBouton:hover {
+    background-color: rgba(227, 92, 152, 0.1);
+}
+
+.paysBouton:focus-visible {
+    outline: 2px solid var(--rose-clair);
+    outline-offset: -2px;
+}
+
+.paysChevron {
+    color: var(--rose);
+    transition: transform .25s ease;
+}
+
+/* Liste ouverte : la flèche se retourne */
+.paysBouton[aria-expanded="true"] .paysChevron {
+    transform: rotate(180deg);
+}
+
+/* Drapeau (SVG 3:2 de country-flag-icons) */
+.drapeau {
+    width: 24px;
+    height: 16px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    /* Liseré discret : les drapeaux à bande blanche restent lisibles sur le fond sombre */
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Pays sans drapeau : son code à la place */
+.drapeauCode {
+    width: 24px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* La liste : panneau sombre sous le champ (même esprit que les suggestions d'adresse) */
+.paysListe {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: -1px;
+    z-index: 40;
+    width: 270px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: #0f0d2e;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(227, 92, 152, 0.08);
+    outline: none;
+    animation: apparitionListe .16s ease-out;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(227, 92, 152, 0.5) transparent;
+}
+
+@keyframes apparitionListe {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.paysOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    color: var(--blanc);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Survol / déplacement au clavier */
+.paysOption.actif {
+    background-color: rgba(227, 92, 152, 0.16);
+}
+
+/* Pays déjà choisi : texte rose et coche */
+.paysOption.choisi {
+    color: var(--rose-clair);
+    font-weight: 600;
+}
+
+.paysNom {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.paysIndicatif {
+    color: var(--gris);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.paysCoche {
+    flex-shrink: 0;
+    color: var(--rose);
+    visibility: hidden;
+}
+
+.paysOption.choisi .paysCoche {
+    visibility: visible;
+}
+
+/* Liste au clavier : le focus est sur la liste, on le montre sur l'option active */
+.paysListe:focus-visible .paysOption.actif {
+    box-shadow: inset 0 0 0 1px rgba(255, 181, 214, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .paysListe {
+        animation: none;
+    }
+
+    .paysChevron {
+        transition: none;
+    }
+}
+
+.indicatif {
+    padding-left: 12px;
+    color: var(--gris);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Le champ du numéro prend le reste de la boîte, sans sa propre bordure */
+.champ .telephone input {
+    flex: 1;
+    height: 100%;
+    padding: 0 16px 0 8px;
+    border: none;
+    background: transparent;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.champ .telephone input:focus {
+    outline: none;
+}
+
+/* Compteur de chiffres / exemple sous le champ */
+.aide {
+    font-size: 12px;
+    color: rgba(189, 184, 214, 0.75);
+}
+
+/* Rien à afficher (numéro vide) : pas d'espace réservé sous le champ */
+.aide:empty {
+    display: none;
 }
 
 .boutonPrincipal {
@@ -59,18 +256,17 @@
     border: none;
     background: var(--rose);
     color: var(--nuit);
-    font-family: var(--titre);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    box-shadow: 0 0 32px rgba(227, 92, 152, 0.5), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
+    font-family: var(--texte);
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.03em;
     cursor: pointer;
     transition: transform .15s, box-shadow .2s;
 }
 
 .boutonPrincipal:hover {
     transform: translateY(-1px);
-    box-shadow: 0 0 44px rgba(227, 92, 152, 0.7), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.7), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
 }
 
 .boutonPrincipal:active {

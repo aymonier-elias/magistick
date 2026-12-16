@@ -179,6 +179,51 @@ div:has(> .formulaireContact)>*:first-child {
     }
 }
 
-/* Messages d'erreur ou de confirmation à faire */
+/* Messages d'erreur ou de confirmation */
+
+/* Champ refusé : bordure rouge */
+.formulaireContact [aria-invalid="true"] {
+    border-color: rgba(255, 92, 124, 0.7);
+}
+
+/* Erreur sous un champ */
+.contact-erreur {
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    font-weight: normal;
+    letter-spacing: normal;
+    color: #ff8ca3;
+}
+
+/* Message général (même style que les messages du panier) */
+.contact-message {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: var(--texte);
+    font-size: 0.95rem;
+}
+
+.contact-message-erreur {
+    background-color: rgba(255, 92, 124, 0.14);
+    border: 1px solid rgba(255, 92, 124, 0.35);
+    color: #ff8ca3;
+}
+
+.contact-message-succes {
+    background-color: rgba(92, 227, 198, 0.14);
+    border: 1px solid rgba(92, 227, 198, 0.35);
+    color: #5CE3C6;
+}
+
+/* Champ piège anti-spam : hors de l'écran (pas display: none, que certains
+   robots savent repérer) */
+.contact-piege {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 
 /* Responsive */

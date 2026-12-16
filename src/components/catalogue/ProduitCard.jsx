@@ -54,7 +54,7 @@ export default function ProduitCard({ produit, connecte = false, isFavoris = fal
                 <Etoiles note={produit.average_rating} nombreAvis={produit.rating_count} />
             </div>
 
-            {indisponible ? <p className="carte-indisponible">Indisponible</p> : null}
+            {indisponible ? <span className="carte-indisponible"></span> : null}
 
             <BoutonPanier idProduit={produit.id} indisponible={indisponible} />
             {/* {connecte ? <BoutonFavoris idProduit={produit.id} isFavoris={isFavoris} /> : null} */}

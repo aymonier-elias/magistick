@@ -116,7 +116,7 @@ function Commande({ commande }) {
 
             <div className="profil-commande-pied">
                 <p className="profil-commande-total">
-                    Total <span>{formatPrix(commande.total)}</span>
+                    Total : <span>{formatPrix(commande.total)}</span>
                 </p>
 
                 <div className="profil-commande-actions">

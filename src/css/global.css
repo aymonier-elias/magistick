@@ -13,6 +13,25 @@
     /* Police des titres (--audiowide est défini par next/font dans layout.jsx) */
     --titre: var(--audiowide);
     --texte: var(--fira-sans);
+
+    /* Site sombre : les éléments natifs (champs remplis automatiquement,
+       listes déroulantes, barres de défilement) utilisent leurs couleurs sombres.
+       Firefox impose la couleur « système » au texte rempli automatiquement :
+       sans ça, elle est noire. */
+    color-scheme: dark;
+}
+
+/* Remplissage automatique du navigateur (Chrome, Edge, Safari) : il impose un
+   fond clair et un texte noir. On garde le texte blanc, et la transition très
+   longue empêche son fond d'apparaître (le champ garde le fond de la page). */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+    -webkit-text-fill-color: var(--blanc);
+    caret-color: var(--blanc);
+    transition: background-color 600000s 0s, color 600000s 0s;
 }
 
 * {
@@ -91,6 +110,13 @@ html:not(.a11y-scrollbar) body::-webkit-scrollbar {
     position: relative;
     isolation: isolate;
     /* Crée un contexte d'empilement propre */
+}
+
+/* Une liste déroulante ouverte (ex. choix du pays du téléphone) ne peut pas
+   sortir de ce contexte : on passe la carte qui la contient au premier plan,
+   sinon la carte suivante la recouvre. */
+.aura-bordure:has([role="listbox"]) {
+    z-index: 50;
 }
 
 .aura-bordure::before {
