@@ -47,7 +47,7 @@
     border: none;
     border-radius: 10px;
     background: transparent;
-    color: var(--cyan);
+    color: var(--rose-clair);
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
@@ -59,18 +59,17 @@
     border: none;
     background: var(--rose);
     color: var(--nuit);
-    font-family: var(--titre);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    box-shadow: 0 0 32px rgba(227, 92, 152, 0.5), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
+    font-family: var(--texte);
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0.03em;
     cursor: pointer;
     transition: transform .15s, box-shadow .2s;
 }
 
 .boutonPrincipal:hover {
     transform: translateY(-1px);
-    box-shadow: 0 0 44px rgba(227, 92, 152, 0.7), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.7), inset 0 -3px 0 rgba(16, 26, 35, 0.18);
 }
 
 .boutonPrincipal:active {
