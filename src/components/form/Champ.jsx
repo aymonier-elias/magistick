@@ -28,18 +28,25 @@ import styles from "@/css/form/champs.module.css";
 // autoComplete : à préciser avec une valeur standard ("email", "username",
 // "given-name", "postal-code"…), c'est ce qui permet au navigateur de proposer
 // et d'enregistrer les infos. Sans valeur, il devine tout seul.
-export function Champ({ label, name, type = "text", autoComplete, required = false, placeholder = label, ...reste }) {
+export function Champ({ label, name, type = "text", autoComplete, required = false, placeholder = label, maxLength = 100, ...reste }) {
     return (
         <label className={styles.champ}>
             {label} {required && '*'}
-            <input type={type} name={name} autoComplete={autoComplete} required={required} placeholder={placeholder} {...reste} />
+            <input 
+            type={type} 
+            name={name} 
+            autoComplete={autoComplete} 
+            required={required} 
+            placeholder={placeholder} 
+            {...reste}
+            maxLength={maxLength} />
         </label>
     );
 }
 
 // Mot de passe avec bouton Afficher / Masquer.
 // autoComplete : "current-password" (connexion) ou "new-password" (inscription).
-export function ChampMotDePasse({ label, name, autoComplete = "current-password", required = false }) {
+export function ChampMotDePasse({ label, name, autoComplete = "current-password", required = false, maxLength = 128 }) {
     const [affiche, setAffiche] = useState(false);
 
     return (
@@ -51,6 +58,7 @@ export function ChampMotDePasse({ label, name, autoComplete = "current-password"
                     name={name}
                     autoComplete={autoComplete}
                     required={required}
+                    maxLength={maxLength}
                 />
                 <button
                     type="button"

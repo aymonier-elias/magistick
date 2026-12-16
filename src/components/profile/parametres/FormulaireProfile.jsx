@@ -24,15 +24,15 @@ export default function FormulaireProfile({ client }) {
     return (
         <form action={action} className="profil-formulaire">
             <div className="profil-formulaire-ligne">
-                <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name} />
-                <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name} />
+                <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name} maxLength="50" />
+                <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name} maxLength="100" />
             </div>
-            <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email} />
+            <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email} maxLength="254" />
             <ChampTelephone name="telephone" defaultValue={billing.phone} />
-            <Champ label="Adresse" name="adresse" autoComplete="address-line1" defaultValue={billing.address_1} />
+            <Champ label="Adresse" name="adresse" autoComplete="address-line1" defaultValue={billing.address_1} maxLength="200" />
             <div className="profil-formulaire-ligne">
-                <Champ label="Code postal" name="codePostal" autoComplete="postal-code" defaultValue={billing.postcode} />
-                <Champ label="Ville" name="ville" autoComplete="address-level2" defaultValue={billing.city} />
+                <Champ label="Code postal" name="codePostal" autoComplete="postal-code" defaultValue={billing.postcode} maxLength="12" />
+                <Champ label="Ville" name="ville" autoComplete="address-level2" defaultValue={billing.city} maxLength="85" />
             </div>
 
             {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}
