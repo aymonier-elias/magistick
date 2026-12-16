@@ -114,7 +114,7 @@ export default function MentionsLegales() {
                         </p>
                     </section>
 
-                    <section className="mentions-carte mentions-carte-large">
+                    <section className="mentions-carte">
                         <h2>
                             <span className="mentions-numero">05</span>
                             Données personnelles (RGPD)
@@ -132,6 +132,27 @@ export default function MentionsLegales() {
                             </a>
                             .
                         </p>
+                    </section>
+
+                    <section className="mentions-carte">
+                        <h2>
+                            <span className="mentions-numero">06</span>
+                            Crédits
+                        </h2>
+                        <ul className="mentions-liste">
+                            <li>
+                                <span className="mentions-cle">Modèle 3D de la page introuvable</span>
+                                <span className="mentions-valeur">
+                                    &laquo; PBR Stylized Statue - Mage / Wizard &raquo; par Ignas (Licence CC Attribution)
+                                </span>
+                            </li>
+                            <li>
+                                <span className="mentions-cle">Produits en 3D et univers</span>
+                                <span className="mentions-valeur">
+                                    Créations originales et visuels réalisés par l&apos;équipe MagiStick.
+                                </span>
+                            </li>
+                        </ul>
                     </section>
                 </div>
                 <EffetGrimoire />

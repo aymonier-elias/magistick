@@ -1,7 +1,6 @@
 // Page /commande/confirmation?id=...&cle=... : affichée après le paiement (Server Action payer).
 import Link from "next/link";
-import { Sparkles, ArrowRight, Package } from "lucide-react";
-
+import { Sparkles, SearchX, ArrowRight, Package } from "lucide-react";
 // bdd
 import { getCommande } from "@/bdd/commandes/commandes";
 
@@ -28,12 +27,24 @@ export default async function Confirmation({ searchParams }) {
     if (!commande) {
         return (
             <div className="commande-page paiment-page">
-                <Hero titre="Commande introuvable" />
+                <Hero
+                    surtitre="Confirmation"
+                    titrePlein="Commande"
+                    titreContour="Introuvable"
+                    description="Impossible de retrouver la trace de ce parchemin dans nos archives."
+                />
                 <div className="commande-conteneur">
                     <div className="commande-vide aura-bordure">
-                        <p>Commande introuvable.</p>
+                        <div className="commande-vide-icone">
+                            <SearchX size={32} />
+                        </div>
+                        <h2>Commande introuvable</h2>
+                        <p>
+                            Ce lien de commande a expiré ou ne correspond à aucun grimoire enregistré.
+                        </p>
                         <Link href="/catalogue" className="panier-bouton-principal">
-                            Voir le catalogue
+                            <span>Explorer le catalogue</span>
+                            <ArrowRight size={18} />
                         </Link>
                     </div>
                 </div>
@@ -46,6 +57,9 @@ export default async function Confirmation({ searchParams }) {
     return (
         <div className="commande-page paiment-page">
             <Hero
+                surtitre="page de confirmation"
+                titrePlein="Merci pour"
+                titreContour="votre achat"
                 titre={payee ? "Commande confirmée" : "Commande enregistrée"}
                 sousTitre={`Référence #${commande.id}`}
             />
@@ -56,17 +70,17 @@ export default async function Confirmation({ searchParams }) {
                 <div className="formulairesShipping">
                     <section className="commande-carte aura-bordure confirmation">
                         <div className="confirmation-entete">
-                            <Sparkles className="confirmation-icone" aria-hidden="true" />
+                            <StarCheck className="confirmation-icone" aria-hidden="true" />
 
                             <div>
                                 <span className="confirmation-badge">
                                     Commande n° {commande.id}
                                 </span>
-                                <h1 className="paiment-titre">
+                                <h2 className="paiment-titre">
                                     {payee
                                         ? "Merci, votre commande est payée !"
                                         : "Merci, votre commande est enregistrée !"}
-                                </h1>
+                                </h2>
                             </div>
                         </div>
 

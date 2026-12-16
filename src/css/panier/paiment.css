@@ -287,7 +287,6 @@ form:has(.cvc:focus) .carte-bancaire {
     gap: 18px;
 }
 
-
 .confirmation-badge {
     display: inline-block;
     font-family: var(--titre);

@@ -1,20 +1,18 @@
 import Link from "next/link";
+import { Heart, ArrowRight } from "lucide-react";
 
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
 
-import { getFavoris } from "@/bdd/favoris/favoris";
-
 // Composants
 import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
 import ProduitCard from "@/components/catalogue/ProduitCard";
 import Hero from "@/components/global/Hero";
-    
+
 // Style
 import '@/css/catalogue/catalogue.css';
 import '@/css/favoris/favoris.css';
-
 
 export default async function favoris() {
     const favorisDetailed = await getFavorisDetailed();
@@ -22,8 +20,6 @@ export default async function favoris() {
     const utilisateur = await getUtilisateurConnecte();
 
     const nbFavoris = favorisDetailed.favoris_count;
-
-    console.log(favorisDetailed)
 
     return (
         <div className="favoris-page">
@@ -34,27 +30,25 @@ export default async function favoris() {
                 description="Les produits qui vous ont fait de l’œil. Ils vous attendent ici, même après déconnexion."
             />
             <main className="favoris-corps">
-                {/* Barre d'action : compteur à gauche, bouton "Tout ajouter" à droite */}
-                <div className="favoris-entete">
-                    <div className="favoris-resume">
-                        <p className="favoris-compte">
-                            Vous avez <span>{nbFavoris}</span> produit{nbFavoris > 1 ? "s" : ""} en favoris
-                        </p>
-                        {nbFavoris > 0 && (
+                {/* Barre d'action : affichée uniquement s'il y a au moins un favori */}
+                {nbFavoris > 0 && (
+                    <div className="favoris-entete">
+                        <div className="favoris-resume">
+                            <p className="favoris-compte">
+                                Vous avez <span>{nbFavoris}</span> produit{nbFavoris > 1 ? "s" : ""} en favoris
+                            </p>
                             <p className="favoris-total">
                                 Coût total : <span>{favorisDetailed.prix_total}</span>
                             </p>
-                        )}
-                    </div>
+                        </div>
 
-                    {nbFavoris > 0 && (
                         <div className="favoris-action-globale">
                             <BoutonToutPanier ids={favorisDetailed.ids} />
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
 
-                {/* Grille de 4 cartes (reprend exactement la grille du catalogue) */}
+                {/* Grille de 4 cartes ou état vide */}
                 {nbFavoris > 0 ? (
                     <div className="listeFavoris">
                         {favoris.map((fav) => (
@@ -68,9 +62,16 @@ export default async function favoris() {
                     </div>
                 ) : (
                     <div className="favoris-vide aura-bordure">
-                        <p>Vous n'avez aucun produit dans vos favoris pour le moment.</p>
+                        <div className="favoris-vide-icone">
+                            <Heart size={32} />
+                        </div>
+                        <h2>Aucun favori pour le moment</h2>
+                        <p>
+                            Cliquez sur le cœur d&apos;un sceptre ou d&apos;un grimoire pour le garder précieusement ici.
+                        </p>
                         <Link href="/catalogue" className="favoris-lien-catalogue">
-                            Explorer la collection
+                            <span>Explorer la collection</span>
+                            <ArrowRight size={18} />
                         </Link>
                     </div>
                 )}
@@ -81,7 +82,6 @@ export default async function favoris() {
                     {/* Recommendations */}
                 </section>
             </main>
-
         </div>
     );
-} 
+}

@@ -479,7 +479,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    cursor: pointer;;
+    cursor: pointer;
+    ;
 }
 
 .coupon {
@@ -684,27 +685,51 @@
 /* État Panier vide */
 
 .panier-vide {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
-    padding: 60px 24px;
+    gap: 14px;
+    padding: 64px 24px;
     text-align: center;
-    background: linear-gradient(180deg, rgba(22, 22, 80, 0.7) 0%, rgba(13, 13, 48, 0.9) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.panier-vide-icone {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(227, 92, 152, 0.25), rgba(78, 41, 156, 0.2));
+    border: 1.5px solid rgba(227, 92, 152, 0.45);
+    color: var(--rose-clair);
+    box-shadow: 0 0 20px rgba(227, 92, 152, 0.3);
+}
+
+.panier-vide h2 {
+    margin: 0;
+    font-family: var(--titre, var(--texte));
+    font-size: 24px;
+    color: var(--blanc);
 }
 
 .panier-vide p {
+    max-width: 440px;
+    margin: 0 0 8px;
     font-family: var(--texte);
-    font-size: 1.05rem;
+    font-size: 16px;
     color: var(--gris);
 }
 
 .panier-vide .panier-bouton-principal {
     width: auto;
-    padding: 12px 28px;
+    padding: 13px 28px;
 }
 
 /* Responsive à mettre */
