@@ -15,7 +15,7 @@ const LIENS = [
 export default function Footer() {
     return (
         <footer>
-             <FooterLinks liens={LIENS} /> {/* Utilisation temporaire de navlinks pour simplifier */}
+             <FooterLinks liens={LIENS} />
         </footer>
     );
 }
