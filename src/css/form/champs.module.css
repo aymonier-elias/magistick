@@ -242,7 +242,7 @@
 /* Compteur de chiffres / exemple sous le champ */
 .aide {
     font-size: 12px;
-    color: rgba(189, 184, 214, 0.75);
+    color: var(--gris);
 }
 
 /* Rien à afficher (numéro vide) : pas d'espace réservé sous le champ */

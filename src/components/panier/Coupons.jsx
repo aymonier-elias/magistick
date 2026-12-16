@@ -51,7 +51,7 @@ export function AjoutCoupon() {
 
     return (
         <form action={action}>
-            <Champ name="code" autoComplete="off" placeholder="Veuillez entrer le code de promotion" />
+            <Champ name="code" autoComplete="off" placeholder="Veuillez entrer le code de promotion" maxLength="32" />
             <button type="submit" disabled={enCours}>
                 {enCours ? "Application..." : "Appliquer"}
             </button>

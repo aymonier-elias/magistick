@@ -113,12 +113,12 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                 </legend>
 
                 <div className="commande-grille-2">
-                    <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name ?? ""} required />
-                    <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name ?? ""} required />
+                    <Champ label="Prénom" name="prenom" autoComplete="given-name" defaultValue={client.first_name ?? ""} required maxLength="50" />
+                    <Champ label="Nom" name="nom" autoComplete="family-name" defaultValue={client.last_name ?? ""} required maxLength="100" />
                 </div>
 
                 <div className="commande-grille-2">
-                    <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email ?? ""} required />
+                    <Champ label="E-Mail" name="email" type="email" autoComplete="email" defaultValue={client.email ?? ""} required maxLength="254" />
                     <ChampTelephone name="telephone" defaultValue={client.phone ?? ""} required />
                 </div>
             </fieldset>
@@ -141,6 +141,7 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                         pattern={PATTERN_NUMERO_RUE}
                         title={MESSAGE_NUMERO_RUE}
                         required
+                        maxLength="200"
                     />
                     {rechercher && suggestions.length > 0 && (
                         <ul className="commande-suggestions" aria-label="Suggestions d'adresse">
@@ -165,6 +166,7 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                         onChange={(e) => setCodePostal(e.target.value)}
                         onBlur={finSaisie}
                         required
+                        maxLength="12"
                     />
                     <Champ
                         label="Ville"
@@ -174,6 +176,7 @@ export default function FormulaireCommande({ client = {}, aLivraison = false, ch
                         onChange={(e) => setVille(e.target.value)}
                         onBlur={finSaisie}
                         required
+                        maxLength="85"
                     />
                 </div>
                 {erreurAdresse ? <p className="commande-alerte" role="alert">{erreurAdresse}</p> : null}

@@ -15,7 +15,7 @@ export default function FormulaireSuppression() {
             <summary className="profil-bouton profil-bouton-danger">Supprimer mon compte</summary>
 
             <form action={action} className="profil-formulaire">
-                <Champ label="Recopiez SUPPRIMER pour confirmer" name="confirmation" autoComplete="off" placeholder="SUPPRIMER" required />
+                <Champ label="Recopiez SUPPRIMER pour confirmer" name="confirmation" autoComplete="off" placeholder="SUPPRIMER" required maxLength="16" />
                 <ChampMotDePasse label="Mot de passe" name="mdp" autoComplete="current-password" required />
 
                 {etat?.erreur ? <p role="alert">{etat.erreur}</p> : null}

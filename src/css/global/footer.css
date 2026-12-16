@@ -1,13 +1,48 @@
-footer{
-    margin: 16px;
-    color: white;
+footer {
     display: flex;
     justify-content: space-around;
+    align-items: center;
+
+    a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .logo {
+        font-size: 20rem;
+    }
+    .lien {
+        display: flex;
+        gap: 50px;
+        div {
+            display: flex;
+            flex-direction: column;
+        }
+    }
 }
-footer>a{
-    color: white;
-    text-decoration: none;
-}
-footer>a:hover{
-    text-decoration: underline;
+
+.lien-liste-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    p {
+        font-weight: bold;
+    }
+    .lien-liste {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding-left: 10px;
+
+        &::after {
+            content: "";
+            position: absolute;
+            background-color: var(--rose);
+            width: 3px;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+    }
 }

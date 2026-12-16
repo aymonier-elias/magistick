@@ -237,5 +237,5 @@ export async function payer(moyen) {
   }
 
   revalidatePath('/profile');
-  redirect(`/commande/confirmation?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
+  redirect(`/panier/confirmation?id=${commande.order_id}&cle=${encodeURIComponent(commande.order_key)}`);
 }

@@ -102,45 +102,63 @@
     cursor: not-allowed;
 }
 
-/* ----- Grille de 4 cartes (identique au catalogue) ----- */
-
-.listeFavoris {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    row-gap: 28px;
-}
-
 /* ----- État vide (aucun favori) ----- */
 
 .favoris-vide {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 56px 24px;
+    gap: 14px;
+    padding: 64px 24px;
     text-align: center;
-    background: linear-gradient(180deg, rgba(22, 22, 80, 0.7) 0%, rgba(13, 13, 48, 0.9) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.favoris-vide-icone {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(227, 92, 152, 0.25), rgba(78, 41, 156, 0.2));
+    border: 1.5px solid rgba(227, 92, 152, 0.45);
+    color: var(--rose-clair);
+    box-shadow: 0 0 20px rgba(227, 92, 152, 0.3);
+}
+
+.favoris-vide h2 {
+    margin: 0;
+    font-family: var(--titre);
+    font-size: 24px;
+    color: var(--blanc);
 }
 
 .favoris-vide p {
+    max-width: 460px;
+    margin: 0 0 8px;
     font-family: var(--texte);
-    font-size: 1.05rem;
+    font-size: 16px;
     color: var(--gris);
 }
 
 .favoris-lien-catalogue {
     display: inline-flex;
     align-items: center;
-    padding: 11px 26px;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 28px;
     border-radius: 32px;
     background-color: var(--rose, #E35C98);
     color: var(--nuit, #07051A);
     font-family: var(--texte);
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: bold;
     text-decoration: none;
     transition:
         transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -148,8 +166,8 @@
 }
 
 .favoris-lien-catalogue:hover {
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 0 18px rgba(227, 92, 152, 0.6);
+    transform: translateY(-2px);
+    box-shadow: 0 0 8px rgba(227, 92, 152, 0.6);
 }
 
 /* ----- Section Recommandations ----- */

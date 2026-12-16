@@ -1,4 +1,4 @@
-// Récapitulatif du panier (pages Livraison et Paiement), styles dans css/panier/order.css.
+    // Récapitulatif du panier (pages Livraison et Paiement), styles dans css/panier/order.css.
 // panier : résultat de getPanier ; children : bouton affiché sous le total.
 import Coupons from "@/components/panier/Coupons";
 
