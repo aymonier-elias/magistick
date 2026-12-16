@@ -778,8 +778,7 @@
         padding: 10px 40px 10px 16px;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 14px;
-        /* Flèche dessinée en SVG (la native ne suit pas les couleurs) */
-        background: rgba(7, 5, 26, 0.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23E35C98' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
+        background-color: rgba(7, 5, 26, 0.7);
         color: var(--blanc);
         font-family: var(--texte);
         font-size: 0.92rem;
@@ -805,6 +804,33 @@
         background-color: var(--indigo);
         color: var(--blanc);
     }
+}
+
+.profil-select-conteneur {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.profil-select-fleche {
+    position: absolute;
+    right: 14px;
+    width: 16px;
+    height: 16px;
+    color: var(--rose);
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.profil-select-conteneur:hover .profil-select-fleche {
+    color: var(--rose-clair);
+    transform: translateY(2px);
+}
+
+.profil-select-conteneur:has(select:focus) .profil-select-fleche,
+.profil-select-conteneur:has(select:open) .profil-select-fleche {
+    color: var(--rose-clair);
+    transform: rotate(180deg);
 }
 
 .profil-liste-commandes {
