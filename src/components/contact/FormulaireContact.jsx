@@ -34,32 +34,32 @@ export default function FormulaireContact({ utilisateur = null }) {
             <div className="nomPrenom">
                 <label>Votre prénom
                     <input type="text" name="prenom" autoComplete="given-name" placeholder="Votre prénom"
-                        defaultValue={initiale("prenom", utilisateur?.first_name)} required {...aria("prenom")} />
+                        defaultValue={initiale("prenom", utilisateur?.first_name)} required {...aria("prenom")} maxLength="50" />
                     {messageChamp("prenom")}
                 </label>
 
                 <label>Votre nom
                     <input type="text" name="nom" autoComplete="family-name" placeholder="Votre nom"
-                        defaultValue={initiale("nom", utilisateur?.last_name)} required {...aria("nom")} />
+                        defaultValue={initiale("nom", utilisateur?.last_name)} required {...aria("nom")} maxLength="100" />
                     {messageChamp("nom")}
                 </label>
             </div>
 
             <label>Votre Email
                 <input type="email" name="email" autoComplete="email" placeholder="Votre email"
-                    defaultValue={initiale("email", utilisateur?.email)} required {...aria("email")} />
+                    defaultValue={initiale("email", utilisateur?.email)} required {...aria("email")} maxLength="254" />
                 {messageChamp("email")}
             </label>
 
             <label>Sujet
                 <input type="text" name="sujet" autoComplete="off" placeholder="Sujet de votre demande"
-                    defaultValue={initiale("sujet")} required {...aria("sujet")} />
+                    defaultValue={initiale("sujet")} required {...aria("sujet")} maxLength="150" />
                 {messageChamp("sujet")}
             </label>
 
             <label>Description
-                <textarea name="description" placeholder="Décrivez votre demande" maxLength={500}
-                    defaultValue={initiale("description")} required {...aria("description")} />
+                <textarea name="description" placeholder="Décrivez votre demande"
+                    defaultValue={initiale("description")} required {...aria("description")} maxLength="1000" />
                 {messageChamp("description")}
             </label>
 
