@@ -363,7 +363,6 @@
 /* Grille de 4 cartes par ligne */
 .catalogue-grille {
     position: relative;
-    cursor: pointer;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(14px, 1.5vw, 20px);
@@ -510,13 +509,13 @@
     position: absolute;
     top: clamp(14px, 1.3vw, 20px);
     right: clamp(14px, 1.3vw, 20px);
-    z-index: 2;
+    z-index: 20;
 }
 
 /* Zone bouton Ajouter au panier */
 .carte-panier {
     position: relative;
-    z-index: 2;
+    z-index: 20;
     width: 100%;
     margin-top: 2px;
     padding: 0 clamp(6px, 0.8vw, 12px);
@@ -847,7 +846,7 @@
     background-color: #00000050;
     backdrop-filter: blur(3);
     border-radius: 20px;
-
+    
     &::after {
         content: "Victime de son succès";
         color: var(--nuit);

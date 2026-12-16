@@ -20,9 +20,12 @@ export default function ModePaiment({ mode, setMode }) {
             {bouton("carte", <>
                 <p>Carte</p>
                 <ul>
-                    <li>Visa</li>
-                    <li>MC</li>
-                    <li>AMEX</li>
+                    <li className="badge-visa">
+                        <img src="/svg/visa.svg" alt="Visa" />
+                    </li>
+                    <li className="badge-mc">
+                        <img src="/svg/mastercard.svg" alt="Mastercard" />
+                    </li>
                 </ul>
             </>)}
             {bouton("virement", <>
@@ -31,7 +34,7 @@ export default function ModePaiment({ mode, setMode }) {
             </>)}
             {bouton("cheque", <>
                 <p>Chèque</p>
-                <p>À l&apos;atelier</p>
+                <p>À l'atelier</p>
             </>)}
         </div>
     );

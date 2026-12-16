@@ -1,18 +1,198 @@
 /* =========================================================================
-   Accueil
+   Accueil : arbre 3D, cartes et bannière
+   Tous les sélecteurs commencent par .page-accueil (components/accueil/PageAccueil.jsx) :
+   ces styles n'ont aucun effet sur les autres pages du site.
    ========================================================================= */
 
-/* Canvas 3D fixe, derrière le contenu */
-.decor-accueil {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
+.page-accueil {
+  --titre: var(--audiowide); --texte: 'Fira Accueil', var(--fira-sans), sans-serif;
+  font: 16px/1.6 var(--texte); color: var(--blanc);
+}
+/* Le site met toutes les marges à zéro ; cette page a été dessinée avec celles du navigateur. */
+.page-accueil :where(p, h1, h2, h3, ul, ol, figure, button, input) { margin: revert; padding: revert; }
+
+/* ---------- Header du site (components/global/Header.jsx, non modifié) ----------
+   Sur l'accueil il flotte par-dessus la page. Il reste caché pendant l'arbre et les cartes, et apparaît
+   quand l'arbre est dans son cercle (data-header, mis à jour par interactions/reduction.js). */
+body:has(> .page-accueil) > header {
+  position: fixed; left: 0; right: 0;
+  transition: opacity .5s ease, translate .6s cubic-bezier(.16, 1, .3, 1), visibility 0s,
+    max-width .6s cubic-bezier(.16, 1, .3, 1), padding .6s cubic-bezier(.16, 1, .3, 1);
+}
+body:has(> .page-accueil[data-header="cache"]) > header {
+  opacity: 0; translate: 0 -120%; visibility: hidden; transition-delay: 0s, 0s, .5s;
 }
 
-.accueil-section {
-    padding: 2rem;
+/* Navigateur sans 3D : pas de parcours, on montre directement la bannière. */
+.page-accueil .journey.sans-3d { height: 100svh; }
+.page-accueil .sans-3d .final, .page-accueil .sans-3d .final-fond { opacity: 1; visibility: visible; --ouvert: 1; }
+
+/* Option « Agrandir le texte » du site : elle zoome toute la page, sauf la scène plein écran. */
+html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
+
+@font-face { font-family: 'Fira Accueil'; src: url('/accueil/fonts/fira-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Fira Accueil'; src: url('/accueil/fonts/fira-sans-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Fira Accueil'; src: url('/accueil/fonts/fira-sans-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+/* Même nébuleuse que derrière l'arbre (image générée avec le shader de scene/ciel.js). */
+/* Cette hauteur invisible donne la course du scroll :
+   rotation (42 %), cartes (39 %), puis réduction de la scène dans le titre (19 %). */
+.page-accueil .journey { position: relative; height: 1080svh; }
+/* Repères d'arrêt sur chaque carte (interactions/etapes.js) ; au doigt, impossible d'en sauter plusieurs d'un coup. */
+.page-accueil .etape { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+@media (pointer: coarse) {
+  html:has(.page-accueil) { scroll-snap-type: y proximity; }
+  .page-accueil .etape { scroll-snap-align: start; scroll-snap-stop: always; }
 }
 
-.accueil-contact {
-    min-height: 50vh;
+/* Fenêtre de la scène : plein écran, puis réduite en carte par interactions/reduction.js. */
+/* Bloc unique collé à l'écran : il contient le fond, la scène 3D et la bannière (voir PageAccueil.jsx). */
+.page-accueil .ecran { position: sticky; top: 0; height: 100vh; z-index: 1; overflow: hidden; }
+/* --e va de 0 (plein écran) à 1 (dans le cercle) ; --portail-* : voir magie.css */
+.page-accueil .cadre {
+  --e: 0; position: absolute;
+  left: calc(var(--portail-x) * var(--e)); top: calc((var(--portail-y) - var(--portail-d) / 2) * var(--e));
+  width: calc(100% + (var(--portail-d) - 100%) * var(--e)); height: calc(100% + (var(--portail-d) - 100%) * var(--e));
+  border-radius: calc(var(--portail-d) / 2 * var(--e)); overflow: hidden; z-index: 1; }
+.page-accueil .scene {
+  position: absolute; left: 50%; top: 50%; width: 100vw; height: 100vh;
+  transform: translate(-50%, -50%); transform-origin: center;
 }
+.page-accueil .scene canvas { display: block; width: 100%; height: 100%; }
+.page-accueil .scene:focus-visible { outline: 1px solid #b7c6cd; outline-offset: -3px; }
+.page-accueil .vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(4,2,12,.35), transparent 45%),
+    linear-gradient(0deg, rgba(4,2,12,.6), transparent 20%);
+}
+
+/* ——— Bannière d'accueil : la scène se loge dans le titre ———
+   Reprend le composant Hero du site (surtitre rose espacé, mot plein + mot en contour,
+   description en italique). Elle partage le bloc .ecran avec la scène 3D : tout remonte
+   ensemble avec la page à la fin (interactions/reduction.js). */
+.page-accueil .final-fond { position: absolute; inset: 0; z-index: 0; overflow: hidden; visibility: hidden; background: var(--nuit); }
+.page-accueil .final {
+  position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 2;
+  display: flex; align-items: center; padding: 0 11vw; overflow: hidden;
+  opacity: 0; visibility: hidden;
+}
+.page-accueil .final-fond::after { /* fondu vers --nuit en bas + assombrissement à gauche, comme le Hero */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(90deg, rgba(7,5,26,.55), rgba(7,5,26,.15) 50%, transparent),
+    linear-gradient(180deg, transparent 66%, rgba(7,5,26,.55) 85%, var(--nuit) 99%);
+}
+.page-accueil .final-contenu { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; max-width: 1320px; transform: translateY(var(--decalage, 0px)); }
+.page-accueil .final-surtitre {
+  font-weight: 700; font-size: clamp(14px, 1.4vw, 22px); letter-spacing: 8px; text-transform: uppercase;
+  color: var(--rose); text-shadow: 0 0 10px rgba(255,42,133,.5);
+}
+.page-accueil .final-titre {
+  margin: 0; display: flex; flex-direction: column; font: 400 clamp(46px, 7vw, 112px)/0.95 var(--titre);
+  letter-spacing: 0.02em; text-transform: uppercase;
+}
+.page-accueil .final-plein { color: var(--blanc); white-space: nowrap; }
+.page-accueil .final-contour { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.78); }
+.page-accueil .final-description { max-width: 640px; margin: 8px 0 0; font-style: italic; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: rgba(255,255,255,.82); }
+.page-accueil .final-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.page-accueil .final-defiler {
+  position: absolute; z-index: 2; left: 50%; bottom: 4vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  color: var(--gris); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; text-decoration: none;
+}
+.page-accueil .final-defiler span { width: 1px; height: 46px; background: linear-gradient(var(--rose), transparent); animation: accueil-final-goutte 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes accueil-final-goutte { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* Fond de la bannière (components/accueil/FondMagique.jsx), repris de /connexion sans la roue */
+.page-accueil .fm-fond {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 62%, rgba(138,56,245,.35), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 18% 30%, rgba(76,29,149,.45), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 85% 78%, rgba(227,92,152,.18), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56,189,248,.12), transparent 70%);
+}
+.page-accueil .fm-fumee {
+  position: absolute; inset: -15%; mix-blend-mode: screen; will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 62%, #000 25%, rgba(0,0,0,.35) 60%, transparent 85%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 62%, #000 25%, rgba(0,0,0,.35) 60%, transparent 85%);
+}
+.page-accueil .fm-fumee img { display: block; width: 100%; height: 100%; }
+.page-accueil .fm-violette { opacity: .75; animation: accueil-fm-derive-a 46s ease-in-out infinite alternate; }
+.page-accueil .fm-bleue { opacity: .45; animation: accueil-fm-derive-b 58s ease-in-out infinite alternate; }
+.page-accueil .fm-rose { opacity: .3; animation: accueil-fm-derive-c 64s ease-in-out infinite alternate; }
+@keyframes accueil-fm-derive-a { from { transform: translate(-3%, 2%) rotate(-3deg) scale(1.02); } to { transform: translate(3%, -2%) rotate(3deg) scale(1.08); } }
+@keyframes accueil-fm-derive-b { from { transform: translate(4%, -1%) rotate(4deg) scale(1.06); } to { transform: translate(-4%, 3%) rotate(-2deg) scale(1); } }
+@keyframes accueil-fm-derive-c { from { transform: translate(0, 4%) rotate(-5deg) scale(1.1); } to { transform: translate(-3%, -3%) rotate(2deg) scale(1.02); } }
+.page-accueil .fm-etoiles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.page-accueil .fm-etoiles { will-change: opacity; }
+.page-accueil .fm-etoile { fill: var(--blanc); }
+.page-accueil .fm-etoiles { animation: accueil-fm-scintille ease-in-out infinite; }
+@keyframes accueil-fm-scintille { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+.page-accueil .fm-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 75% at 50% 55%, transparent 55%, rgba(7,5,26,.75) 100%); }
+
+/* Boutons en pilule du site (panier-bouton-principal / bouton-reinitialiser) */
+.page-accueil .bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 26px; border-radius: 32px;
+  font: 700 16px var(--texte); text-decoration: none; cursor: pointer; border: 1px solid transparent;
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .2s ease;
+}
+.page-accueil .bouton-plein { background: var(--rose); color: var(--nuit); }
+.page-accueil .bouton-plein:hover,
+.page-accueil .bouton-plein:focus-visible { box-shadow: 0 0 18px rgba(227,92,152,.6); transform: translateY(-2px); }
+.page-accueil .bouton-contour { border-color: rgba(227,92,152,.45); background: rgba(7,5,26,.45); color: var(--rose-clair); }
+.page-accueil .bouton-contour:hover,
+.page-accueil .bouton-contour:focus-visible { background: var(--rose); border-color: var(--rose); color: var(--nuit); box-shadow: 0 0 14px rgba(227,92,152,.5); }
+.page-accueil .bouton-petit { padding: 9px 20px; font-size: 14px; }
+
+/* Halo rose qui suit la souris sur les bordures (aura-bordure du site) */
+.page-accueil .aura-bordure { position: relative; isolation: isolate; }
+.page-accueil .aura-bordure::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 10;
+  /* position et force calculées par effets/aura.js, dans le repère de chaque carte */
+  background: radial-gradient(260px circle at var(--aura-x, -999px) var(--aura-y, -999px), var(--rose-clair) 0%, var(--rose) 45%, rgba(227,92,152,.15) 75%, transparent 100%);
+  opacity: var(--aura, 0); transition: opacity .2s ease;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-accueil .final-defiler span,
+.page-accueil .fm-fumee,
+.page-accueil .fm-etoiles { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .page-accueil .journey { height: 1120svh; }
+  .page-accueil .final { padding: 0 6vw; }
+  .page-accueil .final-surtitre { letter-spacing: 5px; }
+    .page-accueil .final-defiler { display: none; }
+  .page-accueil .vignette {
+    background: linear-gradient(0deg, #04020c80, transparent 28%),
+      linear-gradient(180deg, #04020c80, transparent 45%);
+  }
+}
+
+/* Indice « cliquable » sur l'arbre (créé dans scene/creerScene.js) */
+.page-accueil .indice-arbre {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; margin: -19px 0 0 -19px;
+  opacity: 0; transition: opacity .5s ease;
+}
+.page-accueil .indice-arbre.visible { opacity: 1; }
+.page-accueil .indice-arbre svg {
+  width: 38px; height: 38px; padding: 8px; border-radius: 50%; flex: none;
+  fill: none; stroke: var(--blanc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  background: rgba(22,22,80,.75); border: 1px solid rgba(255,181,214,.55);
+  box-shadow: 0 0 14px rgba(227,92,152,.55); animation: accueil-indice-tape 2.4s ease-in-out infinite;
+}
+.page-accueil .indice-anneau {
+  position: absolute; left: 0; top: 0; width: 38px; height: 38px; border-radius: 50%;
+  border: 1.5px solid var(--rose); animation: accueil-indice-onde 2.4s ease-out infinite;
+}
+.page-accueil .indice-arbre b {
+  font: 700 11px var(--texte); letter-spacing: .25em; text-transform: uppercase; color: var(--rose-clair);
+  text-shadow: 0 0 8px rgba(227,92,152,.7), 0 1px 3px #000;
+}
+@keyframes accueil-indice-tape { 0%, 60%, 100% { transform: scale(1); } 30% { transform: scale(.86); } }
+@keyframes accueil-indice-onde { 0%, 25% { transform: scale(1); opacity: 0; } 32% { opacity: .9; } 100% { transform: scale(2.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-accueil .indice-arbre svg,
+.page-accueil .indice-anneau { animation: none; } }

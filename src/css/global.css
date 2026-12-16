@@ -59,6 +59,9 @@ h1 {
     font-family: var(--audiowide);
 }
 
+button:disabled {
+    cursor: not-allowed !important;
+}
 /*Barre de scroll stylisée */
 
 /* Masquer la scrollbar native en attendant le bouton accessibilité */

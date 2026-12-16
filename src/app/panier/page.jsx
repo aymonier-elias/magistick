@@ -1,4 +1,6 @@
+// Next / React
 import Link from "next/link";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 
 // bdd
 import { getPanierDetailed } from "@/bdd/panier/panier";
@@ -24,7 +26,32 @@ export default async function Panier() {
     const user = await getUtilisateurConnecte();
 
     if (!panier || panier.items_count === 0) {
-        return <p className="panier-vide">Votre panier est vide.</p>;
+        return (
+            <div>
+                <Hero
+                    surtitre="Panier"
+                    titrePlein="Votre"
+                    titreContour="Panier"
+                    description="Vos sceptres sont presque à vous. Un dernier coup d'œil avant de sceller le pacte."
+                />
+
+                <div className="panier-corps">
+                    <div className="panier-vide aura-bordure">
+                        <div className="panier-vide-icone">
+                            <ShoppingBag size={32} />
+                        </div>
+                        <h2>Votre panier est vide</h2>
+                        <p>
+                            Aucun sceptre ni grimoire n&apos;a encore rejoint votre inventaire.
+                        </p>
+                        <Link href="/catalogue" className="panier-bouton-principal">
+                            <span>Explorer le catalogue</span>
+                            <ArrowRight size={18} />
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     const unite = panier.totals.currency_minor_unit;
