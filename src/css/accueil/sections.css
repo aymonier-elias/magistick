@@ -1,0 +1,91 @@
+/* Sections de la page d'accueil (components/accueil/Sections.jsx), sous l'arbre.
+   Même DA que les autres pages de Magistick : propos.css, catalogue.css, hero.module.css. */
+
+.page-accueil .accueil {
+  position: relative; z-index: 2; isolation: isolate; overflow: hidden;
+  background: var(--nuit);
+  padding-bottom: 120px;
+}
+.page-accueil .acc-halos { /* halos colorés comme la page À propos */
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 420px); mask: linear-gradient(transparent, #000 420px); /* raccord doux avec la bannière */
+  background:
+    radial-gradient(ellipse 45% 30% at 85% 12%, rgba(138,56,245,.28), transparent 70%),
+    radial-gradient(ellipse 40% 25% at 10% 38%, rgba(76,29,149,.45), transparent 70%),
+    radial-gradient(ellipse 40% 25% at 90% 62%, rgba(227,92,152,.16), transparent 70%),
+    radial-gradient(ellipse 50% 25% at 20% 88%, rgba(56,189,248,.10), transparent 70%);
+}
+
+/* ---------- Éléments communs ---------- */
+.page-accueil .acc-section { padding: 100px 11vw 40px; }
+.page-accueil .acc-colonne { display: flex; flex-direction: column; gap: 44px; }
+.page-accueil .acc-surtitre { font-weight: 700; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--rose); text-shadow: 0 0 10px rgba(255,42,133,.4); }
+.page-accueil .acc-titre { margin: 10px 0 0; display: flex; flex-direction: column; font: 400 clamp(44px, 6vw, 92px)/.95 var(--titre); text-transform: uppercase; letter-spacing: .02em; }
+.page-accueil .acc-titre-moyen { display: block; font-size: clamp(30px, 3.8vw, 56px); }
+.page-accueil .acc-plein { color: var(--blanc); }
+.page-accueil .acc-contour { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.78); }
+.page-accueil .acc-texte { margin: 18px 0 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #d9cff5; }
+.page-accueil .acc-carte { border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
+.page-accueil .acc-badge {
+  display: inline-block; border: 1px solid; border-radius: 32px; padding: 3px 14px; font-size: 13px; font-weight: 700;
+  color: var(--couleur-badge); background: color-mix(in srgb, var(--couleur-badge) 14%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--couleur-badge) 25%, transparent);
+}
+.page-accueil .acc-entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.page-accueil .acc-entete-centre { flex-direction: column; align-items: center; text-align: center; gap: 0; }
+.page-accueil .acc-entete-centre .acc-texte { margin-inline: auto; }
+
+/* Quiz : voir magie.css */
+
+/* ---------- 2. Incontournables (carte-produit du catalogue) ---------- */
+.page-accueil .acc-grille-produits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.page-accueil .acc-produit {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.page-accueil .acc-produit:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(0,0,0,.45); }
+.page-accueil .acc-badge-produit { position: absolute; top: 20px; left: 20px; z-index: 1; font-size: 12px; }
+.page-accueil .acc-produit-visuel { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #0b0a22; }
+.page-accueil .acc-produit-visuel img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.page-accueil .acc-produit:hover img { transform: scale(1.06); }
+.page-accueil .acc-produit-nom { margin: 6px 8px 0; font: 700 17px/1.3 var(--texte); }
+.page-accueil .acc-produit-ligne { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; }
+.page-accueil .acc-produit-prix { font: 400 18px var(--titre); color: var(--rose-clair); }
+.page-accueil .acc-etoiles { display: inline-flex; gap: 2px; }
+.page-accueil .acc-etoiles svg { width: 15px; height: 15px; filter: drop-shadow(0 0 4px rgba(255,42,133,.45)); }
+.page-accueil .acc-produit-bouton { text-decoration: none; margin: 8px 8px 4px; padding: 10px 14px; border-radius: 32px; background: var(--rose); color: var(--nuit); font-weight: 700; font-size: 15px; text-align: center; cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
+.page-accueil .acc-produit-bouton:hover { box-shadow: 0 0 16px rgba(227,92,152,.6); transform: translateY(-1px); }
+
+/* ---------- 4. Étapes ---------- */
+.page-accueil .acc-etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); counter-reset: etape; }
+.page-accueil .acc-etape { padding: 26px 26px 28px; }
+.page-accueil .acc-etape-num { display: block; font: 400 54px/1 var(--titre); color: transparent; -webkit-text-stroke: 1px rgba(227,92,152,.8); margin-bottom: 14px; }
+.page-accueil .acc-etape h3 { margin: 0; font: 400 22px var(--titre); }
+.page-accueil .acc-etape p { margin: 8px 0 0; color: #d9cff5; font-size: 15px; line-height: 1.55; }
+
+/* ---------- 5. Le cercle (newsletter) ---------- */
+.page-accueil .acc-cercle {
+  align-items: center; text-align: center; padding: clamp(36px, 5vw, 64px) clamp(20px, 5vw, 64px);
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(157,60,192,.35), transparent 70%), var(--indigo);
+}
+.page-accueil .acc-cercle .acc-texte { margin-inline: auto; }
+.page-accueil .acc-formulaire { display: flex; gap: 10px; justify-content: center; margin: 28px auto 0; max-width: 560px; }
+.page-accueil .acc-formulaire input {
+  flex: 1; min-width: 0; height: 54px; padding: 10px 22px; border-radius: 32px; font: 16px var(--texte); color: var(--blanc);
+  background: var(--nuit); border: 1px solid rgba(255,255,255,.1); outline: none; transition: border-color .3s ease, box-shadow .3s ease;
+}
+.page-accueil .acc-formulaire input::placeholder { color: var(--gris); }
+.page-accueil .acc-formulaire input:focus { border-color: var(--rose); box-shadow: 0 0 14px rgba(227,92,152,.35); }
+
+/* ---------- Adaptations ---------- */
+@media (max-width: 1100px) {
+  .page-accueil .acc-grille-produits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .page-accueil .acc-section { padding: 70px 6vw 30px; }
+  .page-accueil .acc-etapes { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .page-accueil .acc-grille-produits { grid-template-columns: 1fr; }
+  .page-accueil .acc-formulaire { flex-direction: column; }
+}
