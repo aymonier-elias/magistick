@@ -1,0 +1,144 @@
+// Next / React
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+
+// Composants
+import { activerAura } from './effets/aura.js';
+import QuizMage from './QuizMage.jsx';
+import EcolesMagie from './EcolesMagie.jsx';
+
+// Sections de la page d'accueil, sous l'arbre. Même DA que les autres pages de Magistick :
+// fond --nuit, titres Audiowide (un mot plein + un mot en contour), surtitres roses espacés,
+// cartes indigo arrondies avec le halo rose qui suit la souris (aura-bordure), boutons en pilule.
+// Textes et prix provisoires. Le quiz est dans QuizMage.jsx (questions : config/quiz.js).
+
+// Couleurs des badges de puissance, comme dans ProduitCard du site.
+const PUISSANCES = {
+  Apprenti: '#4ade80',
+  Adepte: '#38bdf8',
+  Maître: '#c084fc',
+  Archimage: '#fbbf24',
+};
+
+const INCONTOURNABLES = [
+  { nom: 'Sceptre Héliodore Solaire', image: 'sceptre_heliodore_solaire.jpg', puissance: 'Archimage', prix: '249,00 €', note: 5, avis: 38 },
+  { nom: 'Bâton Lunaire Améthyste', image: 'baton_lunaire_amethyste.jpg', puissance: 'Maître', prix: '189,00 €', note: 4.5, avis: 52 },
+  { nom: 'Sceptre Couronne Rose', image: 'sceptre_couronne_rose.jpg', puissance: 'Adepte', prix: '129,00 €', note: 4.5, avis: 21 },
+  { nom: 'Sceptre Solaire Émeraude', image: 'sceptre_solaire_emeraude.jpg', puissance: 'Maître', prix: '199,00 €', note: 4, avis: 17 },
+];
+
+const ETAPES = [
+  { titre: 'Fais le quiz', texte: 'Six questions, deux minutes. Lorem ipsum dolor sit amet, ta magie se dessine réponse après réponse.' },
+  { titre: 'Rencontre ton artefact', texte: 'Sceptre, bâton ou grimoire : consectetur adipiscing elit, la collection se trie selon ton affinité.' },
+  { titre: 'Fais-le tien', texte: 'Pierre, monture, gravure. Sed do eiusmod tempor, chaque pièce est terminée à la main, pour toi.' },
+];
+
+function Etoiles({ note }) {
+  return (
+    <span className="acc-etoiles" aria-label={`${note} sur 5`}>
+      {[1, 2, 3, 4, 5].map(i => {
+        const remplissage = Math.max(0, Math.min(1, note - i + 1));
+        return (
+          <svg key={i} viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id={`e${i}-${note}`}><stop offset={remplissage} stopColor="#E35C98" /><stop offset={remplissage} stopColor="rgba(248,247,244,0.25)" /></linearGradient>
+            </defs>
+            <path fill={`url(#e${i}-${note})`} d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" />
+          </svg>
+        );
+      })}
+    </span>
+  );
+}
+
+export default function Sections() {
+
+  const page = useRef(null);
+
+  // Halo rose des bordures (aura-bordure) quand la souris s'approche.
+  useEffect(() => activerAura(page.current), []);
+
+  return (
+    <div ref={page} className="accueil">
+      <div className="acc-halos" aria-hidden="true" />
+
+      {/* 1. Le quiz */}
+      <QuizMage />
+
+      {/* 2. Les incontournables (cartes comme dans le catalogue) */}
+      <section id="incontournables" className="acc-section acc-colonne">
+        <div className="acc-entete">
+          <div>
+            <span className="acc-surtitre">La collection</span>
+            <h2 className="acc-titre acc-titre-moyen">
+              <span className="acc-plein">Les</span> <span className="acc-contour">incontournables</span>
+            </h2>
+          </div>
+          <Link className="bouton bouton-contour" href="/catalogue">Voir tout le catalogue →</Link>
+        </div>
+        <div className="acc-grille-produits">
+          {INCONTOURNABLES.map(p => (
+            <article key={p.nom} className="acc-produit aura-bordure">
+              <span className="acc-badge acc-badge-produit" style={{ '--couleur-badge': PUISSANCES[p.puissance] }}>{p.puissance}</span>
+              <div className="acc-produit-visuel">
+                <img src={`/accueil/cartes/${p.image}`} alt={p.nom} loading="lazy" />
+              </div>
+              <h3 className="acc-produit-nom">{p.nom}</h3>
+              <div className="acc-produit-ligne">
+                <span className="acc-produit-prix">{p.prix}</span>
+                <Etoiles note={p.note} />
+              </div>
+              <Link className="acc-produit-bouton" href="/catalogue">Voir au catalogue</Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Les écoles de magie */}
+      <section className="acc-section acc-colonne">
+        <div className="acc-entete acc-entete-centre">
+          <span className="acc-surtitre">Sept écoles</span>
+          <h2 className="acc-titre acc-titre-moyen">
+            <span className="acc-plein">Les écoles</span> <span className="acc-contour">de magie</span>
+          </h2>
+          <p className="acc-texte">Lorem ipsum dolor sit amet, chaque artefact de l’atelier appartient à l’une d’elles.</p>
+        </div>
+        <EcolesMagie />
+      </section>
+
+      {/* 4. Comment ça marche */}
+      <section className="acc-section acc-colonne">
+        <div className="acc-entete acc-entete-centre">
+          <span className="acc-surtitre">L’atelier</span>
+          <h2 className="acc-titre acc-titre-moyen">
+            <span className="acc-plein">Trois pas</span> <span className="acc-contour">vers ta magie</span>
+          </h2>
+        </div>
+        <ol className="acc-etapes">
+          {ETAPES.map((e, i) => (
+            <li key={e.titre} className="acc-carte acc-etape aura-bordure">
+              <span className="acc-etape-num">0{i + 1}</span>
+              <h3>{e.titre}</h3>
+              <p>{e.texte}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 5. Newsletter */}
+      <section className="acc-section acc-colonne">
+        <div className="acc-carte acc-cercle aura-bordure">
+          <span className="acc-surtitre">Le cercle</span>
+          <h2 className="acc-titre acc-titre-moyen">
+            <span className="acc-plein">Rejoins</span> <span className="acc-contour">le cercle</span>
+          </h2>
+          <p className="acc-texte">Nouvelles pièces, éditions limitées et lorem ipsum : une lettre par pleine lune, pas plus.</p>
+          <form className="acc-formulaire" onSubmit={e => e.preventDefault()}>
+            <input type="email" placeholder="ton.adresse@grimoire.fr" aria-label="Adresse e-mail" />
+            <button type="submit" className="bouton bouton-plein">S’inscrire</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  );
+}
