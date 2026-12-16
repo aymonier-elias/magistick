@@ -1,0 +1,115 @@
+// Page /commande/confirmation?id=...&cle=... : affichée après le paiement (Server Action payer).
+import Link from "next/link";
+import { Sparkles, ArrowRight, Package } from "lucide-react";
+
+// bdd
+import { getCommande } from "@/bdd/commandes/commandes";
+
+// Composants
+import Hero from "@/components/global/Hero";
+import RecapCommande from "@/components/paiment/RecapCommande";
+import EtapesPanier from "@/components/panier/EtapesPanier";
+import { STATUTS } from "@/components/profile/commun";
+
+// Style
+import "@/css/panier/order.css";
+import "@/css/panier/paiment.css";
+
+export const metadata = {
+    title: "Confirmation | Magistick",
+};
+
+const PAYEES = ["processing", "completed"];
+
+export default async function Confirmation({ searchParams }) {
+    const { id, cle } = await searchParams;
+    const commande = await getCommande(id, cle);
+
+    if (!commande) {
+        return (
+            <div className="commande-page paiment-page">
+                <Hero titre="Commande introuvable" />
+                <div className="commande-conteneur">
+                    <div className="commande-vide aura-bordure">
+                        <p>Commande introuvable.</p>
+                        <Link href="/catalogue" className="panier-bouton-principal">
+                            Voir le catalogue
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const payee = PAYEES.includes(commande.statut);
+
+    return (
+        <div className="commande-page paiment-page">
+            <Hero
+                titre={payee ? "Commande confirmée" : "Commande enregistrée"}
+                sousTitre={`Référence #${commande.id}`}
+            />
+
+            <EtapesPanier etapeActive={4} />
+
+            <div className="commande-conteneur">
+                <div className="formulairesShipping">
+                    <section className="commande-carte aura-bordure confirmation">
+                        <div className="confirmation-entete">
+                            <Sparkles className="confirmation-icone" aria-hidden="true" />
+
+                            <div>
+                                <span className="confirmation-badge">
+                                    Commande n° {commande.id}
+                                </span>
+                                <h1 className="paiment-titre">
+                                    {payee
+                                        ? "Merci, votre commande est payée !"
+                                        : "Merci, votre commande est enregistrée !"}
+                                </h1>
+                            </div>
+                        </div>
+
+                        <p className="paiment-info">
+                            {payee
+                                ? `Votre paiement de ${commande.montants.total} a bien été accepté. Nous préparons vos sceptres.`
+                                : `Votre commande sera préparée dès réception de votre paiement de ${commande.montants.total}.`}
+                        </p>
+
+                        <dl className="confirmation-infos">
+                            <div>
+                                <dt>Statut</dt>
+                                <dd>
+                                    <span className={`confirmation-statut ${commande.statut}`}>
+                                        {STATUTS[commande.statut] ?? commande.statut}
+                                    </span>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Paiement</dt>
+                                <dd>{commande.paiement}</dd>
+                            </div>
+                            <div>
+                                <dt>Confirmation envoyée à</dt>
+                                <dd>{commande.facturation.email}</dd>
+                            </div>
+                        </dl>
+
+                        <div className="confirmation-actions">
+                            <Link href="/profile?onglet=commandes" className="confirmation-bouton-secondaire">
+                                <Package size={18} />
+                                <span>Mes commandes</span>
+                            </Link>
+                            <Link href="/catalogue" className="panier-bouton-principal confirmation-bouton-principal">
+                                <span>Continuer mes achats</span>
+                                <ArrowRight size={18} />
+                            </Link>
+                        </div>
+                    </section>
+
+                    <RecapCommande commande={commande} />
+                </div>
+            </div>
+        </div>
+    );
+}
