@@ -41,6 +41,7 @@ div:has(> .formulaireContact)>*:first-child {
     display: flex;
     gap: 16px;
 }
+
 .nomPrenom>label,
 .nomPrenom>div {
     flex: 1;
@@ -66,7 +67,7 @@ div:has(> .formulaireContact)>*:first-child {
     padding: 18px 18px;
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background-color: var(--nuit);
+    background-color: rgba(7, 5, 26, 0.55);
     color: var(--blanc);
     font-family: var(--texte);
     font-size: 16px;
@@ -168,7 +169,7 @@ div:has(> .formulaireContact)>*:first-child {
         margin: 0;
         padding: 14px 18px;
         border-radius: 16px;
-        background-color: var(--nuit);
+        background-color: rgba(7, 5, 26, 0.55);
         font-size: 16px;
         font-weight: bold;
         line-height: 1.5;
