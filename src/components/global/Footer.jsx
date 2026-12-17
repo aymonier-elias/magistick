@@ -16,9 +16,9 @@ const LIENS_NAV = [
     { href: "/contact", libelle: "Contact" },
     { href: "/panier", libelle: "Panier" },
     { href: "/favoris", libelle: "Favoris" },
+    { href: "/faq", libelle: "FAQ" },
 ];
 const LIENS_LEGAL = [
-    { href: "/faq", libelle: "FAQ" },
     { href: "/mentions-legales", libelle: "Mentions légales" },
     { href: "/conditions-generales", libelle: "Conditions générales de vente" },
     { href: "/politique-confidentialite", libelle: "Politique de confidentialité" },

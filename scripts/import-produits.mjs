@@ -2,7 +2,7 @@
 //
 // Colonnes attendues :
 //   produit_id,nom,type_magie,type_produit,stock,puissance,prix,description_courte,description_longue
-//   - produit_id         -> numéro de ligne (sert seulement aux messages d'erreur)
+//   - produit_id         -> champ personnalisé « id_csv » du produit (numéro du produit dans le CSV)
 //   - nom                -> SKU (référence) ; le nom affiché est rendu lisible
 //   - type_magie         -> attribut global « Type de magie » (vide = « Sur mesure »)
 //   - type_produit       -> attribut global « Type de produit » (sceptre, livre)
@@ -39,6 +39,9 @@ const CATEGORIES = {
 };
 
 // Attributs globaux : colonne du CSV -> attribut WooCommerce et ses termes
+// Clé du champ personnalisé qui garde le produit_id du CSV
+const CLE_ID_CSV = 'id_csv';
+
 const ATTRIBUTS = {
   type_magie: {
     slug: 'type_magie',
@@ -216,7 +219,7 @@ async function main() {
   }
 
   const produits = lireCsv(chemin).map(convertirLigne);
-  const doublons = ['sku'].flatMap((cle) =>
+  const doublons = ['id', 'sku'].flatMap((cle) =>
     produits.map((p) => p[cle]).filter((v, i, liste) => liste.indexOf(v) !== i).map((v) => `${cle} ${v}`)
   );
   if (doublons.length) throw new Error(`Doublons dans le CSV : ${doublons.join(', ')}`);
@@ -292,6 +295,7 @@ async function main() {
       manage_stock: p.stock !== null,
       ...(p.stock !== null ? { stock_quantity: p.stock } : { stock_status: 'instock' }),
       categories: [{ id: idsCategories[p.categorie] }],
+      meta_data: [{ key: CLE_ID_CSV, value: String(p.id) }],
       attributes: Object.entries(ATTRIBUTS).map(([colonne, config]) => ({
         id: idsAttributs[colonne],
         visible: true,
@@ -302,7 +306,7 @@ async function main() {
 
     const existant = parSku.get(p.sku);
     const stock = p.stock === null ? 'stock non géré' : `stock ${p.stock}`;
-    const resume = `${p.nom} — ${p.prix} € — ${stock} — ${CATEGORIES[p.categorie]} — `
+    const resume = `[id_csv ${p.id}] ${p.nom} — ${p.prix} € — ${stock} — ${CATEGORIES[p.categorie]} — `
       + Object.entries(ATTRIBUTS).map(([colonne, config]) => config.termes[p.termes[colonne]]).join(' / ');
 
     if (existant) {
