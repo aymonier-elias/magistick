@@ -9,7 +9,7 @@
 //    servir les .glb avec l'en-tête Access-Control-Allow-Origin (CORS).
 //
 // 2. En secours, le site : public/object3D/<sku>/<sku>.glb
-//    où <sku> est le SKU WooCommerce du produit (ex. sceptre_lune).
+//    où <sku> est le SKU WooCommerce du produit (ex. sceptre_lunaire).
 //    Seul le .glb va dans public/ (tout ce qui s'y trouve est téléchargeable) :
 //    les sources (.blend, textures, aperçus) sont rangées dans assets-3d/.
 //
