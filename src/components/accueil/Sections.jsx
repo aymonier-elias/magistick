@@ -16,40 +16,7 @@ import Feuilles from '@/components/global/Feuilles';
 // Adresse de la création de sceptre par IA (la même que le bouton de la page À propos).
 const LIEN_CREATION = '/personnalisation';
 
-// Couleurs des badges de puissance, comme dans ProduitCard du site.
-const PUISSANCES = {
-  Apprenti: '#4ade80',
-  Adepte: '#38bdf8',
-  Maître: '#c084fc',
-  Archimage: '#fbbf24',
-};
-
-const INCONTOURNABLES = [
-  { nom: 'Sceptre Héliodore Solaire', image: 'sceptre_heliodore_solaire.jpg', puissance: 'Archimage', prix: '249,00 €', note: 5, avis: 38 },
-  { nom: 'Bâton Lunaire Améthyste', image: 'baton_lunaire_amethyste.jpg', puissance: 'Maître', prix: '189,00 €', note: 4.5, avis: 52 },
-  { nom: 'Sceptre Couronne Rose', image: 'sceptre_couronne_rose.jpg', puissance: 'Adepte', prix: '129,00 €', note: 4.5, avis: 21 },
-  { nom: 'Sceptre Solaire Émeraude', image: 'sceptre_solaire_emeraude.jpg', puissance: 'Maître', prix: '199,00 €', note: 4, avis: 17 },
-];
-
-function Etoiles({ note }) {
-  return (
-    <span className="acc-etoiles" aria-label={`${note} sur 5`}>
-      {[1, 2, 3, 4, 5].map(i => {
-        const remplissage = Math.max(0, Math.min(1, note - i + 1));
-        return (
-          <svg key={i} viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-              <linearGradient id={`e${i}-${note}`}><stop offset={remplissage} stopColor="#E35C98" /><stop offset={remplissage} stopColor="rgba(248,247,244,0.25)" /></linearGradient>
-            </defs>
-            <path fill={`url(#e${i}-${note})`} d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" />
-          </svg>
-        );
-      })}
-    </span>
-  );
-}
-
-export default function Sections() {
+export default function Sections({ incontournables }) {
   const page = useRef(null);
 
   // Halo rose des bordures (aura-bordure) quand la souris s'approche.
@@ -72,7 +39,7 @@ export default function Sections() {
         <EcolesMagie />
       </section>
 
-      {/* 2. Les incontournables (cartes comme dans le catalogue) */}
+      {/* 2. Les incontournables (vrais produits : Incontournables.jsx) */}
       <section id="incontournables" className="acc-section acc-colonne">
         <div className="acc-entete">
           <div>
@@ -83,22 +50,7 @@ export default function Sections() {
           </div>
           <Link className="bouton bouton-contour" href="/catalogue">Voir tout le catalogue →</Link>
         </div>
-        <div className="acc-grille-produits">
-          {INCONTOURNABLES.map(p => (
-            <article key={p.nom} className="acc-produit aura-bordure">
-              <span className="acc-badge acc-badge-produit" style={{ '--couleur-badge': PUISSANCES[p.puissance] }}>{p.puissance}</span>
-              <div className="acc-produit-visuel">
-                <img src={`/accueil/cartes/${p.image}`} alt={p.nom} loading="lazy" />
-              </div>
-              <h3 className="acc-produit-nom">{p.nom}</h3>
-              <div className="acc-produit-ligne">
-                <span className="acc-produit-prix">{p.prix}</span>
-                <Etoiles note={p.note} />
-              </div>
-              <Link className="acc-produit-bouton" href="/catalogue">Voir au catalogue</Link>
-            </article>
-          ))}
-        </div>
+        {incontournables}
       </section>
 
       {/* 3. Créer son propre sceptre avec l'IA de l'atelier */}
@@ -110,11 +62,7 @@ export default function Sections() {
               <span className="acc-plein">Façonnez</span> <span className="acc-contour">votre sceptre</span>
             </h2>
             <p className="acc-texte">Décrivez celui dont vous rêvez : l’IA de l’atelier le modélise en 3D sous vos yeux.</p>
-            {/* La description tapée est transmise dans l'adresse : /personnalisation?demande=… */}
-            <form className="acc-formulaire fa-formulaire" action={LIEN_CREATION}>
-              <input type="text" name="demande" maxLength={300} placeholder="Un sceptre en argent, des perles" aria-label="Décrivez votre sceptre" />
-              <button type="submit" className="bouton bouton-plein">Créer mon sceptre</button>
-            </form>
+            <Link href={LIEN_CREATION} className="bouton bouton-plein fa-bouton">Créer mon sceptre</Link>
           </div>
           {/* Le maillage 3D devient un vrai sceptre (Sceptre Sélène Lunaire, deux rendus Blender superposés) */}
           <div className="fa-scene" aria-hidden="true">

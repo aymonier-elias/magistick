@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
 import "@/css/global/feuilles.css";
 
 // Pages qui placent elles-mêmes leurs feuilles
-const PAGES_A_PART = ["/", "/propos", "/contact"];
+const PAGES_A_PART = ["/", "/propos", "/contact", "/personnalisation"];
 
 // Réglages (secondes de calme entre deux coups de vent, feuilles par coup de vent)
 const DISCRET = { pause: [8, 14], feuilles: [4, 7] };

@@ -1,0 +1,48 @@
+/* Page /personnalisation : l'atelier occupe tout l'écran, sous le header du site.
+   La page garde une vraie hauteur (posée par AtelierIA.jsx) pour que la barre de
+   défilement du site fonctionne. */
+.page-atelier {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100dvh - var(--entete, 84px));
+    background: #07051a;
+}
+
+.page-atelier iframe {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #07051a;
+    color-scheme: dark;
+}
+
+@media (max-width: 1024px) {
+    /* Le header est plus large qu'un petit écran : il glisse du doigt au lieu
+       d'agrandir toute la page (l'atelier paraîtrait dézoomé) */
+    body:has(.page-atelier) > header {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+}
+
+@media (max-width: 700px) {
+    /* La flèche « haut de page » cacherait le bouton d'envoi de l'atelier */
+    body:has(.page-atelier) .back-to-top {
+        display: none;
+    }
+}
+
+/* Ici le header ne se réduit pas en pastille au défilement : la barre des étapes
+   de l'atelier est collée dessous et doit rester dans son prolongement */
+body:has(.page-atelier) > header[class] {
+    top: 0;
+    max-width: 100%;
+    padding: 22px 48px;
+    border-color: transparent;
+    border-radius: 0;
+    background-color: var(--nuit);
+    box-shadow: none;
+}

@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Atelier IA déjà construit (projet IA-sceptre)
+    "public/atelier-ia/**",
   ]),
 ]);
 

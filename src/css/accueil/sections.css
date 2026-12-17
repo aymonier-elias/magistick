@@ -26,35 +26,20 @@
 .page-accueil .acc-contour { color: transparent; -webkit-text-stroke: 2.4px rgba(255,255,255,.8); }
 .page-accueil .acc-texte { margin: 18px 0 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #d9cff5; }
 .page-accueil .acc-carte { border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
-.page-accueil .acc-badge {
-  display: inline-block; border: 1px solid; border-radius: 32px; padding: 3px 14px; font-size: 13px; font-weight: 700;
-  color: var(--couleur-badge); background: color-mix(in srgb, var(--couleur-badge) 14%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--couleur-badge) 25%, transparent);
-}
 .page-accueil .acc-entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .page-accueil .acc-entete-centre { flex-direction: column; align-items: center; text-align: center; gap: 0; }
 .page-accueil .acc-entete-centre .acc-texte { margin-inline: auto; }
 
 /* Quiz : voir magie.css */
 
-/* ---------- 2. Incontournables (carte-produit du catalogue) ---------- */
+/* ---------- 2. Incontournables (composant ProduitCard du catalogue, styles dans catalogue.css) ---------- */
 .page-accueil .acc-grille-produits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
-.page-accueil .acc-produit {
-  display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06);
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-.page-accueil .acc-produit:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(0,0,0,.45); }
-.page-accueil .acc-badge-produit { position: absolute; top: 20px; left: 20px; z-index: 1; font-size: 12px; }
-.page-accueil .acc-produit-visuel { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #0b0a22; }
-.page-accueil .acc-produit-visuel img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .6s cubic-bezier(.22,1,.36,1); }
-.page-accueil .acc-produit:hover img { transform: scale(1.06); }
-.page-accueil .acc-produit-nom { margin: 6px 8px 0; font: 700 17px/1.3 var(--texte); }
-.page-accueil .acc-produit-ligne { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; }
-.page-accueil .acc-produit-prix { font: 400 18px var(--titre); color: var(--rose-clair); }
-.page-accueil .acc-etoiles { display: inline-flex; gap: 2px; }
-.page-accueil .acc-etoiles svg { width: 15px; height: 15px; filter: drop-shadow(0 0 4px rgba(255,42,133,.45)); }
-.page-accueil .acc-produit-bouton { text-decoration: none; margin: 8px 8px 4px; padding: 10px 14px; border-radius: 32px; background: var(--rose); color: var(--nuit); font-weight: 700; font-size: 15px; text-align: center; cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
-.page-accueil .acc-produit-bouton:hover { box-shadow: 0 0 16px rgba(227,92,152,.6); transform: translateY(-1px); }
+/* prix et étoiles sur une seule ligne dans toutes les cartes */
+.page-accueil .acc-grille-produits .carte-etoiles svg { width: 15px; height: 15px; }
+/* cartes vides pendant que la boutique répond */
+.page-accueil .acc-produit-attente { aspect-ratio: 1 / 1.5; border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06); animation: accueil-attente 1.2s ease-in-out infinite alternate; }
+@keyframes accueil-attente { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .page-accueil .acc-produit-attente { animation: none; } }
 
 /* ---------- 3. Façonnez votre sceptre (création par IA) ---------- */
 .page-accueil .fa-carte {
@@ -64,8 +49,7 @@
 .page-accueil .fa-texte { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; padding: 48px 0 48px clamp(24px, 4.5vw, 64px); }
 .page-accueil .fa-texte .acc-titre span { display: block; }
 .page-accueil .fa-texte .acc-texte { max-width: 460px; }
-.page-accueil .fa-carte .fa-formulaire { justify-content: flex-start; margin: 26px 0 0; max-width: 540px; }
-.page-accueil .fa-carte .fa-formulaire .bouton { white-space: nowrap; }
+.page-accueil .fa-carte .fa-bouton { align-self: flex-start; margin-top: 26px; white-space: nowrap; }
 /* le sceptre, en diagonale, dépasse en haut de la carte et sort par le bas */
 .page-accueil .fa-scene { position: relative; clip-path: inset(-120px -60px 0 -160px); pointer-events: none; }
 .page-accueil .fa-baton { position: absolute; left: 70%; top: -78px; height: 900px; aspect-ratio: 318 / 1708; translate: -50% 0; rotate: 33deg; transform-origin: 50% 12%; }
@@ -78,15 +62,12 @@
 @keyframes accueil-fa-fil { 0%, 10% { clip-path: inset(2% -20% 0 -20%); } 80%, 100% { clip-path: inset(62% -20% 0 -20%); } }
 @keyframes accueil-fa-reel { 0%, 10% { clip-path: inset(-2% -20% 98% -20%); } 80%, 100% { clip-path: inset(-2% -20% 38% -20%); } }
 @keyframes accueil-fa-trait { 0%, 10% { height: 2%; } 80%, 100% { height: 62%; } }
-@media (max-width: 1000px) {
-  .page-accueil .fa-carte .fa-formulaire { flex-direction: column; align-items: flex-start; } .page-accueil .fa-carte .fa-formulaire input { flex: none; width: 100%; }
-}
 @media (max-width: 700px) {
   .page-accueil .fa-carte { grid-template-columns: 1fr; margin-top: 90px; background: radial-gradient(ellipse 90% 45% at 60% 18%, rgba(157,60,192,.45), transparent 75%), var(--indigo); }
   .page-accueil .fa-scene { order: -1; height: 250px; clip-path: inset(-120px -20px 0 0); }
   .page-accueil .fa-baton { left: 66%; top: -64px; height: 680px; rotate: 40deg; }
   .page-accueil .fa-texte { padding: 22px 22px 30px; background: linear-gradient(transparent, var(--indigo) 60px); margin-top: -50px; padding-top: 62px; border-radius: 0 0 18px 18px; }
-  .page-accueil .fa-carte .fa-formulaire, .page-accueil .fa-carte .fa-formulaire .bouton { width: 100%; text-align: center; justify-content: center; }
+  .page-accueil .fa-carte .fa-bouton { width: 100%; text-align: center; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .page-accueil .fa-fil, .page-accueil .fa-reel, .page-accueil .fa-trait { animation: none; } }
 
@@ -111,12 +92,10 @@
 /* Téléphone et tablette : deux produits par ligne, en plus petit. */
 @media (max-width: 900px) {
   .page-accueil .acc-grille-produits { max-width: 600px; margin-inline: auto; gap: 12px; }
-  .page-accueil .acc-produit { padding: 8px; gap: 5px; border-radius: 14px; } .page-accueil .acc-produit-visuel { aspect-ratio: 1; border-radius: 9px; }
-  .page-accueil .acc-badge-produit { top: 13px; left: 13px; padding: 2px 9px; font-size: 10.5px; }
-  .page-accueil .acc-produit-nom { margin: 4px 4px 0; font-size: 14px; min-height: 2.6em; }
-  .page-accueil .acc-produit-ligne { padding: 0 4px; flex-direction: column; align-items: flex-start; gap: 2px; } .page-accueil .acc-produit-prix { font-size: 14px; }
-  .page-accueil .acc-etoiles { gap: 1px; } .page-accueil .acc-etoiles svg { width: 11px; height: 11px; }
-  .page-accueil .acc-produit-bouton { margin: 5px 2px 2px; padding: 7px 8px; font-size: 13px; }
+}
+@media (max-width: 560px) {
+  .page-accueil .acc-grille-produits .carte-nom { min-height: 2.6em; }
+  .page-accueil .acc-grille-produits .carte-bouton-panier { padding: 9px 4px; font-size: 12.5px; white-space: nowrap; }
 }
 @media (max-width: 860px) {
   .page-accueil .acc-section { padding: 70px 6vw 30px; }

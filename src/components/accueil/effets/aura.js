@@ -4,11 +4,12 @@
 const PORTEE = 170; // distance (px) à partir de laquelle la bordure commence à s'allumer
 
 export function activerAura(racine) {
-  const cartes = [...racine.querySelectorAll('.aura-bordure')];
+  const trouvees = racine.getElementsByClassName('aura-bordure'); // liste toujours à jour : les produits arrivent après la page
   let x = -1e4, y = -1e4, image = 0, suivi = 0;
 
   function placer() {
     image = 0;
+    const cartes = [...trouvees];
     const mesures = cartes.map(el => el.getBoundingClientRect()); // lire d'abord, écrire ensuite
     let proche = false;
     cartes.forEach((el, i) => {

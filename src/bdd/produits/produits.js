@@ -6,6 +6,7 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { wc, wcAvecTotal } from '../woocommerce';
 import { urlModele3d } from './modeles3d';
+import { sansSurMesure } from '../panier/surMesure';
 
 // Valeurs acceptées pour le filtre de disponibilité
 export const DISPONIBILITES = {
@@ -73,7 +74,7 @@ export async function getCatalogue({ page = 1, parPage = 20, ...filtres } = {}) 
   };
 
   try {
-    const { data, total, totalPages } = await wcAvecTotal((api) => api.get('products', params));
+    const { data, total, totalPages } = await wcAvecTotal(async (api) => api.get('products', { ...params, ...(await sansSurMesure()) }));
     return {
       produits: data.map((p) => ({ ...p, modele3d: urlModele3d(p) })),
       total,
@@ -94,8 +95,9 @@ const CACHE_CATALOGUE = { revalidate: 3600, tags: [TAG_CATALOGUE] };
 
 // Prix le plus élevé du catalogue (borne du curseur « Prix max »), ou 0.
 const prixLePlusHaut = unstable_cache(async () => {
+  const exclus = await sansSurMesure();
   const [produit] = await wc((api) =>
-    api.get('products', { status: 'publish', orderby: 'price', order: 'desc', per_page: 1, _fields: 'price' })
+    api.get('products', { ...exclus, status: 'publish', orderby: 'price', order: 'desc', per_page: 1, _fields: 'price' })
   );
   return Math.ceil(Number(produit?.price) || 0);
 }, ['prix-le-plus-haut'], CACHE_CATALOGUE);
@@ -107,9 +109,10 @@ const prixLePlusHaut = unstable_cache(async () => {
 // Tous les produits correspondant aux paramètres, seulement les champs utiles aux comptages
 async function tousLesProduits(params) {
   const produits = [];
+  const exclus = await sansSurMesure();
   for (let page = 1; ; page++) {
     const lot = await wc((api) =>
-      api.get('products', { ...params, page, per_page: 100, _fields: 'id,categories,attributes' })
+      api.get('products', { ...params, ...exclus, page, per_page: 100, _fields: 'id,categories,attributes' })
     );
     produits.push(...lot);
     if (lot.length < 100) return produits;

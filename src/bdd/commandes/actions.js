@@ -55,7 +55,7 @@ export async function recommander(idCommande, etatPrecedent, formData) {
     if (erreur) return { erreur };
 
     for (const ligne of commande.line_items) {
-      const resultat = await ajouterAuPanier(ligne.product_id, ligne.quantity);
+      const resultat = await ajouterAuPanier(ligne.variation_id || ligne.product_id, ligne.quantity);
       if (resultat.erreur) return { erreur: `${ligne.name} : ${resultat.erreur}` };
     }
   } catch (e) {

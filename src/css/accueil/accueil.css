@@ -9,7 +9,7 @@
   font: 16px/1.6 var(--texte); color: var(--blanc);
 }
 /* Le site met toutes les marges à zéro ; cette page a été dessinée avec celles du navigateur. */
-.page-accueil :where(p, h1, h2, h3, ul, ol, figure, button, input) { margin: revert; padding: revert; }
+.page-accueil :where(p, h1, h2, h3, ul, ol, figure, button, input):where(:not(.carte-produit *)) { margin: revert; padding: revert; }
 
 /* ---------- Header du site (components/global/Header.jsx, non modifié) ----------
    Sur l'accueil il flotte par-dessus la page. Il reste caché pendant l'arbre et les cartes, et apparaît

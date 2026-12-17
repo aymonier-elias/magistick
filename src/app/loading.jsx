@@ -64,7 +64,8 @@ export default function Loading() {
                 </svg>
 
                 <p className="cr-message">
-                    Le cristal s&apos;éveille
+                    {/* Ancien texte, gardé au cas où : Le cristal s&apos;éveille */}
+                    Chargement en cours
                     <span className="cr-points" aria-hidden="true">
                         <span>.</span>
                         <span>.</span>

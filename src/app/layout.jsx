@@ -56,7 +56,7 @@ export default async function RootLayout({ children }) {
 
         {children}
 
-        <Hide chemins={["/connexion"]}>
+        <Hide chemins={["/connexion", "/personnalisation"]}>
           <Footer />
         </Hide>
       </body>

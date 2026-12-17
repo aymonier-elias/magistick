@@ -40,7 +40,8 @@ function choisirMode() {
   return vu || mouvementReduit() || window.matchMedia(PETIT_ECRAN).matches ? 'directe' : 'animation';
 }
 
-export default function PageAccueil() {
+// incontournables : cartes produit préparées côté serveur (app/page.jsx)
+export default function PageAccueil({ incontournables }) {
   const host = useRef(null);
   const page = useRef(null);
   const racine = useRef(null);
@@ -127,7 +128,7 @@ export default function PageAccueil() {
         </div>
       </main>
 
-      <Sections />
+      <Sections incontournables={incontournables} />
     </div>
   );
 }
