@@ -59,7 +59,7 @@ export default async function Paiment() {
                         </div>
                     </div>
 
-                    <RecapPanier panier={panier} />
+                    <RecapPanier panier={panier} afficherTaxes />
                 </div>
             </div>
         </div>

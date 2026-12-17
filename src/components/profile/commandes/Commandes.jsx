@@ -98,7 +98,8 @@ function Commande({ commande }) {
                         <li key={ligne.id}>
                             <Link href={`/catalogue/${ligne.product_id}`}>{ligne.name}</Link>
                             <span>× {ligne.quantity}</span>
-                            <span>{formatPrix(ligne.total)}</span>
+                            {/* total : HT après réduction, on ajoute sa TVA */}
+                            <span>{formatPrix(Number(ligne.total) + Number(ligne.total_tax))}</span>
                         </li>
                     ))}
                 </ul>

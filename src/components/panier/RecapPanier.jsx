@@ -1,8 +1,9 @@
     // Récapitulatif du panier (pages Livraison et Paiement), styles dans css/panier/order.css.
 // panier : résultat de getPanier ; children : bouton affiché sous le total.
+// afficherTaxes : détaille les taxes comprises sous le total (page Paiement).
 import Coupons from "@/components/panier/Coupons";
 
-export default function RecapPanier({ panier, children }) {
+export default function RecapPanier({ panier, afficherTaxes = false, children }) {
     const { montants, items_count: nbArticles } = panier;
     const coupons = panier.coupons ?? [];
     const articles = panier.items ?? [];
@@ -68,6 +69,16 @@ export default function RecapPanier({ panier, children }) {
                 <span>Total TTC : </span>
                 <strong>{montants.total}</strong>
             </div>
+
+            {afficherTaxes && montants.taxes.length > 0 && (
+                <ul className="recap-taxes">
+                    {montants.taxes.map((taxe) => (
+                        <li key={taxe.nom}>
+                            Dont {taxe.nom}{taxe.taux ? ` (${taxe.taux})` : ""} : {taxe.montant}
+                        </li>
+                    ))}
+                </ul>
+            )}
 
             {children}
         </aside>
