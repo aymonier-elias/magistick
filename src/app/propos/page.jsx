@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 // Composants
+import Feuilles from '@/components/global/Feuilles';
 import ScenePropos from '@/components/propos/ScenePropos';
 import Apparition from '@/components/propos/Apparition';
 import FumeePropos from '@/components/propos/FondPropos';
@@ -38,6 +39,7 @@ export default async  function Propos() { // ENLEVER ASYNC !!!!!!!!!!!!!!!!!!!!!
     return (
         <div className="propos">
             <ScenePropos />
+            <Feuilles />
             <FumeePropos />
 
             {/* 1. Histoire : texte à gauche, sceptre à droite */}

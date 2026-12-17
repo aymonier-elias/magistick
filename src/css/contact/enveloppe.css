@@ -4,8 +4,19 @@
    Les messages d'erreur et le champ piège viennent de contact.css.
    ========================================================================= */
 
+/* Feuilles roses (components/global/Feuilles.jsx) : au-dessus de la bannière, derrière les textes,
+   l'enveloppe et l'atelier. */
+div:has(> .contact-corps) {
+    position: relative;
+}
+
+div:has(> .contact-corps) > .feuilles {
+    z-index: 1;
+}
+
 .contact-corps {
     position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
     gap: clamp(28px, 3.4vw, 56px);

@@ -7,6 +7,7 @@ import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 // Composants
 import FormulaireContact from "@/components/contact/FormulaireContact";
+import Feuilles from "@/components/global/Feuilles";
 import Hero from "@/components/global/Hero";
 
 // Style
@@ -29,6 +30,8 @@ export default async function Contact() {
                 titreContour="Contacter"
                 description="Une question, une idée, une commande ? Nous sommes là pour vous."
             />
+
+            <Feuilles contact />
 
             {/* Enveloppe à gauche, atelier à droite (css/contact/enveloppe.css) */}
             <div className="contact-corps">
