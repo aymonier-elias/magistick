@@ -22,7 +22,6 @@
   --ink-muted: #bdb8d6;
   --muted: #bdb8d6;
 }
-@font-face { font-family: 'Anta'; src: url('/atelier-ia/fonts/Anta/Anta-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
 :root { font-family: var(--font-ui); color: var(--paper); background: var(--night); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 80% 0%, #4e299c24, transparent 55%), var(--night); }
@@ -37,6 +36,9 @@ a { color: inherit; }
 button svg { display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+
+/* Ordinateur peu puissant : pas de flou derrière les panneaux (très coûteux) */
+html[data-qualite="0"] *,html[data-qualite="1"] *{backdrop-filter:none!important}
 .creation-en-cours{
  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(340px,calc(100vw - 36px));
  padding:24px 35px 31px;overflow:hidden;text-align:center;color:#f7f2ff;
@@ -116,12 +118,11 @@ button svg { display: block; }
 .selecteur-couleur-libre{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:#eadff3}
 .selecteur-couleur-libre input{width:48px;height:26px;padding:2px;border:1px solid #a879c777;border-radius:6px;background:#211832;cursor:pointer}
 .selecteur-couleur-fermer{width:100%;margin-top:10px;padding:6px;border:1px solid #a879c777;border-radius:7px;background:#2c1f44;color:#eadff3;font:inherit;font-size:11px;cursor:pointer}
-@font-face{font-family:'Cinzel accueil';src:url('/atelier-ia/fonts/Cinzel_Decorative/CinzelDecorative-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 @property --angle-lueur{syntax:'<angle>';initial-value:0deg;inherits:false;}
 .accueil-sceptre{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;padding:40px 24px;color:#fff9f3;font-family:'Segoe UI',system-ui,sans-serif;}
 .accueil-sceptre::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#07051ac9 0%,#07051a70 35%,#07051a00 72%);}
 .accueil-contenu{width:min(100%,820px);text-align:center;transform:translateY(-3vh);animation:accueil-apparition .8s ease-out both;}
-.accueil-contenu h1{margin:0 0 22px;font-family:'Cinzel accueil',Georgia,serif;font-size:clamp(30px,4.2vw,54px);font-weight:400;line-height:1.3;letter-spacing:.01em;text-wrap:balance;text-shadow:0 2px 20px #07051aff;}
+.accueil-contenu h1{margin:0 0 22px;font-family:var(--font-display);font-size:clamp(30px,4.2vw,54px);font-weight:400;line-height:1.3;letter-spacing:.01em;text-wrap:balance;text-shadow:0 2px 20px #07051aff;}
 .accueil-contenu>p{max-width:590px;margin:0 auto 36px;font-size:clamp(16px,1.5vw,18px);line-height:1.7;color:#eee6f5;text-wrap:balance;text-shadow:0 1px 8px #07051a;}
 /* Même bordure rose que les champs et les cartes du site Magistick */
 .recherche-magique{position:relative;isolation:isolate;border-radius:26px;padding:1.5px;background:#e35c98a6;box-shadow:0 16px 55px #07051a70;text-align:left;transition:background .3s ease,box-shadow .3s ease;}
@@ -301,7 +302,7 @@ button svg { display: block; }
 .exploration-fixe{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 18% 45%,#07051a7d,transparent 65%),linear-gradient(0deg,#07051ab0,transparent 40%);}
 .exploration-entete{position:absolute;z-index:5;top:24px;left:32px;right:32px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
 .exploration-entete>div>span{font-size:10px;letter-spacing:.22em;color:#e5c2e9;}
-.exploration-entete h1{font:400 clamp(17px,1.8vw,24px)/1.5 'Cinzel accueil',Georgia,serif;letter-spacing:0;margin:5px 0 0;text-shadow:0 2px 15px #07051a;}
+.exploration-entete h1{font:400 clamp(17px,1.8vw,24px)/1.5 var(--font-display);letter-spacing:0;margin:5px 0 0;text-shadow:0 2px 15px #07051a;}
 .exploration-actions{display:flex;gap:8px;}
 .exploration-actions button,.exploration-rotation{background:#07051aba;border:1px solid #c7b2d440;border-radius:12px;color:#f5eaf7;padding:10px 14px;font-size:12px;backdrop-filter:blur(12px);}
 .exploration-scene{position:absolute;left:32%;right:9%;top:80px;bottom:185px;z-index:1;}
@@ -421,7 +422,7 @@ button svg { display: block; }
     linear-gradient(158deg, #07051a 0%, #07051a 32%, #1c1734 78%, #07051a);
 }
 .final-cristal-texte { height: 100%; box-sizing: border-box; overflow-y: auto; padding: 8px clamp(12px,1.6vw,28px); scrollbar-width: thin; scrollbar-color: #6776aa transparent; }
-.final-panneau h2,.final-panneau h3 { color: #f1edff; font-family: 'Cinzel accueil', Georgia, serif; }
+.final-panneau h2,.final-panneau h3 { color: #f1edff; font-family: var(--font-display); }
 .final-cristal-texte>span,.final-panneau dt,.final-panneau small { color: #b6cbeb; }
 .final-cristal-texte>span { font-size: 10px; letter-spacing: .14em; }
 .final-panneau dd,.final-panneau p { color: #eeeaff; }
@@ -589,7 +590,7 @@ button svg { display: block; }
 .exploration-panneau{left:auto;right:var(--marge-atelier);top:106px;bottom:190px;width:var(--largeur-atelier);gap:10px;padding:0;overflow:hidden}
 .atelier-elements{flex:0 0 auto;padding:16px 17px 12px;border:1px solid #a577d752;border-radius:18px;background:linear-gradient(140deg,#07051aeb,#201938e0);backdrop-filter:blur(16px)}
 .atelier-elements>.exploration-surtitre{font-size:8px;line-height:1.7;letter-spacing:.14em;color:#e3b3e5}
-.atelier-elements>h2{font:400 18px/1.45 'Cinzel accueil',Georgia,serif;margin:5px 0 12px;color:#fff0fa}
+.atelier-elements>h2{font:400 18px/1.45 var(--font-display);margin:5px 0 12px;color:#fff0fa}
 .atelier-elements .exploration-niveaux{position:static;translate:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:auto;max-height:none;padding:0;overflow:visible}
 .atelier-elements .exploration-niveaux>button:not(.exploration-rotation){justify-content:flex-start;flex-direction:row;min-width:0;gap:6px;padding:7px 8px;min-height:32px;border:1px solid #a789c448;border-radius:9px;background:#07051a59;text-align:left;color:#ddd1ec}
 .atelier-elements .exploration-niveaux>button>span:first-child{order:0;flex:0 0 15px;width:15px;height:15px;border:0;border-radius:0;box-shadow:none;background:none;font-size:11px;color:#c5a2e5}

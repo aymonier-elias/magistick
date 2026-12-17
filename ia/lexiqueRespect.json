@@ -1,0 +1,11 @@
+{
+  "reponse": "Je n’apprécie pas la manière dont tu me parles. Nous pouvons continuer à créer ton sceptre en restant respectueux.",
+  "motifs": [
+    "\\b(?:sale|pauvre|espece de|putain de) (?:esclav(?:e|es)?|con(?:ne)?|connard(?:e)?|connasse|idiot(?:e)?|imbecile|salope|debile)\\b",
+    "\\b(?:t es|t est|tu es|vous etes|tes|t) (?:(?:vraiment|trop|completement|tellement|totalement|qu un|une?) )*(?:nu+l+e?|con(?:ne)?|connard(?:e)?|connasse|debile|idiot(?:e)?|stupide|imbecile|minable|merdique|inutile|merde)\\b",
+    "\\b(?:va|vas|allez) (?:te|vous|t) faire (?:foutre|enculer)\\b",
+    "\\b(?:ferme ta gueule|ta gueule|ferme la|nique ta mere|fils de pute|fille de pute|fdp|ntm)\\b",
+    "\\b(?:connard|connasse|encule|enculee|salope|salopard)\\b",
+    "\\b(?:travaille|bosse|obeis) (?:mon |ma |sale )?esclav(?:e|es)?\\b"
+  ]
+}

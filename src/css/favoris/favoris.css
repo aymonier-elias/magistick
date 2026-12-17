@@ -3,7 +3,7 @@
    ========================================================================= */
 
 .favoris-corps {
-    margin: 28px 64px 64px;
+    margin: 28px clamp(16px, 4.5vw, 64px) 64px;
     display: flex;
     flex-direction: column;
     gap: 32px;
@@ -68,13 +68,13 @@
     gap: 10px;
     width: auto;
     margin: 0;
-    padding: 11px 24px;
+    padding: 10px 20px;
     border: none;
     border-radius: 32px;
     background: var(--rose);
     color: var(--nuit);
     font-family: var(--texte);
-    font-size: 18px;
+    font-size: 15px;
     font-weight: bold;
     white-space: nowrap;
     cursor: pointer;
@@ -85,6 +85,8 @@
 
     svg {
         flex-shrink: 0;
+        width: 18px;
+        height: 18px;
     }
 }
 
@@ -100,6 +102,15 @@
 .favoris-action-globale button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* ----- Grille des cartes : même grille que le catalogue ----- */
+
+.listeFavoris {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 1.5vw, 20px);
+    row-gap: clamp(18px, 2vw, 28px);
 }
 
 /* ----- État vide (aucun favori) ----- */
@@ -185,4 +196,124 @@
     letter-spacing: 0.05em;
     color: var(--blanc);
     margin-bottom: 24px;
+}
+
+/* ----- Responsive ----- */
+
+@media (max-width: 1100px) {
+    .listeFavoris {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .listeFavoris {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Header sur deux lignes : plus large que l'écran, il dézoomait toute la page
+       (sur cette page seulement, comme sur l'accueil et la page contact) */
+    body:has(.favoris-page) > header[class] {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 10px 16px;
+    }
+
+    body:has(.favoris-page) > header[class] > nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0;
+        padding: 0 6px 4px;
+        font-size: 15px;
+    }
+
+    body:has(.favoris-page) > header[class] > div {
+        margin-left: auto;
+        gap: 12px;
+    }
+
+    .favoris-page h1 {
+        font-size: clamp(38px, 11vw, 70px);
+    }
+}
+
+@media (max-width: 600px) {
+    .favoris-corps {
+        gap: 22px;
+        margin-top: 8px;
+    }
+
+    .favoris-compte,
+    .favoris-total,
+    .favoris-total span {
+        font-size: 17px;
+    }
+
+    .favoris-compte span {
+        font-size: 20px;
+    }
+
+    .favoris-action-globale,
+    .favoris-action-globale .carte-panier,
+    .favoris-action-globale button {
+        width: 100%;
+        padding-inline: 0;
+    }
+
+    .listeFavoris {
+        gap: 12px;
+    }
+
+    /* Deux cartes par ligne : prix au-dessus des étoiles, contenu plus compact */
+    .listeFavoris .carte-ligne {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-inline: 4px;
+    }
+
+    .listeFavoris .carte-panier {
+        padding-inline: 0;
+    }
+
+    .listeFavoris .carte-bouton-panier {
+        padding-inline: 8px;
+        font-size: 13px;
+    }
+
+    .favoris-vide {
+        padding: 44px 18px;
+    }
+
+    .favoris-vide h2,
+    .favoris-sous-titre {
+        font-size: 19px;
+    }
+
+    body:has(.favoris-page) > header[class] > nav {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    /* Logo réduit au M, pour que tout tienne sur la première ligne */
+    body:has(.favoris-page) > header[class] > a::after {
+        display: none;
+    }
+
+    .favoris-page > section:first-child {
+        min-height: 0;
+        padding: 64px 20px 44px;
+    }
+
+    .favoris-page > section:first-child p {
+        font-size: 16px;
+    }
+}
+
+/* Tout petits téléphones : une carte par ligne */
+@media (max-width: 339px) {
+    .listeFavoris {
+        grid-template-columns: 1fr;
+    }
 }

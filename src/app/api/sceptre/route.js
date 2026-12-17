@@ -1,31 +1,28 @@
-// L'IA des sceptres (projet IA-sceptre), utilisée par la page /personnalisation.
+// L'IA des sceptres (dossier ia/ à la racine), utilisée par la page /personnalisation.
 //
-// En local : rien à lancer en plus du site, l'IA est démarrée ici à chaque demande.
-//   Son dossier est DOSSIER_IA ; s'il est ailleurs, le préciser dans .env.local.
-// En ligne : mettre l'adresse du serveur de l'IA dans la variable IA_URL.
+// Par défaut : Python est lancé ici à chaque demande (environ 0,1 s). Il faut seulement
+//   Python 3.9 ou plus, aucune bibliothèque. S'il n'est pas trouvé, mettre son chemin
+//   dans la variable PYTHON de .env.local.
+// Sur un autre serveur (VPS) : lancer ia/serveur.py là-bas et mettre son adresse dans IA_URL.
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import path from "node:path";
 
 const { IA_URL } = process.env;
-const DOSSIER_IA = process.env.DOSSIER_IA
-    || "D:/Documents/Cours/Troisieme année/Création IA/IA-sceptre";
-const DELAI = 90000;
+const DELAI = 30000;
 
-// Lance IA/api_ia.py avec la phrase et le contexte, et renvoie sa réponse
-function demanderEnLocal({ phrase, contexte }) {
-    const dossier = `${DOSSIER_IA}/IA`;
-    const python = `${dossier}/.venv/Scripts/python.exe`;
-    if (!existsSync(/* turbopackIgnore: true */ python)) {
-        throw new Error(`IA introuvable dans ${DOSSIER_IA}`);
-    }
+// Selon l'ordinateur, Python ne s'appelle pas pareil : on garde le premier qui répond
+const PYTHONS = process.env.PYTHON ? [process.env.PYTHON]
+    : process.platform === "win32" ? ["python", "py", "python3"] : ["python3", "python"];
+let pythonTrouve = null;
 
+function lancerPython(python, { phrase, contexte }) {
     return new Promise((resolve, reject) => {
         const ia = spawn(
             /* turbopackIgnore: true */ python,
-            [`${dossier}/api_ia.py`, phrase, JSON.stringify(contexte ?? {})],
+            ["api_ia.py", phrase, JSON.stringify(contexte ?? {})],
             {
-                cwd: dossier,
-                env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+                cwd: path.join(/* turbopackIgnore: true */ process.cwd(), "ia"),
+                env: { ...process.env, PYTHONIOENCODING: "utf-8", IA_SANS_APPRENTISSAGE: "1" },
                 timeout: DELAI,
                 windowsHide: true,
             }
@@ -36,7 +33,7 @@ function demanderEnLocal({ phrase, contexte }) {
         ia.stderr.setEncoding("utf8").on("data", (texte) => { erreur += texte; });
         ia.on("error", reject);
         ia.on("close", (code) => {
-            if (code !== 0) return reject(new Error(`Python (code ${code}) : ${erreur.slice(-1500)}`));
+            if (code !== 0) return reject(new Error(`${python} (code ${code}) : ${erreur.slice(-1500)}`));
             try {
                 resolve(JSON.parse(reponse));
             } catch {
@@ -44,6 +41,22 @@ function demanderEnLocal({ phrase, contexte }) {
             }
         });
     });
+}
+
+async function demanderEnLocal(demande) {
+    if (pythonTrouve) return lancerPython(pythonTrouve, demande);
+
+    const erreurs = [];
+    for (const python of PYTHONS) {
+        try {
+            const reponse = await lancerPython(python, demande);
+            pythonTrouve = python;
+            return reponse;
+        } catch (erreur) {
+            erreurs.push(erreur.message);
+        }
+    }
+    throw new Error(`Python ne répond pas. ${erreurs.join(" | ")}`);
 }
 
 async function demanderEnLigne(demande) {
