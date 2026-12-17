@@ -10,7 +10,7 @@ import * as THREE from "three";
 
 // React
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { Cloud, Clouds, Environment, Float, Lightformer } from "@react-three/drei";
+import { Cloud, Clouds, Environment, Float, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
@@ -233,12 +233,12 @@ function BrumeRealiste({ progression }) {
     });
 
     return (
-        <Clouds material={THREE.MeshLambertMaterial} limit={200}>
+        <Clouds material={THREE.MeshLambertMaterial} limit={120}>
             {NAPPES.map((nappe, i) => (
                 <group key={nappe.graine} ref={(g) => (nappes.current[i] = g)} position={nappe.position}>
                     <Cloud
                         seed={nappe.graine}
-                        segments={20}
+                        segments={14}
                         bounds={nappe.etendue}
                         volume={nappe.volume}
                         color={nappe.couleur}
@@ -314,11 +314,25 @@ function Eclairage() {
     );
 }
 
+// Pixel ratio de l'écran, limité à 2
+const dprMax = () => Math.min(window.devicePixelRatio || 1, 2);
+
 export default function ScenePropos() {
     const progression = useRef(0);
     const etat = useRef(null); // pose actuelle, calculée par le Rig à chaque image
     const pointeur = useRef({ x: 0, y: 0 });
     const [prete, setPrete] = useState(false);
+
+    // ----- Performances -----
+    // Pixel ratio limité à 2 (écrans très denses : 3 ou 4 = 2 à 4 fois plus de pixels à calculer pour rien).
+    // On démarre à 1 (rendu côté serveur, pas de window), puis on passe à la vraie valeur.
+    const [dpr, setDpr] = useState(1);
+    // "haute" par défaut ; passe en "basse" si l'ordinateur n'arrive pas à suivre (voir PerformanceMonitor)
+    const [qualite, setQualite] = useState("haute");
+
+    useEffect(() => {
+        setDpr(dprMax());
+    }, []);
 
     // Le canvas ne reçoit pas les clics (pointer-events: none) :
     // on suit donc le défilement et la souris sur la fenêtre.
@@ -368,10 +382,32 @@ export default function ScenePropos() {
         <div className={`propos-scene ${prete ? "propos-scene-prete" : ""}`} aria-hidden="true">
             <Canvas
                 camera={{ position: [0, 0, 7], fov: 35 }}
-                dpr={[1, 2]}
-                gl={{ antialias: false, powerPreference: "high-performance" }}
+                dpr={dpr}
+                // powerPreference : demande la carte graphique dédiée (le navigateur peut refuser, voir explications)
+                // antialias false : l'anticrénelage est fait par le post-traitement (EffectComposer)
+                // stencil false : tampon inutile ici, un peu de mémoire en moins
+                gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
+                // Aucune ombre en temps réel : elles coûtent très cher et le sceptre n'en a pas besoin
+                shadows={false}
                 onCreated={() => setPrete(true)}
             >
+                {/* Mesure les images par seconde : si ça rame, on baisse la qualité (pixel ratio 1, moins d'anticrénelage),
+                    si ça redevient fluide, on la remonte. Après 3 allers-retours, on reste en qualité basse. */}
+                <PerformanceMonitor
+                    onDecline={() => {
+                        setDpr(1);
+                        setQualite("basse");
+                    }}
+                    onIncline={() => {
+                        setDpr(dprMax());
+                        setQualite("haute");
+                    }}
+                    flipflops={3}
+                    onFallback={() => {
+                        setDpr(1);
+                        setQualite("basse");
+                    }}
+                />
                 <color attach="background" args={["#07051a"]} />
                 {/* Brouillard repoussé : il ne doit toucher que les paillettes du fond, pas le sceptre */}
                 <fog attach="fog" args={["#07051a", 10, 20]} />
@@ -390,8 +426,8 @@ export default function ScenePropos() {
                     {/* Post-traitement : halo lumineux et vignettage.
                         Pour un sceptre net : pas d'aberration chromatique ni de grain (ils floutaient les contours),
                         Bloom réservé aux zones vraiment lumineuses (reflet, pierre) et plus serré,
-                        anticrénelage renforcé pour le manche fin. */}
-                    <EffectComposer multisampling={8}>
+                        anticrénelage pour le manche fin : 4 échantillons en qualité haute (8 coûtait trop cher), 0 en qualité basse. */}
+                    <EffectComposer multisampling={qualite === "haute" ? 4 : 0}>
                         <Bloom mipmapBlur luminanceThreshold={1.1} intensity={0.9} radius={0.5} />
                         {/* Vignettage adouci : à 0.85 il assombrissait le sceptre quand il passe sur les côtés */}
                         <Vignette offset={0.3} darkness={0.6} />
