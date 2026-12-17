@@ -5,16 +5,18 @@ import { ShoppingBag, ArrowRight } from "lucide-react";
 // bdd
 import { getPanierDetailed } from "@/bdd/panier/panier";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
+import { getProduitPublie, getCatalogue } from "@/bdd/produits/produits";
+import { getProduitsPublies } from "@/bdd/produits/produits";
 
 // Composants
 import ArticlePanier from "@/components/panier/ArticlePanier";
 import Hero from "@/components/global/Hero";
 import Coupons, { AjoutCoupon } from "@/components/panier/Coupons";
 import EtapesPanier from "@/components/panier/EtapesPanier";
+import RecosHybrides from '@/components/reco_ia/RecosHybrides';
 
 // Style
 import '@/css/panier/panier.css';
-
 
 export const metadata = {
     title: "Panier | Magistick",
@@ -25,6 +27,9 @@ export default async function Panier() {
     const panier = await getPanierDetailed();
     const user = await getUtilisateurConnecte();
 
+    // On récupère les produits WooCommerce pour faire la correspondance id_csv -> produit complet
+    const { produits: tousLesProduits } = await getCatalogue({ parPage: 100 });
+    
     if (!panier || panier.items_count === 0) {
         return (
             <div>
@@ -57,6 +62,16 @@ export default async function Panier() {
     const unite = panier.totals.currency_minor_unit;
     const coupons = panier.coupons;
     const montants = panier.montants;
+
+    // Récupère les vrais id_csv des produits du panier (car l'API panier ne les renvoie pas)
+    const idsCsvPanier = (
+        await Promise.all(
+            panier.items.map(async (article) => {
+                const prod = await getProduitPublie(article.id);
+                return prod?.meta_data?.find((m) => m.key === 'id_csv')?.value || prod?.id_csv || null;
+            })
+        )
+    ).filter(Boolean);
 
     return (
         <div>
@@ -135,6 +150,18 @@ export default async function Panier() {
                     </div>
                 </div>
             </div>
+            {/* Section Recommandations : ne s'affiche que si il y a un article minimum dans le panier */}
+            {idsCsvPanier.length > 0 && (
+                <section className="panier-recommandations">
+                    <RecosHybrides
+                        clientId={user?.id || 1}
+                        panier={idsCsvPanier}
+                        produits={tousLesProduits}
+                        connecte={Boolean(user)}
+                        nombre={4}
+                    />
+                </section>
+            )}
         </div>
     );
 }

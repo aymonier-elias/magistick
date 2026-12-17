@@ -12,6 +12,7 @@ import { getUtilisateurConnecte } from '@/bdd/auth/session';
 import { getProduitPublie } from '@/bdd/produits/produits';
 import { getAvisByProduct } from '@/bdd/avis/avis';
 import { getFavoris } from '@/bdd/favoris/favoris';
+import { getCatalogue } from "@/bdd/produits/produits";
 
 // Composants
 import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
@@ -72,10 +73,11 @@ export default async function Produit({ params }) {
   const { id } = await params;
 
   // Les deux appels sont indépendants : on les lance en même temps
-  const [produit, utilisateur, avis] = await Promise.all([
+  const [produit, utilisateur, avis, { produits: tousLesProduits }] = await Promise.all([
     getProduitPublie(id),
     getUtilisateurConnecte(),
     getAvisByProduct(id).catch(() => []),
+    getCatalogue({ parPage: 100 }),
   ]);
   if (!produit) notFound();
 
@@ -246,9 +248,14 @@ export default async function Produit({ params }) {
               </div>
             </section>
           </div>
-
-          <ProduitsSimilaires idCsv={idCsv} nombre={4} />
         </div>
+
+        <ProduitsSimilaires
+          idCsv={idCsv}
+          produits={tousLesProduits}
+          connecte={Boolean(utilisateur)}
+          nombre={4}
+        />
       </div>
     </div>
   );

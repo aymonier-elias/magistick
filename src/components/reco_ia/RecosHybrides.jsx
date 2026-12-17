@@ -1,7 +1,13 @@
 'use client';
 
+// React
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+
+// Composants
+import ProduitCard from '@/components/catalogue/ProduitCard';
+
+// css
+import '@/css/catalogue/catalogue.css';
 
 // Petite fonction utilitaire pour extraire id_csv d'un produit WooCommerce
 function extraireIdCsv(item) {
@@ -16,21 +22,21 @@ export default function RecosHybrides({
     clientId = 1,
     panier = [],
     favoris = [],
+    produits = [],
     nombre = 4,
+    connecte = false,
 }) {
     const [recos, setRecos] = useState([]);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState(null);
 
+    // On transforme les tableaux en une simple chaîne stable ("12,33" ou "")
+    const idsPanier = panier.map(extraireIdCsv).filter(Boolean);
+    const idsFavoris = favoris.map(extraireIdCsv).filter(Boolean);
+    const paramDejaAchetes = [...new Set([...idsPanier, ...idsFavoris])].join(',');
+
     useEffect(() => {
-        // 1. Extraire les id_csv du panier et des favoris
-        const idsPanier = panier.map(extraireIdCsv).filter(Boolean);
-        const idsFavoris = favoris.map(extraireIdCsv).filter(Boolean);
-
-        // 2. Fusionner sans doublons
-        const idsUniques = [...new Set([...idsPanier, ...idsFavoris])];
-
-        if (idsUniques.length === 0) {
+        if (!paramDejaAchetes) {
             setRecos([]);
             setChargement(false);
             return;
@@ -41,7 +47,6 @@ export default function RecosHybrides({
                 setChargement(true);
                 setErreur(null);
 
-                const paramDejaAchetes = idsUniques.join(',');
                 const url = `/api/reco/clients/${clientId}/recommandations?deja_achetes=${paramDejaAchetes}&n=${nombre}`;
                 const res = await fetch(url);
 
@@ -60,7 +65,7 @@ export default function RecosHybrides({
         }
 
         chargerRecos();
-    }, [clientId, panier, favoris, nombre]);
+    }, [clientId, paramDejaAchetes, nombre]);
 
     if (chargement) return <p>Chargement des suggestions...</p>;
     if (erreur) return <p>Erreur reco hybride : {erreur}</p>;
@@ -69,19 +74,23 @@ export default function RecosHybrides({
     return (
         <section className="recos-hybrides">
             <h2>Ce qui pourrait vous plaire</h2>
-            <div className="grille-recos">
-                {recos.map((produit) => (
-                    <Link
-                        key={produit.produit_id}
-                        href={`/produits/${produit.produit_id}`}
-                        className="carte-reco"
-                    >
-                        <h3>{produit.nom.replaceAll('_', ' ')}</h3>
-                        <p>Magie : {produit.type_magie || 'Inconnue'}</p>
-                        <p>Puissance : {produit.puissance}</p>
-                        <p className="prix">{produit.prix.toFixed(2)} €</p>
-                    </Link>
-                ))}
+            <div className="catalogue-grille">
+                {recos.map((reco) => {
+                    // On retrouve le vrai produit WooCommerce grâce à id_csv
+                    const produitWC = produits.find(
+                        (p) => String(extraireIdCsv(p)) === String(reco.produit_id)
+                    );
+
+                    if (!produitWC) return null;
+
+                    return (
+                        <ProduitCard
+                            key={produitWC.id}
+                            produit={produitWC}
+                            connecte={connecte}
+                        />
+                    );
+                })}
             </div>
         </section>
     );
