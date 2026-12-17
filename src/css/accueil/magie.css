@@ -24,7 +24,7 @@
 }
 /* verre : bord lumineux et ombre intérieure par-dessus l'arbre */
 .page-accueil .portail-verre { position: absolute; inset: -3px; border-radius: 50%; border: 3px solid #e7c98a; box-shadow: inset 0 0 46px 10px rgba(7,5,26,.75), inset 0 0 14px rgba(255,181,214,.5), 0 0 0 5px rgba(20,12,44,.9), 0 0 0 6px rgba(231,201,138,.55), 0 0 44px rgba(227,92,152,.5); }
-.page-accueil .portail-avant .cm { inset: -15.5%; filter: drop-shadow(0 0 5px rgba(231,180,120,.55)); }
+.page-accueil .portail-avant .cm { inset: -15.5%; }
 .page-accueil .portail-avant .cm-b { display: none; }
 .page-accueil .portail-feuilles { position: absolute; left: -40%; top: -40%; width: 180%; height: 180%; pointer-events: none; }
 
@@ -121,20 +121,31 @@
 /* ---------- Adaptations ---------- */
 @media (max-width: 1000px) {
   .page-accueil .qz { padding-top: 70px; }
-  .page-accueil .qz-scene { grid-template-columns: 1fr 1fr; grid-template-areas: 'c c' 'e a' 'g o'; gap: 26px 20px; }
-  .page-accueil .qz-sceau.qz-sceau { justify-self: center; width: min(170px, 84%); } .page-accueil .qz-medaillon { margin-top: 58px; }
+  .page-accueil .qz-scene { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: 'e a g o' 'c c c c'; gap: 30px clamp(8px, 3vw, 30px); padding-top: 10px; align-items: start; }
+  /* les quatre familles sur une ligne au-dessus de la carte : le décor et le nom, sans les sceptres */
+  .page-accueil .qz-sceau.qz-sceau { justify-self: center; width: min(130px, 100%); } .page-accueil .qz-medaillon { margin-top: 0; }
+  .page-accueil .qz-fond img { filter: brightness(.95); }
+  .page-accueil .qz-decoupe, .page-accueil .qz-sceau figcaption span { display: none; } .page-accueil .qz-sceau figcaption { margin-top: 12px; }
   .page-accueil .qz-cercle,
-.page-accueil .qz-scene::before { top: 340px; }
-  .page-accueil .qz-titre span { white-space: nowrap; } .page-accueil .qz-sceau b { font-size: 17px; white-space: nowrap; }
-  .page-accueil .qz-carte { max-width: 560px; }
+.page-accueil .qz-scene::before { top: 55%; }
+  .page-accueil .qz-titre span { white-space: nowrap; } .page-accueil .qz-sceau b { font-size: clamp(10px, 2.75vw, 17px); line-height: 1.25; }
+  .page-accueil .qz-carte { max-width: 560px; } .page-accueil .qz-trophee { width: 220px; height: 220px; margin-top: -6px; }
 }
-@media (max-width: 760px) {
-  .page-accueil .final { align-items: flex-end; padding-bottom: 5svh; }
-  .page-accueil .ecran { --portail-d: min(35svh, 64vw); --portail-x: calc(50vw - var(--portail-d) / 2); --portail-y: 33svh; }
+/* bannière : le titre, le texte et les boutons, puis le cercle en dessous (téléphone et tablette en portrait) */
+@media (max-width: 760px), (max-width: 1024px) and (orientation: portrait) {
+  .page-accueil .final-defiler { display: none; }
+  .page-accueil .final { align-items: flex-start; height: 100%; padding-top: 118px; }
+  .page-accueil .journey { --portail-d: min(40svh, 64vw); }
+  /* assez haut pour que le cercle ne touche jamais les boutons, même sur un petit téléphone */
+  .page-accueil:not([data-mode="animation"]) .journey { height: max(100svh, calc(425px + var(--portail-d) * 1.36)); }
+  .page-accueil .ecran { --portail-d: inherit; --portail-x: calc(50vw - var(--portail-d) / 2); --portail-y: calc(100% - var(--portail-d) * .74); }
   .page-accueil .final-contenu { max-width: none; gap: 8px; }
-  .page-accueil .final-titre { display: block; font-size: clamp(32px, min(10.4vw, 6.4svh), 60px); line-height: 1; } .page-accueil .final-plein { display: block; } .page-accueil .final-contour + .final-contour { margin-left: .25em; }
+  .page-accueil .final-titre { display: block; font-size: clamp(32px, min(10.4vw, 6.4svh), 84px); line-height: 1; } .page-accueil .final-plein { display: block; } .page-accueil .final-contour + .final-contour { margin-left: .25em; }
   .page-accueil .final-surtitre { font-size: 12px; } .page-accueil .final-description { margin: 4px 0 0; font-size: 15px; } .page-accueil .final-actions { margin-top: 8px; gap: 10px; }
   .page-accueil .final-actions .bouton { padding: 11px 18px; font-size: 15px; }
+}
+@media (max-width: 760px) {
+  .page-accueil .qz-etape { white-space: nowrap; } .page-accueil .qz-perles { gap: 6px; } .page-accueil .qz-perles i { width: 9px; height: 9px; }
   .page-accueil .qz-carte { padding: 32px 22px 22px; min-height: 490px; } .page-accueil .qz-choix button { padding: 10px 14px; gap: 14px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

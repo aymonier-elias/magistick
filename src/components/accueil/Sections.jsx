@@ -27,12 +27,6 @@ const INCONTOURNABLES = [
   { nom: 'Sceptre Solaire Émeraude', image: 'sceptre_solaire_emeraude.jpg', puissance: 'Maître', prix: '199,00 €', note: 4, avis: 17 },
 ];
 
-const ETAPES = [
-  { titre: 'Fais le quiz', texte: 'Six questions, deux minutes. Lorem ipsum dolor sit amet, ta magie se dessine réponse après réponse.' },
-  { titre: 'Rencontre ton artefact', texte: 'Sceptre, bâton ou grimoire : consectetur adipiscing elit, la collection se trie selon ton affinité.' },
-  { titre: 'Fais-le tien', texte: 'Pierre, monture, gravure. Sed do eiusmod tempor, chaque pièce est terminée à la main, pour toi.' },
-];
-
 function Etoiles({ note }) {
   return (
     <span className="acc-etoiles" aria-label={`${note} sur 5`}>
@@ -52,7 +46,6 @@ function Etoiles({ note }) {
 }
 
 export default function Sections() {
-
   const page = useRef(null);
 
   // Halo rose des bordures (aura-bordure) quand la souris s'approche.
@@ -62,8 +55,17 @@ export default function Sections() {
     <div ref={page} className="accueil">
       <div className="acc-halos" aria-hidden="true" />
 
-      {/* 1. Le quiz */}
-      <QuizMage />
+      {/* 1. Les écoles de magie */}
+      <section className="acc-section acc-colonne">
+        <div className="acc-entete acc-entete-centre">
+          <span className="acc-surtitre">Sept écoles</span>
+          <h2 className="acc-titre acc-titre-moyen">
+            <span className="acc-plein">Les écoles</span> <span className="acc-contour">de magie</span>
+          </h2>
+          <p className="acc-texte">Chaque sceptre de l’atelier appartient à l’une d’elles. Choisis la tienne.</p>
+        </div>
+        <EcolesMagie />
+      </section>
 
       {/* 2. Les incontournables (cartes comme dans le catalogue) */}
       <section id="incontournables" className="acc-section acc-colonne">
@@ -94,45 +96,17 @@ export default function Sections() {
         </div>
       </section>
 
-      {/* 3. Les écoles de magie */}
-      <section className="acc-section acc-colonne">
-        <div className="acc-entete acc-entete-centre">
-          <span className="acc-surtitre">Sept écoles</span>
-          <h2 className="acc-titre acc-titre-moyen">
-            <span className="acc-plein">Les écoles</span> <span className="acc-contour">de magie</span>
-          </h2>
-          <p className="acc-texte">Lorem ipsum dolor sit amet, chaque artefact de l’atelier appartient à l’une d’elles.</p>
-        </div>
-        <EcolesMagie />
-      </section>
+      {/* 3. Le quiz */}
+      <QuizMage />
 
-      {/* 4. Comment ça marche */}
-      <section className="acc-section acc-colonne">
-        <div className="acc-entete acc-entete-centre">
-          <span className="acc-surtitre">L’atelier</span>
-          <h2 className="acc-titre acc-titre-moyen">
-            <span className="acc-plein">Trois pas</span> <span className="acc-contour">vers ta magie</span>
-          </h2>
-        </div>
-        <ol className="acc-etapes">
-          {ETAPES.map((e, i) => (
-            <li key={e.titre} className="acc-carte acc-etape aura-bordure">
-              <span className="acc-etape-num">0{i + 1}</span>
-              <h3>{e.titre}</h3>
-              <p>{e.texte}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* 5. Newsletter */}
+      {/* 4. Newsletter */}
       <section className="acc-section acc-colonne">
         <div className="acc-carte acc-cercle aura-bordure">
           <span className="acc-surtitre">Le cercle</span>
           <h2 className="acc-titre acc-titre-moyen">
             <span className="acc-plein">Rejoins</span> <span className="acc-contour">le cercle</span>
           </h2>
-          <p className="acc-texte">Nouvelles pièces, éditions limitées et lorem ipsum : une lettre par pleine lune, pas plus.</p>
+          <p className="acc-texte">Nouvelles pièces et éditions limitées : une lettre par pleine lune, pas plus.</p>
           <form className="acc-formulaire" onSubmit={e => e.preventDefault()}>
             <input type="email" placeholder="ton.adresse@grimoire.fr" aria-label="Adresse e-mail" />
             <button type="submit" className="bouton bouton-plein">S’inscrire</button>

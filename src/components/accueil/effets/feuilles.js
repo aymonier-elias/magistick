@@ -64,6 +64,8 @@ export function createFallingLeaves(scene) {
         leaf.mesh.material.opacity = Math.min(leaf.age * 5, 1) * Math.min((leaf.life - leaf.age) / 0.8, 1);
       }
     },
+    // Enlève tout de suite les feuilles en train de tomber.
+    vider() { for (const leaf of leaves) leaf.mesh.visible = false; },
     dispose() {
       for (const leaf of leaves) { scene.remove(leaf.mesh); leaf.mesh.material.dispose(); }
       geometry.dispose(); image.dispose();

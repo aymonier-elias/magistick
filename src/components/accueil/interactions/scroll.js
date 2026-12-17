@@ -14,7 +14,7 @@ export function activerScroll(page, orbit, cards, shrink) {
   motion.add({ motion: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' }, context => {
     const reduced = context.conditions.reduced || mouvementReduit();
     const timeline = gsap.timeline({
-      scrollTrigger: { trigger: page, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 1.2 }
+      scrollTrigger: { trigger: page, start: 'top top', end: 'bottom bottom', scrub: reduced ? true : 0.6 }
     });
     timeline.to(orbit, { progress: reduced ? 0 : 1, ease: 'none', duration: SCROLL.rotationShare });
     timeline.to(cards, { progress: 1, ease: 'none', duration: SCROLL.cardsShare });

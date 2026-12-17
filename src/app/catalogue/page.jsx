@@ -92,7 +92,7 @@ export default async function Produits({ searchParams }) {
                 </aside>
 
                 {/* Colonne de droite : recherche, nombre de résultats, grille, pagination */}
-                <section className="catalogue-resultats">
+                <section id="produits" className="catalogue-resultats" style={{ scrollMarginTop: 110 }}>
 
                     {/* key : la zone produits affiche « Chargement » à chaque changement */}
                     <Suspense

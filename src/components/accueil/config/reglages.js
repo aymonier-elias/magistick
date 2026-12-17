@@ -2,7 +2,7 @@
 // distance : recul relatif ; plus petit = plus proche.
 // rotation : angle parcouru avec le scroll, en degrés.
 // height : hauteur de la caméra par rapport à sa distance.
-export const SETTINGS = { distance: 0.89, rotation: 160, height: 0.16 };
+export const SETTINGS = { distance: 0.89, rotation: 100, height: 0.16 };
 // Pendant les cartes, la caméra s'approche (cardsDistance) et se met plus à niveau (cardsHeight).
 export const CARDS_CAMERA = { distance: 0.72, height: 0.05 };
 
@@ -38,24 +38,33 @@ export const SANCTUAIRE = { rayon: 27, travees: 18, sol: -3, hauteur: 11, ruine:
 // Brouillard derrière l'arcade (fond de la scène) : couleurs du bas vers le haut, lueur des nappes, luminosité.
 export const BROUILLARD = { bas: '#2a1d52', milieu: '#5b4694', haut: '#1b1440', lueur: '#8d62b8', intensite: 0.62 };
 
+// budget : temps de calcul visé par image (ms), mesuré pendant l'écran de chargement pour choisir la résolution ;
+// tropLent : au-delà (ms), l'ordinateur est trop faible : on affiche directement la bannière, sans 3D.
 // Fluidité : résolution max (1 = plus léger) ; la résolution baisse seule si les images ralentissent.
 // refraction : garder la vraie réfraction du cristal de l'arbre (beaucoup plus lourd : false conseillé).
-export const PERFORMANCE = { pixelRatioMax: 1.25, pixelRatioMin: 0.75, imageCible: 1000 / 52, refraction: false };
+export const PERFORMANCE = { pixelRatioMax: 1.1, pixelRatioMin: 0.6, imageCible: 1000 / 52, budget: 13, tropLent: 60, refraction: false };
 
 // Flottement : amplitude en unités 3D, vitesse en radians par seconde.
 export const FLOATING = { treeAmplitude: 0.12, islandAmplitude: 0.10, speed: 0.85 };
 
-// Pierres magiques (amas de cristaux de quartz) sur les petites îles (unités 3D de la scène).
-// size : taille de l'amas ; light : lumière intérieure (0 = aucune, plus fluide) ;
-// refraction : vraie réfraction du verre (plus beau mais beaucoup plus lourd) ;
-// colors : teintes des cristaux (rose, améthyste, bleu), une par île à tour de rôle.
-export const STONES = { size: 1.35, light: 0, refraction: false, colors: ['#ff5fc8', '#9a6bff', '#3fd0ff'] };
+// Cristaux sur les petites îles, dans l'ordre des îles (modèles : public/accueil/models/cristaux.glb).
+// size : taille générale ; taille : échelle de la pierre ; opacite : 0 = verre, 1 = opaque ; lueur : lumière intérieure ;
+// couleurs : [bas, milieu, pointe], rouge-vert-bleu entre 0 et 1, d'après les dégradés de Blender.
+export const STONES = { size: 1.35, pierres: [
+  { nom: 'Pierre_Morganite', taille: 0.58, opacite: 0.45, lueur: 0.1, couleurs: [[1, 0.42, 0.32], [1, 0.24, 0.32], [1, 0.14, 0.34]] },
+  { nom: 'Pierre_AmethysteCourte', taille: 0.74, opacite: 0.5, lueur: 0.12, couleurs: [[0.42, 0.2, 1], [0.26, 0.08, 1], [0.14, 0.03, 0.9]] },
+  { nom: 'Pierre_KunzitePlate', taille: 0.6, opacite: 0.45, lueur: 0.1, couleurs: [[1, 0.35, 0.7], [0.9, 0.16, 0.65], [0.6, 0.08, 0.75]] },
+  { nom: 'Pierre_Rubellite', taille: 0.66, opacite: 0.5, lueur: 0.12, couleurs: [[1, 0.1, 0.2], [0.9, 0.03, 0.1], [0.65, 0.01, 0.06]] },
+  { nom: 'Pierre_AigueMarine', taille: 0.62, opacite: 0.45, lueur: 0.1, couleurs: [[0.3, 0.85, 1], [0.1, 0.6, 0.9], [0.03, 0.35, 0.8]] },
+  { nom: 'Pierre_QuartzFantome', taille: 0.6, opacite: 0.3, lueur: 0.06, couleurs: [[0.95, 0.8, 1], [0.75, 0.6, 1], [0.7, 0.55, 1]] },
+] };
 
 // Partage du scroll : rotation de la caméra, puis cartes, puis (le reste) réduction de la scène dans le titre.
+// (Longueur totale du scroll : .journey dans css/accueil/accueil.css.)
 
 // Réduction finale : vueArbre = recul de la caméra dans le portail (0 = proche, 1 = vue du début) ; titleStart = moment où le titre commence à apparaître.
 export const REDUCTION = { vueArbre: 0.25, titleStart: 0.45 };
-export const SCROLL = { rotationShare: 0.42, cardsShare: 0.39 };
+export const SCROLL = { rotationShare: 0.31, cardsShare: 0.465 };
 
 // Spirale de cartes autour de l'arbre (comme un escalier en colimaçon).
 // radius : éloignement du tronc ; step : angle entre deux cartes (degrés) ;
@@ -73,7 +82,7 @@ export const SCROLL = { rotationShare: 0.42, cardsShare: 0.39 };
 // backgroundIntensity : force du fond magique (0 = fond noir, 1 = très lumineux) ; labelSize : hauteur du texte de l'élément ;
 // centerY : hauteur de la carte de face (0 = sol, 1 = haut de l'arbre).
 export const CARDS = { radius: 4.6, step: 30, rise: 1.3, width: 2.3, height: 2.5, visible: 1, fade: 0.6, pause: 0.6, centerY: 0.54,
-  debut: 0.16, fin: 0.98, faceCamera: 0.7, vitesseMax: 2.4, ralenti: 0.8, elan: 2.6, versCercle: 1.2, balancement: 0.38,
+  debut: 0.16, fin: 0.98, faceCamera: 0.7, vitesseMax: 5, ralenti: 2, elan: 5, versCercle: 2.4, balancement: 0.38,
   circle: 0.3, objectSize: 0.88, objectDepth: 0.35, reflets: 1.6, backgroundIntensity: 0.28, labelSize: 0.25,
   ombre: { x: 0.07, y: -0.06, opacite: 0.35 } }; // ombre de l'objet sur la carte (décalage, force)
 

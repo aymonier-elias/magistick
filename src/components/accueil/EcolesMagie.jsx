@@ -23,7 +23,7 @@ export default function EcolesMagie() {
   return (
     <div ref={grille} className="em-grille">
       {ECOLES.map(({ id, nom, ratio, style }) => (
-        <Link key={id} href="/catalogue" className="em-carte" data-magie={id} style={style}>
+        <Link key={id} href={`/magie/${id}#produits`} prefetch={false} className="em-carte" data-magie={id} style={style}>
           <span className="em-cadre">
             <span className="em-derive"><img className="em-fond" src={`/accueil/magies/decor-${id}.webp`} alt="" /></span>
             <span className="em-lueur" />

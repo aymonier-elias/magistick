@@ -37,7 +37,7 @@ export function creerScene(container, page, elements = null) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
   catch (error) { // pas de 3D possible : on affiche directement la bannière et le header
-    console.error('WebGL indisponible :', error); page.classList.add('sans-3d'); elements?.surArrivee?.(true); return; }
+    console.error('WebGL indisponible :', error); elements?.surEchec?.(); return; }
   // Résolution : plafonnée, puis baissée automatiquement si les images ralentissent (voir render).
   let pixelRatio = Math.min(window.devicePixelRatio, PERFORMANCE.pixelRatioMax);
   renderer.setPixelRatio(pixelRatio);
@@ -167,7 +167,7 @@ export function creerScene(container, page, elements = null) {
     }
     }
     // Pierres ajoutées après le calcul du cadrage : la caméra ne change pas.
-    stones = ajouterPierres(surroundings, envMap);
+    stones = ajouterPierres(surroundings, envMap, () => alive);
     surroundings.children.forEach(island => { island.userData.baseScale = island.scale.x; });
     cartes.configurer(fitted);
     baseY = treeBase.y;
@@ -176,8 +176,7 @@ export function creerScene(container, page, elements = null) {
     updateCamera(); ScrollTrigger.refresh();
     preparer();
   }, undefined, error => {
-    console.error('Chargement du GLB :', error);
-  
+    console.error('Chargement du GLB :', error); elements?.surEchec?.();
   });
   
   const magic = createMagicEnergy(scene);
@@ -185,12 +184,79 @@ export function creerScene(container, page, elements = null) {
   // Préchauffage : sans lui, chaque carte était préparée par la carte graphique au moment où elle
   // apparaissait, en plein scroll (gros à-coups). On prépare donc tout juste après le chargement :
   // d'abord les matériaux (en arrière-plan), puis un objet par image, dessiné dans un seul pixel.
-  const aChauffer = [];
+  // Tout se passe derrière l'écran de chargement (PageAccueil.jsx), retiré par surPret.
+  const prochaineImage = () => new Promise(resolve => requestAnimationFrame(resolve));
+  let pret = false;
   async function preparer() {
-    await cartes.pret();
+    await Promise.race([Promise.all([cartes.pret(), stones.pret]), new Promise(resolve => setTimeout(resolve, 6000))]);
     if (!alive) return;
     try { await renderer.compileAsync(scene, camera); } catch { /* préparé à la première image */ }
-    if (alive) aChauffer.push(...cartes.objets.map((o, i) => [cartes.group, o, ...cartes.objetsCaches[i]]), [magic.group]);
+    for (const objets of [...cartes.objets.map((o, i) => [cartes.group, o, ...cartes.objetsCaches[i]]), [magic.group]]) {
+      if (!alive) return;
+      chauffer(objets); await prochaineImage();
+    }
+    if (!alive) return;
+    if (!calibrer()) { elements?.surEchec?.(); return; }
+    pret = true; elements?.surPret?.();
+  }
+  // Mesure le vrai temps de calcul d'une image et choisit la résolution AVANT d'afficher la scène.
+  // Renvoie false si l'ordinateur est trop lent même au minimum.
+  function calibrer() {
+    const gl = renderer.getContext(), pixel = new Uint8Array(4);
+    const mesurer = () => {
+      let meilleur = Infinity;
+      for (let i = 0; i < 4; i++) {
+        const debut = performance.now();
+        renderer.render(scene, camera);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // attend la fin du calcul
+        if (i) meilleur = Math.min(meilleur, performance.now() - debut);
+      }
+      return meilleur;
+    };
+    let duree = mesurer();
+    for (let essai = 0; essai < 3 && duree > PERFORMANCE.budget && pixelRatio > PERFORMANCE.pixelRatioMin; essai++) {
+      pixelRatio = Math.max(PERFORMANCE.pixelRatioMin, pixelRatio * Math.max(0.6, Math.sqrt(PERFORMANCE.budget / duree)));
+      renderer.setPixelRatio(pixelRatio);
+      duree = mesurer();
+    }
+    return duree < PERFORMANCE.tropLent;
+  }
+
+  // Pendant les cartes, la caméra ne bouge plus : l'arbre et le décor sont photographiés une fois, puis
+  // seules les cartes sont redessinées par-dessus cette photo (bien moins de calculs à chaque image).
+  const photo = { active: false, texture: null, caches: [] };
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uPhoto: { value: null } }, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D uPhoto; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(uPhoto, vUv).rgb, 1.0); }',
+  }));
+  plaque.frustumCulled = false; plaque.renderOrder = -1000; plaque.visible = false; plaque.userData.magicSurface = false;
+  scene.add(plaque);
+  const taille = new THREE.Vector2();
+  function rendreDecor() {
+    if (!photo.active) return;
+    photo.active = false; plaque.visible = false;
+    photo.caches.forEach(o => { o.visible = true; }); photo.caches.length = 0;
+  }
+  function dessiner() {
+    const immobile = pret && cardsState.progress >= 0.15 && reduit === 0 && !magic.group.visible;
+    renderer.getDrawingBufferSize(taille);
+    if (!immobile || (photo.active && (photo.texture.image.width !== taille.x || photo.texture.image.height !== taille.y))) rendreDecor();
+    if (immobile && !photo.active) {
+      fallingLeaves.vider();
+      const cartesVisibles = cartes.group.visible;
+      cartes.group.visible = false;
+      renderer.render(scene, camera);
+      if (!photo.texture || photo.texture.image.width !== taille.x || photo.texture.image.height !== taille.y) {
+        photo.texture?.dispose(); photo.texture = new THREE.FramebufferTexture(taille.x, taille.y);
+        plaque.material.uniforms.uPhoto.value = photo.texture;
+      }
+      renderer.copyFramebufferToTexture(photo.texture);
+      cartes.group.visible = cartesVisibles;
+      for (const o of scene.children) if (o.visible && !o.isLight && o !== cartes.group && o !== magic.group) { o.visible = false; photo.caches.push(o); }
+      plaque.visible = true; photo.active = true;
+    }
+    renderer.render(scene, camera);
   }
   function chauffer(objets) {
     const visibles = objets.map(o => o.visible), coupes = [];
@@ -224,9 +290,9 @@ export function creerScene(container, page, elements = null) {
   // Résolution automatique : on mesure par séries de 40 images et on descend directement au bon
   // niveau si l'ordinateur ne suit pas (au lieu de nombreux petits changements pendant le scroll).
   const durees = [];
-  let attente = 60, paire = false; // on ignore les premières images (chargement)
+  let attente = 20, paire = false, dernierScroll = 0, scrollVu = -1; // on ignore les premières images
   function ajusterResolution(elapsed) {
-    if (!model || aChauffer.length || elapsed <= 0 || elapsed > 200) return;
+    if (!pret || elapsed <= 0 || elapsed > 200) return;
     if (attente > 0) { attente--; return; }
     durees.push(elapsed);
     if (durees.length < 40) return;
@@ -240,13 +306,16 @@ export function creerScene(container, page, elements = null) {
     reduit = avancee();
     // Scène réduite dans le titre : elle est toute petite, une image sur deux suffit.
     if (reduit >= 1 && (paire = !paire)) { reduction?.update(1); return; }
+    // Page immobile depuis un moment : une image sur deux aussi (l'ordinateur se repose).
+    if (window.scrollY !== scrollVu) { scrollVu = window.scrollY; dernierScroll = now; }
+    const repos = pret && now - dernierScroll > 700 && !magic.group.visible;
+    if (repos && reduit < 1 && (paire = !paire)) return;
     const elapsed = now - previousFrame;
     const dt = Math.min(elapsed / 1000 || 0, 0.04); previousFrame = now;
-    if (reduit < 1) ajusterResolution(elapsed);
-    if (aChauffer.length) chauffer(aChauffer.shift());
+    if (reduit < 1 && !repos) ajusterResolution(elapsed);
     reduction?.update(reduit);
-    floatingOffset = floating.update(dt);
-    stones?.update(dt);
+    const anime = !photo.active; // décor photographié : rien à animer
+    if (anime) { floatingOffset = floating.update(dt); stones?.update(dt); }
     // Les petites îles (et leurs pierres) rétrécissent puis disparaissent quand les cartes arrivent.
     const hide = THREE.MathUtils.smootherstep(cardsState.progress, HIDE_ISLANDS.start, HIDE_ISLANDS.end) * (1 - retour());
     for (const island of surroundings.children) {
@@ -257,7 +326,7 @@ export function creerScene(container, page, elements = null) {
     treeBase.y = baseY + floatingOffset;
     scene.updateMatrixWorld();
     updateCamera();
-    const hovered = interactions.verifierSurvol(now);
+    const hovered = anime && interactions.verifierSurvol(now);
     if (hovered !== survolPrecedent) { container.style.cursor = hovered ? 'pointer' : ''; survolPrecedent = hovered; }
     const montrer = !!model && !arbreClique && cardsState.progress < 0.02 && reduit === 0;
     if (montrer !== indiceVisible) { indice.classList.toggle('visible', montrer); indiceVisible = montrer; }
@@ -268,14 +337,14 @@ export function creerScene(container, page, elements = null) {
       pointIndice.project(camera);
       indice.style.transform = `translate(${((pointIndice.x + 1) / 2 * container.clientWidth).toFixed(1)}px, ${((1 - pointIndice.y) / 2 * container.clientHeight).toFixed(1)}px)`;
     }
-    fallingLeaves.update(dt, now / 1000, hovered, camera, floatingOffset);
     magic.update(dt, camera);
-    ciel.update(dt);
-    sanctuaire.update(dt);
-    brouillard.update(dt);
+    if (anime) {
+      fallingLeaves.update(dt, now / 1000, hovered, camera, floatingOffset);
+      ciel.update(dt); sanctuaire.update(dt); brouillard.update(dt);
+    }
     // Spirale de cartes (avec leurs fonds animés).
     cartes.update(cardsState.progress, cameraAngle(), now / 1000, 1 - retour());
-    renderer.render(scene, camera);
+    dessiner();
   };
   renderer.setAnimationLoop(render);
   // Pause quand l'onglet est caché ou quand la page de l'arbre n'est plus à l'écran
@@ -292,7 +361,7 @@ export function creerScene(container, page, elements = null) {
   const contextLost = event => { event.preventDefault(); console.error('Connexion graphique interrompue : recharger la page.'); };
   renderer.domElement.addEventListener('webglcontextlost', contextLost);
   return () => {
-    alive = false; indice.remove(); motion.revert(); arreterEtapes(); observer.disconnect(); reduction?.dispose();
+    alive = false; rendreDecor(); photo.texture?.dispose(); indice.remove(); motion.revert(); arreterEtapes(); observer.disconnect(); reduction?.dispose();
     interactions.dispose();
     magic.dispose();
     fallingLeaves.dispose();

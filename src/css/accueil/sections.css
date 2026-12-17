@@ -23,7 +23,7 @@
 .page-accueil .acc-titre { margin: 10px 0 0; display: flex; flex-direction: column; font: 400 clamp(44px, 6vw, 92px)/.95 var(--titre); text-transform: uppercase; letter-spacing: .02em; }
 .page-accueil .acc-titre-moyen { display: block; font-size: clamp(30px, 3.8vw, 56px); }
 .page-accueil .acc-plein { color: var(--blanc); }
-.page-accueil .acc-contour { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.78); }
+.page-accueil .acc-contour { color: transparent; -webkit-text-stroke: 2.4px rgba(255,255,255,.8); }
 .page-accueil .acc-texte { margin: 18px 0 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #d9cff5; }
 .page-accueil .acc-carte { border-radius: 18px; background: var(--indigo); border: 1px solid rgba(255,255,255,.06); box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
 .page-accueil .acc-badge {
@@ -56,14 +56,7 @@
 .page-accueil .acc-produit-bouton { text-decoration: none; margin: 8px 8px 4px; padding: 10px 14px; border-radius: 32px; background: var(--rose); color: var(--nuit); font-weight: 700; font-size: 15px; text-align: center; cursor: pointer; transition: box-shadow .2s ease, transform .2s ease; }
 .page-accueil .acc-produit-bouton:hover { box-shadow: 0 0 16px rgba(227,92,152,.6); transform: translateY(-1px); }
 
-/* ---------- 4. Étapes ---------- */
-.page-accueil .acc-etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); counter-reset: etape; }
-.page-accueil .acc-etape { padding: 26px 26px 28px; }
-.page-accueil .acc-etape-num { display: block; font: 400 54px/1 var(--titre); color: transparent; -webkit-text-stroke: 1px rgba(227,92,152,.8); margin-bottom: 14px; }
-.page-accueil .acc-etape h3 { margin: 0; font: 400 22px var(--titre); }
-.page-accueil .acc-etape p { margin: 8px 0 0; color: #d9cff5; font-size: 15px; line-height: 1.55; }
-
-/* ---------- 5. Le cercle (newsletter) ---------- */
+/* ---------- 4. Le cercle (newsletter) ---------- */
 .page-accueil .acc-cercle {
   align-items: center; text-align: center; padding: clamp(36px, 5vw, 64px) clamp(20px, 5vw, 64px);
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(157,60,192,.35), transparent 70%), var(--indigo);
@@ -81,11 +74,20 @@
 @media (max-width: 1100px) {
   .page-accueil .acc-grille-produits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Téléphone et tablette : deux produits par ligne, en plus petit. */
+@media (max-width: 900px) {
+  .page-accueil .acc-grille-produits { max-width: 600px; margin-inline: auto; gap: 12px; }
+  .page-accueil .acc-produit { padding: 8px; gap: 5px; border-radius: 14px; } .page-accueil .acc-produit-visuel { aspect-ratio: 1; border-radius: 9px; }
+  .page-accueil .acc-badge-produit { top: 13px; left: 13px; padding: 2px 9px; font-size: 10.5px; }
+  .page-accueil .acc-produit-nom { margin: 4px 4px 0; font-size: 14px; min-height: 2.6em; }
+  .page-accueil .acc-produit-ligne { padding: 0 4px; flex-direction: column; align-items: flex-start; gap: 2px; } .page-accueil .acc-produit-prix { font-size: 14px; }
+  .page-accueil .acc-etoiles { gap: 1px; } .page-accueil .acc-etoiles svg { width: 11px; height: 11px; }
+  .page-accueil .acc-produit-bouton { margin: 5px 2px 2px; padding: 7px 8px; font-size: 13px; }
+}
 @media (max-width: 860px) {
   .page-accueil .acc-section { padding: 70px 6vw 30px; }
-  .page-accueil .acc-etapes { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .page-accueil .acc-grille-produits { grid-template-columns: 1fr; }
+  .page-accueil .acc-titre-moyen { font-size: clamp(22px, 7vw, 30px); } .page-accueil .acc-contour { -webkit-text-stroke-width: 1.8px; }
   .page-accueil .acc-formulaire { flex-direction: column; }
 }

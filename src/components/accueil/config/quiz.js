@@ -5,10 +5,14 @@ import { FAMILLES } from './familles.js';
 const [e, a, g, o] = FAMILLES;
 
 export const QUESTIONS = [
-  { texte: 'Au cœur de la nuit, vers quoi ta main se tend-elle ?', choix: [['La flamme d’une bougie', e], ['La première étoile du ciel', a], ['Le tronc d’un vieil arbre', g], ['Une ombre qui bouge toute seule', o]] },
-  { texte: 'Une porte s’ouvre devant toi. Que trouves-tu derrière ?', choix: [['Une forêt qui respire', g], ['Un escalier qui descend dans le noir', o], ['Une cascade au bord d’un volcan', e], ['Un observatoire sans toit', a]] },
-  { texte: 'Ton ami est en danger. Que fais-tu ?', choix: [['Je lance une lumière pour le guider', a], ['Je fonce sans réfléchir', e], ['Je tends un piège dans l’ombre', o], ['Je dresse un bouclier autour de lui', g]] },
-  { texte: 'Quel bruit t’apaise le plus ?', choix: [['L’orage, au loin', o], ['Le vent dans les feuilles', g], ['Le silence d’un ciel dégagé', a], ['Le crépitement du feu', e]] },
-  { texte: 'On t’offre un pouvoir pour un seul jour. Lequel ?', choix: [['Commander au feu et à la mer', e], ['Lire les secrets des autres', o], ['Soigner ce qui est abîmé', g], ['Voler parmi les étoiles', a]] },
-  { texte: 'Que veux-tu que l’on retienne de toi ?', choix: [['Ma sagesse', a], ['Ma loyauté', g], ['Mon audace', e], ['Mon mystère', o]] },
+  { texte: 'Un samedi libre, sans obligation. Tu fais quoi ?', choix: [['Un repas avec tes proches, comme d’habitude', g], ['Tu pars sur un coup de tête, sans destination', e], ['Tu plonges dans un grimoire inconnu de tous', o], ['Tu réserves le restaurant dont tout le monde parle', a]] },
+  { texte: 'Un ami te confie un secret important. Ta réaction ?', choix: [['Tu écoutes, et tu lis entre les lignes', o], ['Tu lui conseilles d’en faire une force qui brille', a], ['Tu le scelles d’un sort : il ne sortira jamais', g], ['Tu t’enflammes, sans cacher ce que tu ressens', e]] },
+  { texte: 'Qu’est-ce qu’on dit le plus souvent de toi ?', choix: [['« Tu ne tiens pas en place »', e], ['« Tu es un vrai mystère »', o], ['« Tu vises toujours plus haut »', a], ['« Tu vois le bon chez tout le monde »', g]] },
+  { texte: 'Un seul objet à emporter sur une île déserte ?', choix: [['Un sceptre étoilé, digne des plus grands mages', a], ['Une amulette protectrice héritée de ta famille', g], ['Une pierre de feu qui ne s’éteint jamais', e], ['Un manuscrit scellé au contenu inconnu', o]] },
+  { texte: 'Quelle est ta plus grande peur ?', choix: [['Ne pas pouvoir protéger ceux que tu aimes', g], ['Mener une vie ordinaire', a], ['Être enfermé·e, sans pouvoir bouger', e], ['Que tes secrets soient révélés au grand jour', o]] },
+  { texte: 'Tu reçois une grosse somme d’argent. Tu en fais quoi ?', choix: [['Tu la caches dans un coffre ensorcelé, sans rien dire', o], ['Tu pars dès demain au bout du monde', e], ['Tu t’offres le plus précieux sceptre de Magistick', a], ['Tu en donnes à ceux qui en ont besoin', g]] },
+  { texte: 'Ton endroit préféré pour réfléchir ?', choix: [['Chez toi, dans ton cocon', g], ['Des ruines oubliées, loin de tout le monde', o], ['Le bord d’une cascade, à écouter l’eau', e], ['Le sommet d’une tour, face aux constellations', a]] },
+  { texte: 'Dans un travail de groupe, tu es celui ou celle qui…', choix: [['fonce et lance des idées comme des étincelles', e], ['veille à ce que personne ne soit mis de côté', g], ['prend la parole devant tout le monde', a], ['observe depuis l’ombre et parle peu', o]] },
+  { texte: 'Ta soirée idéale ?', choix: [['Une nuit à lire les étoiles dans un observatoire', a], ['Une baignade sous la lune dans un lac sauvage', e], ['Percer un mystère dans une bibliothèque interdite', o], ['Un dîner tranquille, entouré·e des tiens', g]] },
+  { texte: 'Si tu pouvais avoir un seul pouvoir, ce serait…', choix: [['Que tout le monde se retourne sur ton passage', a], ['Lire dans les pensées', o], ['Guérir n’importe quelle blessure', g], ['Faire jaillir le feu ou l’eau d’un geste', e]] },
 ];

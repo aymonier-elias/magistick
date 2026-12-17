@@ -1,15 +1,16 @@
 import { mouvementReduit } from '../effets/mouvement.js';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { STONES } from '../config/reglages.js';
 
-// Pierres magiques réalistes : un amas de cristaux de quartz (géode) sur chaque petite île.
-// Rendu « verre » physique comme dans Blender : réfraction (transmission), dispersion
-// arc-en-ciel, teinte dans la masse, base laiteuse et dépolie, pointes limpides,
-// reflets d'un studio (RoomEnvironment) et une lumière intérieure qui éclaire l'île.
-// Chaque amas est enfant de son île : il suit son flottement et sa disparition.
+// Cristaux des petites îles : les six pierres modélisées dans Blender (Magistick_export23 à 28),
+// réunies dans un seul fichier léger (public/accueil/models/cristaux.glb), une par île.
+// Les couleurs dans la masse de Blender ne passent pas dans un .glb : elles sont redonnées ici
+// (STONES.pierres dans config/reglages.js), avec le même dégradé du bas vers la pointe.
+// Chaque cristal est enfant de son île : il suit son flottement et sa disparition.
 
-// Générateur pseudo-aléatoire : les mêmes formes à chaque chargement.
+// Générateur pseudo-aléatoire : les mêmes poussières à chaque chargement.
 function aleatoire(seed) {
   return () => {
     seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -19,71 +20,38 @@ function aleatoire(seed) {
   };
 }
 
-// Pointe de quartz : prisme hexagonal + pyramide, base à y = 0.
-// Faces de largeurs inégales et pointe décentrée, comme un vrai cristal.
-function geometrieQuartz(random, height, radius) {
-  const tip = height * (0.26 + random() * 0.1);
-  const body = height - tip;
-  const profile = [
-    new THREE.Vector2(0, 0),
-    new THREE.Vector2(radius * 0.96, 0),
-    new THREE.Vector2(radius, body * 0.55),
-    new THREE.Vector2(radius * 0.97, body),
-    new THREE.Vector2(0, height),
-  ];
-  const geometry = new THREE.LatheGeometry(profile, 6, random() * Math.PI);
-  const faces = Array.from({ length: 6 }, () => 0.75 + random() * 0.45);
-  const lean = new THREE.Vector2((random() - 0.5) * radius * 0.6, (random() - 0.5) * radius * 0.6);
-  const position = geometry.attributes.position;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < position.count; i++) {
-    v.fromBufferAttribute(position, i);
-    if (Math.hypot(v.x, v.z) > 1e-5) {
-      const side = ((Math.round(Math.atan2(v.x, v.z) / (Math.PI / 3)) % 6) + 6) % 6;
-      v.x *= faces[side]; v.z *= faces[side];
-    } else if (v.y > 0) {
-      v.x += lean.x; v.z += lean.y;
-    }
-    position.setXYZ(i, v.x, v.y, v.z);
+// Dégradé de couleur le long du cristal (couleurs linéaires, comme dans Blender).
+function teinter(geometry, [bas, milieu, haut]) {
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox, p = geometry.attributes.position;
+  const couleurs = new Float32Array(p.count * 3), c = new THREE.Color();
+  const [a, b, d] = [bas, milieu, haut].map(v => new THREE.Color().setRGB(...v));
+  for (let i = 0; i < p.count; i++) {
+    const t = (p.getY(i) - min.y) / (max.y - min.y);
+    if (t < 0.55) c.lerpColors(a, b, t / 0.55); else c.lerpColors(b, d, (t - 0.55) / 0.45);
+    c.toArray(couleurs, i * 3);
   }
-  const flat = geometry.toNonIndexed();
-  geometry.dispose();
-  flat.computeVertexNormals(); // une normale par face : facettes nettes
-  return flat;
+  geometry.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
 }
 
-// Dégradés le long du cristal (v = 0 à la base, v = 1 à la pointe) :
-// base blanche laiteuse et dépolie, pointe claire et lisse.
-function texturesDegrade() {
-  const make = draw => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 4; canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 128); // haut du canvas = pointe
-    draw(g);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 128);
-    return new THREE.CanvasTexture(canvas);
-  };
-  const color = make(g => { g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#ffffff'); g.addColorStop(1, '#f4f1f6'); });
-  color.colorSpace = THREE.SRGBColorSpace;
-  const roughness = make(g => { g.addColorStop(0, '#080808'); g.addColorStop(0.5, '#141414'); g.addColorStop(0.85, '#6a6a6a'); g.addColorStop(1, '#b0b0b0'); });
-  return { color, roughness };
-}
-
-function materiauQuartz(color, envMap, maps) {
-  const tint = new THREE.Color(color);
-  return new THREE.MeshPhysicalMaterial({
-    color: tint.clone().lerp(new THREE.Color('#ffffff'), STONES.refraction ? 0.4 : 0), map: maps.color,
-    metalness: 0, roughness: 1, roughnessMap: maps.roughness,
-    // La réfraction (transmission) redessine toute la scène une 2e fois à chaque image :
-    // désactivée par défaut, remplacée par un verre transparent avec reflets et irisation.
-    ...(STONES.refraction
-      ? { transmission: 1, thickness: 0.35, ior: 1.54, dispersion: 5, attenuationColor: tint, attenuationDistance: 0.45 }
-      : { transparent: true, opacity: 0.72, iridescence: 0.4, iridescenceIOR: 1.5 }),
-    specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.02,
-    envMap, envMapIntensity: STONES.refraction ? 2.2 : 0.8,
-    emissive: tint, emissiveIntensity: STONES.refraction ? 0.05 : 0.6,
+// Pierre taillée sans vraie réfraction (elle redessinerait toute la scène à chaque image) :
+// l'intérieur (faces arrière) puis l'extérieur transparent. metalness 1 = la couleur vient des reflets
+// du décor, donc des facettes contrastées et jamais blanchies par les lumières ; les bords brillent.
+function materiauPierre(pierre, envMap, interieur) {
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true, metalness: 1, roughness: interieur ? 0.12 : 0.05, envMap, transparent: true,
+    side: interieur ? THREE.BackSide : THREE.FrontSide, depthWrite: interieur,
+    opacity: interieur ? 0.94 : pierre.opacite, envMapIntensity: interieur ? 0.5 : 1.6,
   });
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float bord = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
+      outgoingLight += vColor.rgb * (${pierre.lueur.toFixed(3)} + bord * ${interieur ? '0.25' : '0.9'});
+      diffuseColor.a = mix(diffuseColor.a, 1.0, bord * 0.7);
+      #include <opaque_fragment>`);
+  };
+  material.customProgramCacheKey = () => 'cristal' + pierre.nom + interieur;
+  return material;
 }
 
 function creerTextureHalo() {
@@ -100,56 +68,24 @@ function creerTextureHalo() {
   return texture;
 }
 
-export function ajouterPierres(islandsGroup, envMap) {
+export function ajouterPierres(islandsGroup, envMap, isAlive = () => true) {
   const reduced = { matches: mouvementReduit() };
-  const maps = texturesDegrade();
   const halo = creerTextureHalo();
   const S = STONES.size;
-  const clusters = [];
+  const clusters = [], supports = [];
 
   islandsGroup.children.forEach((island, index) => {
     const random = aleatoire(index * 977 + 13);
-    const color = STONES.colors[index % STONES.colors.length];
-    const material = materiauQuartz(color, envMap, maps);
-    const islandScale = island.scale.x || 1;
+    const pierre = STONES.pierres[index % STONES.pierres.length];
+    const color = new THREE.Color().setRGB(...pierre.couleurs[1]);
 
     // root : compense l'échelle de l'île (on travaille en unités de la scène).
     const root = new THREE.Group();
-    root.name = 'Geode_' + (index + 1);
-    root.scale.setScalar(1 / islandScale);
+    root.name = 'Cristal_' + (index + 1);
+    root.scale.setScalar(1 / (island.scale.x || 1));
     root.rotation.y = random() * Math.PI * 2;
     island.add(root);
-
-    // Amas : une grande pointe au centre, d'autres autour, penchées vers l'extérieur.
-    const count = 9 + Math.floor(random() * 4);
-    const pointes = []; // fusionnées en un seul objet par amas (fluidité)
-    for (let k = 0; k < count; k++) {
-      const ring = k === 0 ? 0 : k < 5 ? 1 : 2;
-      const h = S * (ring === 0 ? 0.78 : ring === 1 ? 0.42 + random() * 0.22 : 0.16 + random() * 0.18);
-      const r = h * (ring === 0 ? 0.2 : 0.17 + random() * 0.07);
-      const crystal = new THREE.Mesh(geometrieQuartz(random, h, r), material);
-      const a = (k / count) * Math.PI * 2 * 2.3 + random() * 0.8;
-      const dist = ring === 0 ? 0 : S * (ring === 1 ? 0.07 + random() * 0.07 : 0.16 + random() * 0.1);
-      const tilt = ring === 0 ? 0.05 : ring === 1 ? 0.25 + random() * 0.3 : 0.6 + random() * 0.4;
-      // On penche autour du pied du cristal, vers l'extérieur de l'amas.
-      const pivot = new THREE.Group();
-      pivot.position.set(Math.cos(a) * dist, -S * 0.04, Math.sin(a) * dist);
-      pivot.rotation.set(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt);
-      crystal.rotation.y = random() * Math.PI;
-      pivot.add(crystal); pivot.updateMatrixWorld(true);
-      pointes.push(crystal.geometry.applyMatrix4(crystal.matrixWorld));
-    }
-    root.add(new THREE.Mesh(mergeGeometries(pointes), material));
-    pointes.forEach(g => g.dispose());
-
-    // Lumière intérieure : éclaire l'île et l'arbre de la couleur du cristal.
-    // Lumière intérieure (coûteuse : chaque lumière est calculée sur tous les objets).
-    let light = null;
-    if (STONES.light > 0) {
-      light = new THREE.PointLight(color, STONES.light, S * 3.5, 2);
-      light.position.y = S * 0.3;
-      root.add(light);
-    }
+    supports.push({ root, pierre });
 
     // Halo doux et poussière lumineuse qui monte lentement.
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -173,8 +109,35 @@ export function ajouterPierres(islandsGroup, envMap) {
     particles.frustumCulled = false;
     root.add(particles);
 
-    clusters.push({ light, glow, particles, seeds, phase: index * 1.7 });
+    clusters.push({ glow, particles, seeds, phase: index * 1.7 });
   });
+
+  // Les six cristaux arrivent ensemble ; la scène attend « pret » avant de s'afficher.
+  const pret = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/accueil/models/cristaux.glb').then(({ scene }) => {
+    if (!isAlive()) return;
+    const or = new THREE.MeshStandardMaterial({ color: '#ffd28a', metalness: 1, roughness: 0.2, envMap });
+    for (const { root, pierre } of supports) {
+      const modele = scene.getObjectByName(pierre.nom);
+      if (!modele) continue;
+      const dedans = materiauPierre(pierre, envMap, true), dehors = materiauPierre(pierre, envMap, false);
+      modele.traverse(o => {
+        if (!o.isMesh) return;
+        if (/^Rutile/.test(o.name)) { o.material = or; return; } // aiguilles dorées prises dans la pierre
+        teinter(o.geometry, o.name === 'Fantome' ? Array(3).fill([0.5, 0.22, 0.95]) : pierre.couleurs);
+        o.material = dehors;
+      });
+      // faces intérieures : même géométrie, dessinée avant l'extérieur
+      const corps = []; modele.traverse(o => { if (o.isMesh && o.material === dehors) corps.push(o); });
+      for (const o of corps) { const fond = new THREE.Mesh(o.geometry, dedans); fond.renderOrder = 1; o.renderOrder = 2; o.add(fond); }
+      // planté dans l'île : debout, légèrement penché, la pointe du bas dans le sol
+      const support = new THREE.Group();
+      support.add(modele);
+      const boite = new THREE.Box3().setFromObject(support), milieu = boite.getCenter(new THREE.Vector3());
+      modele.position.sub(milieu.setY(boite.min.y + 0.2)); // centré, la base enfoncée dans la mousse
+      support.scale.setScalar(S * pierre.taille);
+      root.add(support);
+    }
+  }).catch(error => console.error('Chargement des cristaux :', error));
 
   let elapsed = 0;
   const animer = dt => {
@@ -182,7 +145,6 @@ export function ajouterPierres(islandsGroup, envMap) {
     for (const c of clusters) {
       const t = elapsed + c.phase;
       const pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
-      if (c.light) c.light.intensity = STONES.light * (0.7 + pulse * 0.6);
       c.glow.material.opacity = 0.22 + pulse * 0.16;
       const p = c.particles.geometry.attributes.position;
       c.seeds.forEach((s, i) => {
@@ -195,5 +157,5 @@ export function ajouterPierres(islandsGroup, envMap) {
     }
   };
   animer(0);
-  return { update(dt) { if (!reduced.matches) animer(dt); } };
+  return { pret, update(dt) { if (!reduced.matches) animer(dt); } };
 }

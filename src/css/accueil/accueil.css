@@ -23,9 +23,45 @@ body:has(> .page-accueil[data-header="cache"]) > header {
   opacity: 0; translate: 0 -120%; visibility: hidden; transition-delay: 0s, 0s, .5s;
 }
 
-/* Navigateur sans 3D : pas de parcours, on montre directement la bannière. */
-.page-accueil .journey.sans-3d { height: 100svh; }
-.page-accueil .sans-3d .final, .page-accueil .sans-3d .final-fond { opacity: 1; visibility: visible; --ouvert: 1; }
+/* Petits écrans : header sur deux lignes et footer en colonne, pour ne pas dépasser (sur l'accueil seulement). */
+@media (max-width: 900px) {
+  body:has(> .page-accueil) > header[class] { left: 8px; right: 8px; width: auto; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; border-radius: 22px; }
+  body:has(> .page-accueil) > header[class] > nav { order: 3; width: 100%; justify-content: space-between; gap: 10px; margin: 0; padding: 0 6px 4px; font-size: 15px; }
+  body:has(> .page-accueil) > header[class] > div { margin-left: auto; gap: 12px; }
+  body:has(> .page-accueil) > footer { flex-direction: column; gap: 20px; padding: 24px 16px 90px; }
+  body:has(> .page-accueil) > footer > div { gap: 28px; max-width: 100%; font-size: 15px; }
+}
+@media (max-width: 480px) {
+  body:has(> .page-accueil) > header[class] > a::after { display: none; }
+  body:has(> .page-accueil) > header[class] > nav { font-size: 14px; white-space: nowrap; }
+  body:has(> .page-accueil) > header[class] > div { gap: 8px; }
+  body:has(> .page-accueil) > header[class] > div > div a { padding: 4px 8px; font-size: 14px; }
+}
+
+/* ---------- Écran de chargement (app/loading.jsx) tant que la 3D n'est pas prête ---------- */
+.page-accueil .accueil-chargement { position: relative; z-index: 60; transition: opacity .6s ease, visibility 0s .6s; }
+.page-accueil[data-pret] .accueil-chargement { opacity: 0; visibility: hidden; }
+html:has(.page-accueil[data-mode="animation"]:not([data-pret])) { overflow: hidden; }
+
+/* ---------- Arrivée directe sur la bannière (data-mode, voir PageAccueil.jsx) ---------- */
+.page-accueil[data-mode="directe"] .accueil-chargement { display: none; }
+.page-accueil[data-mode="directe"] .journey { height: 100svh; }
+.page-accueil[data-mode="directe"] .ecran { position: relative; height: 100%; }
+.page-accueil[data-mode="directe"] .final, .page-accueil[data-mode="directe"] .final-fond { opacity: 1; visibility: visible; --ouvert: 1; }
+.page-accueil[data-mode="directe"] .cadre { --e: 1; }
+.page-accueil[data-mode="directe"] .scene { width: 100%; height: 100%; background: url('/accueil/arbre.webp') center / cover; }
+.page-accueil[data-mode="directe"] .vignette { display: none; }
+/* Mobile et tablette : la même chose dès le HTML, sans attendre le JavaScript. */
+@media (max-width: 900px), (pointer: coarse) {
+  .page-accueil[data-mode="attente"] .accueil-chargement { display: none; }
+  .page-accueil[data-mode="attente"] .journey { height: 100svh; }
+  .page-accueil[data-mode="attente"] .ecran { position: relative; height: 100%; }
+  .page-accueil[data-mode="attente"] .final, .page-accueil[data-mode="attente"] .final-fond { opacity: 1; visibility: visible; --ouvert: 1; }
+  .page-accueil[data-mode="attente"] .cadre { --e: 1; }
+  .page-accueil[data-mode="attente"] .scene { width: 100%; height: 100%; background: url('/accueil/arbre.webp') center / cover; }
+  .page-accueil[data-mode="attente"] .vignette { display: none; }
+  body:has(> .page-accueil[data-mode="attente"]) > header { opacity: 1; translate: none; visibility: visible; }
+}
 
 /* Option « Agrandir le texte » du site : elle zoome toute la page, sauf la scène plein écran. */
 html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
@@ -36,7 +72,7 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
 /* Même nébuleuse que derrière l'arbre (image générée avec le shader de scene/ciel.js). */
 /* Cette hauteur invisible donne la course du scroll :
    rotation (42 %), cartes (39 %), puis réduction de la scène dans le titre (19 %). */
-.page-accueil .journey { position: relative; height: 1080svh; }
+.page-accueil .journey { position: relative; height: 570svh; }
 /* Repères d'arrêt sur chaque carte (interactions/etapes.js) ; au doigt, impossible d'en sauter plusieurs d'un coup. */
 .page-accueil .etape { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 @media (pointer: coarse) {
@@ -92,7 +128,7 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
   letter-spacing: 0.02em; text-transform: uppercase;
 }
 .page-accueil .final-plein { color: var(--blanc); white-space: nowrap; }
-.page-accueil .final-contour { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.78); }
+.page-accueil .final-contour { color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,.8); }
 .page-accueil .final-description { max-width: 640px; margin: 8px 0 0; font-style: italic; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.5; color: rgba(255,255,255,.82); }
 .page-accueil .final-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
 .page-accueil .final-defiler {
@@ -112,7 +148,7 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
     radial-gradient(ellipse 50% 40% at 80% 20%, rgba(56,189,248,.12), transparent 70%);
 }
 .page-accueil .fm-fumee {
-  position: absolute; inset: -15%; mix-blend-mode: screen; will-change: transform;
+  position: absolute; inset: -15%; will-change: transform;
   -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 62%, #000 25%, rgba(0,0,0,.35) 60%, transparent 85%);
   mask-image: radial-gradient(ellipse 60% 55% at 50% 62%, #000 25%, rgba(0,0,0,.35) 60%, transparent 85%);
 }
@@ -161,7 +197,6 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
 }
 
 @media (max-width: 760px) {
-  .page-accueil .journey { height: 1120svh; }
   .page-accueil .final { padding: 0 6vw; }
   .page-accueil .final-surtitre { letter-spacing: 5px; }
     .page-accueil .final-defiler { display: none; }

@@ -100,7 +100,7 @@
     color: var(--rose);
 }
 
-/* Grand titre : un mot plein + un mot en contour */
+/* Grand titre : un mot plein + un mot brillant */
 .propos-titre {
     display: flex;
     flex-direction: column;
@@ -116,10 +116,26 @@
     color: #d9d9d9;
 }
 
+/* Mots mis en valeur : dégradé de couleurs traversé par un reflet */
 .propos-titre-contour,
 .propos-contour {
     color: transparent;
-    -webkit-text-stroke: 2px var(--texte);
+    background: linear-gradient(100deg, var(--rose) 0%, #c77dff 22%, var(--rose-clair) 40%, #fff 50%, var(--rose-clair) 60%, #c77dff 78%, var(--rose) 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 14px rgba(227, 92, 152, 0.45));
+    animation: propos-brillance 6s linear infinite;
+}
+
+/* place pour l'accent du « ô », sinon la couleur s'arrête avant */
+.propos-titre-contour {
+    padding: 0.2em 0.06em 0.06em 0;
+    margin: -0.2em -0.06em -0.06em 0;
+}
+
+@keyframes propos-brillance {
+    from { background-position: 125% 0; }
+    to { background-position: -41.67% 0; }
 }
 
 .propos h2 {
@@ -276,6 +292,12 @@
 
 /* Mouvements réduits si l'utilisateur l'a demandé dans son système */
 @media (prefers-reduced-motion: reduce) {
+    .propos-titre-contour,
+    .propos-contour {
+        animation: none;
+        background-position: 30% 0;
+    }
+
     .apparition,
     .propos-scene {
         transition: none;

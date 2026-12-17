@@ -8,6 +8,7 @@ import CercleMagique from './CercleMagique.jsx';
 // Quiz « Quel mage es-tu ? » : une carte au centre d'un cercle magique, quatre sceaux autour.
 // Chaque réponse envoie des étincelles vers le sceau de sa famille, dont l'anneau se remplit.
 const TOTAL = QUESTIONS.length;
+const PLEIN = TOTAL / 2; // nombre de réponses pour remplir l'anneau d'un sceau
 const TOUR = 2 * Math.PI * 47; // longueur de l'anneau d'un sceau
 
 // La famille en tête ; en cas d'égalité, la dernière choisie l'emporte.
@@ -32,7 +33,7 @@ function Sceau({ famille, points, tete, refSceau }) {
         <span className="qz-fond"><img src={`/accueil/magies/decor-${famille.objets[0]}.webp`} alt="" loading="lazy" /></span>
         <svg className="qz-anneau" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="47" />
-          <circle cx="50" cy="50" r="47" className="qz-jauge" style={{ strokeDasharray: TOUR, strokeDashoffset: TOUR * (1 - Math.min(1, points / 3)) }} />
+          <circle cx="50" cy="50" r="47" className="qz-jauge" style={{ strokeDasharray: TOUR, strokeDashoffset: TOUR * (1 - Math.min(1, points / PLEIN)) }} />
         </svg>
         <span className="qz-decoupe"><Duo famille={famille} /></span>
       </div>
@@ -77,7 +78,7 @@ export default function QuizMage() {
       <header className="qz-entete">
         <span className="acc-surtitre">Le quiz</span>
         <h2 className="acc-titre qz-titre"><span className="acc-plein">Quel mage</span> <span className="acc-contour">es-tu ?</span></h2>
-        <p className="acc-texte">Six questions, quatre familles. Réponds sans réfléchir : chaque réponse nourrit un sceau, et le plus brillant révèle ta magie.</p>
+        <p className="acc-texte">Dix questions, quatre familles. Réponds sans réfléchir : chaque réponse nourrit un sceau, et le plus brillant révèle ta magie.</p>
       </header>
 
       <div ref={scene} className="qz-scene">
@@ -114,7 +115,12 @@ export default function QuizMage() {
               <p className="qz-magies">{tete.magies.join(' · ')}</p>
               <p className="qz-phrase">{tete.texte}</p>
               <div className="qz-actions">
-                <Link className="bouton bouton-plein" href="/catalogue">Voir les sceptres</Link>
+                {/* Ouvre le catalogue déjà filtré sur la magie (app/magie/[nom]/route.js) */}
+                {tete.objets.map((id, i) => (
+                  <Link key={id} className="bouton bouton-plein" href={`/magie/${id}#produits`} prefetch={false}>
+                    {tete.objets.length > 1 ? `Sceptres ${tete.magies[i]}` : 'Voir les sceptres'}
+                  </Link>
+                ))}
                 <button type="button" className="bouton bouton-contour" onClick={recommencer}>Refaire le quiz</button>
               </div>
             </div>
