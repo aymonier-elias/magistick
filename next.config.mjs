@@ -38,6 +38,14 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: '/api/reco/:path*',
+        destination: 'http://87.106.123.73:8000/api/:path*',
+      },
+    ];
+  },
 };
 
 export default nextConfig;

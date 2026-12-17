@@ -18,8 +18,9 @@ import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import Hero from "@/components/global/Hero";
 import Apercu3D from '@/components/catalogue/Apercu3D';
-import BoutonFavoris from '@/components/catalogue/BoutonFavoris'
-import Etoiles from '@/components/catalogue/Etoiles'
+import BoutonFavoris from '@/components/catalogue/BoutonFavoris';
+import Etoiles from '@/components/catalogue/Etoiles';
+import ProduitsSimilaires from '@/components/reco_ia/ProduitsSimilaires';
 
 // Style
 import '@/css/catalogue/produit.css';
@@ -88,7 +89,9 @@ export default async function Produit({ params }) {
   const favoris = utilisateur ? await getFavoris() : [];
   const estFavoris = favoris.some((fav) => Number(fav.id || fav.product_id || fav) === Number(produit.id));
 
-  console.log(produit);
+  // Récupère id_csv dans meta_data (ou directement sur produit s'il y est déjà)
+  const idCsv = produit.meta_data?.find((m) => m.key === 'id_csv')?.value || produit.id_csv;
+  console.log('ID CSV :', idCsv);
 
   return (
     <div className="produit-page">
@@ -243,6 +246,8 @@ export default async function Produit({ params }) {
               </div>
             </section>
           </div>
+
+          <ProduitsSimilaires idCsv={idCsv} nombre={4} />
         </div>
       </div>
     </div>
