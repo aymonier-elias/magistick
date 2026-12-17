@@ -1,3 +1,7 @@
+// Next / React
+import Link from "next/link";
+import { Mail, MapPin, MessageCircleQuestionMark } from "lucide-react";
+
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
@@ -26,12 +30,31 @@ export default async function Contact() {
                 description="Une question, une idée, une commande ? Nous sommes là pour vous."
             />
 
-            <FormulaireContact utilisateur={utilisateur} />
+            {/* Enveloppe à gauche, atelier à droite (css/contact/enveloppe.css) */}
+            <div className="contact-corps">
+                <FormulaireContact utilisateur={utilisateur} />
 
-            <div className="infos aura-bordure">
-                <h2>L'atelier MagiStick</h2>
-                <p>Email : <span>magistick@contact.fr</span></p>
-                <p>Adresse : <span>42 rue de la Vérité, 76430 Tancarville</span></p>
+                <aside className="atelier aura-bordure">
+                    <div className="atelier-image">
+                        <img src="/accueil/magies/decor-prestige.webp" alt="" />
+                    </div>
+                    <h2>L&apos;atelier MagiStick</h2>
+
+                    <ul>
+                        <li>
+                            <Mail aria-hidden="true" />
+                            <p><span>Email</span> <a href="mailto:magistick@contact.fr">magistick@contact.fr</a></p>
+                        </li>
+                        <li>
+                            <MapPin aria-hidden="true" />
+                            <p><span>Adresse</span> 42 rue de la Vérité, 76430 Tancarville</p>
+                        </li>
+                        <li>
+                            <MessageCircleQuestionMark aria-hidden="true" />
+                            <p><span>Une question rapide ?</span> <Link href="/faq">La réponse est peut-être dans la FAQ →</Link></p>
+                        </li>
+                    </ul>
+                </aside>
             </div>
         </div>
     );

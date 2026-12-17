@@ -6,11 +6,15 @@ import { useEffect, useRef } from 'react';
 import { activerAura } from './effets/aura.js';
 import QuizMage from './QuizMage.jsx';
 import EcolesMagie from './EcolesMagie.jsx';
+import CercleMagique from './CercleMagique.jsx';
 
 // Sections de la page d'accueil, sous l'arbre. Même DA que les autres pages de Magistick :
 // fond --nuit, titres Audiowide (un mot plein + un mot en contour), surtitres roses espacés,
 // cartes indigo arrondies avec le halo rose qui suit la souris (aura-bordure), boutons en pilule.
 // Textes et prix provisoires. Le quiz est dans QuizMage.jsx (questions : config/quiz.js).
+
+// Adresse de la création de sceptre par IA (la même que le bouton de la page À propos).
+const LIEN_CREATION = '/personnalisation';
 
 // Couleurs des badges de puissance, comme dans ProduitCard du site.
 const PUISSANCES = {
@@ -96,10 +100,34 @@ export default function Sections() {
         </div>
       </section>
 
-      {/* 3. Le quiz */}
+      {/* 3. Créer son propre sceptre avec l'IA de l'atelier */}
+      <section className="acc-section">
+        <div className="fa-carte">
+          <div className="fa-texte">
+            <span className="acc-surtitre">Sur mesure</span>
+            <h2 className="acc-titre acc-titre-moyen">
+              <span className="acc-plein">Façonnez</span> <span className="acc-contour">votre sceptre</span>
+            </h2>
+            <p className="acc-texte">Décrivez-le avec vos mots : l’IA de l’atelier le façonne en 3D sous vos yeux, de la pierre au manche.</p>
+            <p className="fa-exemple"><i aria-hidden="true" />«&nbsp;Un manche en bois, une pierre bleue et une monture en spirale&nbsp;»</p>
+            <Link className="bouton bouton-plein" href={LIEN_CREATION}>Créer mon sceptre <span aria-hidden="true">✦</span></Link>
+          </div>
+          {/* Le croquis doré devient un vrai sceptre */}
+          <div className="fa-scene" aria-hidden="true">
+            <CercleMagique />
+            <div className="fa-baton">
+              <img className="fa-croquis" src="/accueil/magies/croquis-eau.webp" alt="" loading="lazy" />
+              <img className="fa-reel" src="/accueil/magies/baton-eau.webp" alt="" loading="lazy" />
+              <span className="fa-trait" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Le quiz */}
       <QuizMage />
 
-      {/* 4. Newsletter */}
+      {/* 5. Newsletter */}
       <section className="acc-section acc-colonne">
         <div className="acc-carte acc-cercle aura-bordure">
           <span className="acc-surtitre">Le cercle</span>
