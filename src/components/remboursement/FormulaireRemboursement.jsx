@@ -5,7 +5,7 @@
 // utilisateur : client connecté ({ first_name, last_name, email }) pour pré-remplir, ou null.
 
 // React
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Send } from "lucide-react";
 
 // bdd
@@ -13,6 +13,8 @@ import { envoyerRemboursement } from "@/bdd/remboursement/actions";
 
 export default function FormulaireRemboursement({ utilisateur }) {
     const [etat, action, enCours] = useActionState(envoyerRemboursement, null);
+
+    const [sujetAutre, setSujetAutre] = useState(false)
 
     // Valeur de départ d'un champ : ce qui avait été tapé (après une erreur),
     // sinon les infos du client connecté. React vide le formulaire après chaque
@@ -29,7 +31,9 @@ export default function FormulaireRemboursement({ utilisateur }) {
         ? <span id={`contact-erreur-${nom}`} className="contact-erreur">{erreur(nom)}</span>
         : null);
 
-        console.log(utilisateur)
+    const handleSujet = (e) => {
+        e.target.value == "autre" ? setSujetAutre(true) : setSujetAutre(false);
+    }
 
     return (
         <form className="formulaireContact aura-bordure" action={action}>
@@ -47,17 +51,29 @@ export default function FormulaireRemboursement({ utilisateur }) {
                 </label>
             </div>
 
-            <label>Votre Email
-                <div>{ utilisateur.email } <span>(Veuillez </span></div>
-                <input type="email" name="email" autoComplete="email" placeholder="Votre email"
-                    defaultValue={initiale("email", utilisateur?.email)} required {...aria("email")} maxLength="254" />
-                {messageChamp("email")}
-            </label>
+            <div>Votre Email
+                <p>{utilisateur.email}</p>
+                <p>(Veuillez modifier votre adresse dans vos paramètres de profil si elle n'est pas valide)</p>
+                <input type="hidden" name="email" value={utilisateur.email} required maxLength="254" />
+            </div>
 
             <label>Sujet
-                <input type="text" name="sujet" autoComplete="off" placeholder="Sujet de votre demande"
-                    defaultValue={initiale("sujet")} required {...aria("sujet")} maxLength="150" />
-                {messageChamp("sujet")}
+                <select name={sujetAutre ? "sujetAutre" : "sujet"} onChange={handleSujet} required>
+                    <option value="">Sélectionnez la raison de votre demande</option>
+                    <option value="produit">Problème avec le produit</option>
+                    <option value="livraison">Problème de livraison</option>
+                    <option value="satisfaction">Je ne suis pas satisfait</option>
+                    <option value="autre">Autre</option>
+                </select>
+                {sujetAutre ? (
+                    <>
+                        <input type="text" name="sujet" autoComplete="off" placeholder="Sujet de votre demande"
+                            defaultValue={initiale("sujet")} required {...aria("sujet")} maxLength="150" />
+                        {messageChamp("sujet")}
+                    </>
+                ) : ("")
+                }
+
             </label>
 
             <label>Description
