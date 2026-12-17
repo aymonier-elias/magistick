@@ -78,6 +78,14 @@ function calculerMontants(totals) {
     livraison: formatPrix(livraison),
     avantLivraison: formatPrix(total - livraison),     // total sans la livraison, réductions comprises
     total: formatPrix(total),                          // ce que paie le client
+    // Taxes comprises dans le total, une ligne par taxe (« TVA 20 % »)
+    taxes: (totals.tax_lines ?? [])
+      .filter((taxe) => Number(taxe.price) > 0)
+      .map((taxe) => ({
+        nom: taxe.name,
+        taux: taxe.rate,
+        montant: formatPrix(enEuros(taxe.price, u)),
+      })),
   };
 }
 
@@ -87,7 +95,7 @@ function calculerMontants(totals) {
 // coupons, shipping_rates, errors. Les montants de la Store API sont en centimes (voir enEuros).
 //
 // Ajoutés pour l'affichage, déjà formatés en euros (« 75,00 € », utilisables dans un composant client) :
-//   montants{ sousTotal, reduction, livraison, avantLivraison, total }
+//   montants{ sousTotal, reduction, livraison, avantLivraison, total, taxes[{ nom, taux, montant }] }
 //   items[].montant   : total de la ligne, avant les codes promo (line_subtotal)
 //   coupons[].reduction : réduction apportée par le code
 //   livraison{ packageId, options[{ id, nom, prix, choisie }] } : options de livraison

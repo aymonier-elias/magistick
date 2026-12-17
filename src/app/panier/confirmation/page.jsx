@@ -1,6 +1,6 @@
 // Page /commande/confirmation?id=...&cle=... : affichée après le paiement (Server Action payer).
 import Link from "next/link";
-import { Sparkles, SearchX, ArrowRight, Package } from "lucide-react";
+import { StarCheck, SearchX, ArrowRight, Package } from "lucide-react";
 // bdd
 import { getCommande } from "@/bdd/commandes/commandes";
 

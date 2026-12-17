@@ -1,48 +1,196 @@
-footer {
+/* =========================================================================
+   Pied de page : mise en page compacte et centrée
+   ========================================================================= */
+
+.pied-page {
+    position: relative;
+    margin-top: 80px;
+    padding: 56px 24px 28px;
+    background: linear-gradient(180deg, var(--nuit) 0%, rgba(22, 22, 80, 0.55) 100%);
+    border-top: 1px solid var(--bordure-douce);
+}
+
+/* Ligne lumineuse rose en haut du pied de page */
+.pied-page::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: min(520px, 80%);
+    height: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--rose) 30%, var(--rose-clair) 50%, var(--rose) 70%, transparent);
+    box-shadow: 0 0 14px rgba(227, 92, 152, 0.55);
+    pointer-events: none;
+}
+
+.pied-page-interieur {
+    max-width: 960px;
+    margin: 0 auto;
     display: flex;
-    justify-content: space-around;
+    flex-direction: column;
     align-items: center;
+    gap: 28px;
+    text-align: center;
+}
 
-    a {
-        color: white;
-        text-decoration: none;
+/* Focus clavier commun à tous les liens du pied de page */
+.pied-page a:focus-visible {
+    outline: 2px solid var(--rose-clair);
+    outline-offset: 4px;
+}
+
+/* --- Logo ------------------------------------------------------------- */
+.pied-page-logo {
+    border-radius: 12px;
+}
+
+.pied-page-logo::after {
+    font-size: 1.6rem;
+}
+
+/* --- Listes de liens (navigation et légal) ---------------------------- */
+.pied-page-liens ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    row-gap: 6px;
+}
+
+.pied-page-liens li {
+    display: flex;
+    align-items: center;
+}
+
+/* Point séparateur entre deux liens */
+.pied-page-liens li + li::before {
+    content: "·";
+    margin: 0 14px;
+    color: var(--rose);
+    font-weight: bold;
+}
+
+.pied-page-liens a {
+    position: relative;
+    display: inline-block;
+    padding: 4px 2px;
+    color: var(--blanc);
+    font-family: var(--titre);
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+}
+
+/* Soulignement rose qui se déploie au survol */
+.pied-page-liens a::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 0;
+    height: 2px;
+    background: var(--rose);
+    box-shadow: 0 0 6px rgba(227, 92, 152, 0.6);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+}
+
+.pied-page-liens a:hover,
+.pied-page-liens a:focus-visible {
+    color: var(--rose-clair);
+}
+
+.pied-page-liens a:hover::after,
+.pied-page-liens a:focus-visible::after {
+    transform: scaleX(1);
+}
+
+/* Liens légaux : plus discrets */
+.pied-page-legal a {
+    font-family: var(--texte);
+    font-size: 0.85rem;
+    letter-spacing: normal;
+    color: var(--gris);
+}
+
+/* --- Réseaux sociaux -------------------------------------------------- */
+.pied-page-social {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.pied-page-social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    /* Zone cliquable de 46px autour de l'icône, sans fond visible */
+    border-radius: 50%;
+    transition: transform 0.25s ease;
+}
+
+.pied-page-social a:hover,
+.pied-page-social a:focus-visible {
+    transform: translateY(-3px);
+}
+
+.pied-page-social img {
+    display: block;
+    width: 26px;
+    height: 26px;
+    transition: filter 0.25s ease;
+}
+
+/* Halo rose autour de l'icône au survol et au focus */
+.pied-page-social a:hover img,
+.pied-page-social a:focus-visible img {
+    filter: drop-shadow(0 0 6px var(--rose)) drop-shadow(0 0 2px var(--rose-clair));
+}
+
+/* --- Copyright -------------------------------------------------------- */
+.pied-page-copyright {
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px solid var(--bordure-douce);
+    color: var(--gris);
+    font-size: 0.8rem;
+}
+
+/* --- Mobile ------------------------------------------------------------ */
+@media (max-width: 600px) {
+    .pied-page {
+        margin-top: 56px;
+        padding: 44px 16px 24px;
     }
 
-    .logo {
-        font-size: 20rem;
+    .pied-page-interieur {
+        gap: 24px;
     }
-    .lien {
-        display: flex;
-        gap: 50px;
-        div {
-            display: flex;
-            flex-direction: column;
-        }
+
+    /* Liens empilés : cibles tactiles plus grandes, sans séparateurs */
+    .pied-page-liens ul {
+        flex-direction: column;
+        row-gap: 2px;
+    }
+
+    .pied-page-liens li + li::before {
+        content: none;
+    }
+
+    .pied-page-liens a {
+        padding: 8px 4px;
     }
 }
 
-.lien-liste-container {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-
-    p {
-        font-weight: bold;
-    }
-    .lien-liste {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        padding-left: 10px;
-
-        &::after {
-            content: "";
-            position: absolute;
-            background-color: var(--rose);
-            width: 3px;
-            left: 0;
-            top: 0;
-            bottom: 0;
-        }
-    }
+/* Contraste renforcé (Profil > Paramètres) : liens légaux en blanc */
+html.a11y-contraste .pied-page-legal a {
+    color: var(--blanc);
 }

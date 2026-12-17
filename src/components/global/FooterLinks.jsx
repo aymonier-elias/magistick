@@ -1,14 +1,17 @@
-import { div } from "three/tsl";
+// React
+import Link from "next/link";
 
-export default function FooterLinks({ liens, titre }) {
+// Liste horizontale de liens du pied de page, dans un <nav> nommé pour les lecteurs d'écran
+export default function FooterLinks({ liens, titre, className = "" }) {
     return (
-        <div className="lien-liste-container">
-            <p>{titre}</p>
-            <div className="lien-liste">
+        <nav aria-label={titre} className={`pied-page-liens ${className}`.trim()}>
+            <ul>
                 {liens.map((lien) => (
-                    <a key={lien.libelle} href={lien.href}>{lien.libelle}</a>
+                    <li key={lien.libelle}>
+                        <Link href={lien.href}>{lien.libelle}</Link>
+                    </li>
                 ))}
-            </div>
-        </div>
+            </ul>
+        </nav>
     );
 }

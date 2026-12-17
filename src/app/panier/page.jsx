@@ -121,7 +121,8 @@ export default async function Panier() {
                         </div>
 
                         <p className="recap-total">
-                            Total : <span>{montants.avantLivraison}</span>
+                            {/* TTC, réductions comprises, sans la livraison (choisie à l'étape suivante) */}
+                            Total TTC (hors livraison) : <span>{montants.avantLivraison}</span>
                         </p>
                         {user ? (<Link href={"/panier/order"} className="panier-bouton-principal">Passer commande</Link>) :
                             (<Link href={"/connexion?mode=panier"} className="panier-bouton-principal">Se connecter</Link>)
