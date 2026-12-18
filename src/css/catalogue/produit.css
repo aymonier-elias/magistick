@@ -205,7 +205,7 @@
 /* Animation pendant la requête serveur (enCours) */
 .carte-bouton-favori.actif.chargement {
     cursor: wait;
-    animation: pulsationChargement 0.85s ease-in-out infinite alternate;
+    animation: pulsationChargement 0.55s ease-in-out 2 alternate;
 }
 
 @keyframes popCoeur {

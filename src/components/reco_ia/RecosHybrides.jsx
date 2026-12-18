@@ -83,11 +83,16 @@ export default function RecosHybrides({
 
                     if (!produitWC) return null;
 
+                    const estFavoris = favoris.some(
+                        (fav) => Number(fav.id || fav.product_id || fav) === Number(produitWC.id)
+                    );
+
                     return (
                         <ProduitCard
                             key={produitWC.id}
                             produit={produitWC}
                             connecte={connecte}
+                            isFavoris={estFavoris}
                         />
                     );
                 })}

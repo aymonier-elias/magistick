@@ -7,6 +7,7 @@ import { getPanierDetailed } from "@/bdd/panier/panier";
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getProduitPublie, getCatalogue } from "@/bdd/produits/produits";
 import { getProduitsPublies } from "@/bdd/produits/produits";
+import { getFavoris } from "@/bdd/favoris/favoris";
 
 // Composants
 import ArticlePanier from "@/components/panier/ArticlePanier";
@@ -26,10 +27,11 @@ export const metadata = {
 export default async function Panier() {
     const panier = await getPanierDetailed();
     const user = await getUtilisateurConnecte();
+    const favoris = user ? await getFavoris() : [];
 
     // On récupère les produits WooCommerce pour faire la correspondance id_csv -> produit complet
     const { produits: tousLesProduits } = await getCatalogue({ parPage: 100 });
-    
+
     if (!panier || panier.items_count === 0) {
         return (
             <div>
@@ -156,6 +158,7 @@ export default async function Panier() {
                     <RecosHybrides
                         clientId={user?.id || 1}
                         panier={idsCsvPanier}
+                        favoris={favoris}
                         produits={tousLesProduits}
                         connecte={Boolean(user)}
                         nombre={4}

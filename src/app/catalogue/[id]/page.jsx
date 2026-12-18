@@ -253,6 +253,7 @@ export default async function Produit({ params }) {
         <ProduitsSimilaires
           idCsv={idCsv}
           produits={tousLesProduits}
+          favoris={favoris}
           connecte={Boolean(utilisateur)}
           nombre={4}
         />
