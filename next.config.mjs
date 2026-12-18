@@ -13,6 +13,11 @@ function imagesWordPress() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // En développement, Next.js bloque les scripts de la page quand le site est ouvert par une autre
+  // adresse que localhost : la page reste alors sur le chargement et plus rien d'interactif ne marche
+  // (accueil 3D, quiz, effets, lettre du contact). On autorise les adresses du réseau local
+  // (ordinateur ouvert par son IP, téléphone ou tablette sur le même Wi-Fi). Sans effet en production.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '*.local'],
   images: {
     remotePatterns: imagesWordPress(),
   },

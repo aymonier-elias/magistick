@@ -98,7 +98,7 @@ function animer(toile, { pause, feuilles: quantite }, derriere) {
     const souffler = () => {
         if (!visible) return programmer(hasard(...pause)); // section hors de l'écran : on attend
         // Feuilles de l'arbre de la bannière (Hero) s'il est à l'écran, sinon elles arrivent par la gauche
-        const banniere = document.querySelector('img[src$="hero.jpeg"]')?.getBoundingClientRect();
+        const banniere = document.querySelector('img[src$="/hero.webp"]')?.getBoundingClientRect();
         const arbre = banniere && banniere.bottom > 160;
         const nombre = Math.max(2, Math.round(hasard(...quantite) * (largeur < 700 ? 0.5 : 1)));
         for (let i = 0; i < nombre; i++) {

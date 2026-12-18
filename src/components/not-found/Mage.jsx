@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+// three.js n'est PAS importé ici en haut du fichier : Next.js prépare la page 404 sur toutes les pages,
+// donc un import direct faisait télécharger three.js (plusieurs Mo) partout, même sur la page contact.
+// Il est chargé seulement quand la statue s'affiche vraiment (voir useEffect).
 
 // Génère une texture de rond lumineux (pour remplacer les carrés par défaut de PointsMaterial)
-function creerTextureRond() {
+function creerTextureRond(THREE) {
     const canvas = document.createElement("canvas");
     canvas.width = 64;
     canvas.height = 64;
@@ -29,6 +30,19 @@ export default function StatueMage() {
     useEffect(() => {
         const conteneur = conteneurRef.current;
         if (!conteneur) return;
+        let nettoyer = null, annule = false;
+
+        Promise.all([
+            import("three"),
+            import("three/examples/jsm/loaders/GLTFLoader.js"),
+            import("three/examples/jsm/controls/OrbitControls.js"),
+        ]).then(([THREE, { GLTFLoader }, { OrbitControls }]) => {
+            if (!annule) nettoyer = demarrer(THREE, GLTFLoader, OrbitControls);
+        });
+
+        return () => { annule = true; nettoyer?.(); };
+
+        function demarrer(THREE, GLTFLoader, OrbitControls) {
 
         // 1. Scène, caméra et renderer plein écran
         const scene = new THREE.Scene();
@@ -97,7 +111,7 @@ export default function StatueMage() {
             couleurs[i * 3 + 2] = c.b;
         }
 
-        const textureRond = creerTextureRond();
+        const textureRond = creerTextureRond(THREE);
         const particulesGeo = new THREE.BufferGeometry();
         particulesGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
         particulesGeo.setAttribute("color", new THREE.BufferAttribute(couleurs, 3));
@@ -175,6 +189,7 @@ export default function StatueMage() {
                 conteneur.removeChild(renderer.domElement);
             }
         };
+        }
     }, []);
 
     return (

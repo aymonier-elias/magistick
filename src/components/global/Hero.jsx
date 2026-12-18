@@ -7,7 +7,7 @@ export default function Hero({
     titrePlein,
     titreContour,
     description,
-    image = "/object3D/images/hero.jpeg",
+    image = "/object3D/images/hero.webp",
     alt = "Illustration de style magique",
 }) {
     return (

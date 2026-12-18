@@ -7,7 +7,8 @@ import AuraSouris from "@/components/global/EffetSouris";
 import Hide from "@/components/global/Hide";
 import Footer from "@/components/global/Footer";
 import { FeuillesSite } from "@/components/global/Feuilles";
-import EcranChargement from "@/components/chargement/EcranChargement";
+// Désactivé (voir <EcranChargement /> plus bas) : même non affiché, son import chargeait la 3D sur toutes les pages.
+// import EcranChargement from "@/components/chargement/EcranChargement";
 
 // bdd
 import { getAccessibilite } from "@/bdd/accessibilite/accessibilite";

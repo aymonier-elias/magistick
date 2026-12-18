@@ -18,6 +18,9 @@ export const getUtilisateurConnecte = cache(async () => {
     const response = await fetch(`${urlWordPress()}/wp-json/wp/v2/users/me?context=edit`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',
+      // Si WordPress ne répond pas, on n'attend pas indéfiniment : la page s'affiche comme déconnectée
+      // au lieu de rester bloquée sur l'écran de chargement (contact, header...).
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return null;
 

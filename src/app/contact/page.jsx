@@ -39,7 +39,7 @@ export default async function Contact() {
 
                 <aside className="atelier aura-bordure">
                     <div className="atelier-image">
-                        <img src="/accueil/magies/decor-prestige.webp" alt="" />
+                        <img src="/accueil/magies/decor-prestige.webp" alt="" loading="lazy" decoding="async" />
                     </div>
                     <h2>L&apos;atelier MagiStick</h2>
 
