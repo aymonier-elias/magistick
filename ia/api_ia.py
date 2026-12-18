@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from commandes import completer_au_hasard
+from conversation import MOTS_SCEPTRE, ajuster_lueur, discussion, rediger, reformuler, simplifier
 from comprehension import analyser_demande
 from normalisation import normaliser_phrase
 from reseau import calculer, sigmoide
@@ -189,6 +190,17 @@ def detecter_forme_cristal(phrase):
 def repondre(phrase, precedent=None):
 
     precedent = precedent or {}
+
+    # Conversation : salutations, remerciements, questions -> une réponse, le sceptre ne change pas
+    reponse_libre = discussion(phrase, precedent)
+    if reponse_libre:
+        return {'discussion': True, 'message': reponse_libre, 'complet': False, 'contexte': precedent}
+
+    # Formulations libres ramenées au vocabulaire compris (« fais comme tu veux », « pour un roi »…)
+    phrase_originale = phrase
+    phrase, _univers = reformuler(phrase, precedent)
+    attributs_avant = dict(precedent.get('attributs') or {})
+
     comprehension = analyser_demande(phrase, precedent)
     if comprehension.get('recommencer'):
         return {'recommencer':True,'sceptre':None,'contexte':{},'complet':False,'message':comprehension['message']}
@@ -261,8 +273,31 @@ def repondre(phrase, precedent=None):
     # Proportions : standard par défaut, tant que rien d’autre n’est demandé.
     if comprehension["attributs"].get("taille_baton") not in ("court", "standard", "long"):
         comprehension["attributs"].update(taille_baton="standard", longueur=1.15)
+    # « Qu'il brille plus / moins »
+    sens_lueur = ajuster_lueur(phrase_originale)
+    if sens_lueur:
+        actuelle = comprehension["attributs"].get("lueur", attributs_avant.get("lueur", sceptre.get("lueur", 0.5)))
+        actuelle = actuelle if isinstance(actuelle, (int, float)) else 0.5
+        comprehension["attributs"]["lueur"] = round(min(1.0, max(0.1, actuelle + 0.25 * sens_lueur)), 2)
+        if sens_lueur > 0:
+            comprehension["attributs"]["finition_pierre"] = "brillant"
+        # Phrase qui ne parle que de l'éclat : les autres réglages ne bougent pas
+        if attributs_avant and not MOTS_SCEPTRE.search(simplifier(phrase_originale)):
+            lueur, finition = comprehension["attributs"]["lueur"], comprehension["attributs"].get("finition_pierre")
+            comprehension["attributs"] = {**attributs_avant, "lueur": lueur}
+            if finition:
+                comprehension["attributs"]["finition_pierre"] = finition
+            comprehension["message"] = ("La pierre brille davantage." if sens_lueur > 0 else "La lueur de la pierre s'adoucit.")
+            attributs_avant = {**attributs_avant, "lueur": lueur, "finition_pierre": finition}
+        comprehension["compris"] = True
+        complet = True
     sceptre.update(comprehension["attributs"])
     sceptre["courbure_manche"] = comprehension['attributs'].get('courbure_manche',0)
+
+    # Réponse rédigée d'après ce qui a vraiment changé (les messages génériques se trompaient de pièce)
+    if comprehension["compris"]:
+        comprehension["message"] = rediger(phrase_originale, comprehension["message"], attributs_avant,
+                                           comprehension["attributs"], premiere_creation=not attributs_avant)
 
     # 5. Construire la réponse JSON
     reponse = {

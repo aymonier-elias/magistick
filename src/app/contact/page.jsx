@@ -7,6 +7,7 @@ import { getUtilisateurConnecte } from "@/bdd/auth/session";
 
 // Composants
 import FormulaireContact from "@/components/contact/FormulaireContact";
+import IllustrationAtelier from "@/components/contact/IllustrationAtelier";
 import Feuilles from "@/components/global/Feuilles";
 import Hero from "@/components/global/Hero";
 
@@ -39,7 +40,7 @@ export default async function Contact() {
 
                 <aside className="atelier aura-bordure">
                     <div className="atelier-image">
-                        <img src="/accueil/magies/decor-prestige.webp" alt="" loading="lazy" decoding="async" />
+                        <IllustrationAtelier />
                     </div>
                     <h2>L&apos;atelier MagiStick</h2>
 

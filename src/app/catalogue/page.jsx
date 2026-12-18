@@ -12,6 +12,7 @@ import { getFavoris } from "@/bdd/favoris/favoris";
 // Composants
 import FormulaireFiltres, { CurseurPrix } from "@/components/catalogue/FormulaireFiltres";
 import ProduitCard from "@/components/catalogue/ProduitCard";
+import FiltresRepliables from "@/components/catalogue/FiltresRepliables";
 import Hero from "@/components/global/Hero";
 
 // Style
@@ -85,10 +86,13 @@ export default async function Produits({ searchParams }) {
             {/* Filtres à gauche, résultats à droite */}
             <div className="catalogue-corps">
                 <aside>
-                    {/* Pas de key : l'ancien formulaire reste affiché pendant le calcul du nouveau */}
-                    <Suspense fallback={<div className="catalogue-filtres"><p>Filtres</p></div>}>
-                        <FiltresProduits filtres={filtres} filtresCatalogue={filtresCatalogue} cle={cleFiltres} />
-                    </Suspense>
+                    {/* Repliés derrière un bouton sur tablette et téléphone */}
+                    <FiltresRepliables actifs={Object.keys(filtres).filter((nom) => nom !== "recherche").length}>
+                        {/* Pas de key : l'ancien formulaire reste affiché pendant le calcul du nouveau */}
+                        <Suspense fallback={<div className="catalogue-filtres"><p>Filtres</p></div>}>
+                            <FiltresProduits filtres={filtres} filtresCatalogue={filtresCatalogue} cle={cleFiltres} />
+                        </Suspense>
+                    </FiltresRepliables>
                 </aside>
 
                 {/* Colonne de droite : recherche, nombre de résultats, grille, pagination */}

@@ -858,3 +858,170 @@
         top: 45%;
     }
 }
+/* ----- Header et bannière sur petit écran : rien ne dépasse
+   (mêmes règles que pour l'accueil et le contact, sur cette page seulement) ----- */
+@media (max-width: 900px) {
+    body:has(.catalogue-corps) > header[class] {
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        width: calc(100% - 16px);
+        margin-inline: auto;
+        padding: 10px 16px;
+        border-radius: 22px;
+    }
+
+    body:has(.catalogue-corps) > header[class] > nav {
+        order: 3;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        margin: 0;
+        padding: 0 6px 4px;
+        font-size: 15px;
+    }
+
+    body:has(.catalogue-corps) > header[class] > div {
+        gap: 12px;
+        margin-left: auto;
+    }
+
+    body:has(.catalogue-corps) > footer {
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px 16px 90px;
+    }
+
+    body:has(.catalogue-corps) > footer > div {
+        gap: 28px;
+        max-width: 100%;
+        font-size: 15px;
+    }
+
+    div:has(> .catalogue-corps) > section:first-child {
+        min-height: 0;
+        padding: 130px 24px 56px;
+    }
+
+    div:has(> .catalogue-corps) h1 {
+        font-size: min(86px, 10.8vw);
+    }
+}
+
+@media (max-width: 480px) {
+    body:has(.catalogue-corps) > header[class] > a::after {
+        display: none;
+    }
+
+    body:has(.catalogue-corps) > header[class] > nav {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    body:has(.catalogue-corps) > header[class] > div {
+        gap: 8px;
+    }
+
+    body:has(.catalogue-corps) > header[class] > div > div a {
+        padding: 4px 8px;
+        font-size: 14px;
+    }
+
+    div:has(> .catalogue-corps) > section:first-child {
+        padding: 110px 20px 36px;
+    }
+
+    div:has(> .catalogue-corps) > section:first-child p {
+        font-size: 16px;
+    }
+}
+
+/* ----- Filtres repliables (components/catalogue/FiltresRepliables.jsx) ----- */
+/* Ordinateur : pas de bouton, filtres toujours visibles */
+.filtres-bouton {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .filtres-bouton {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 13px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        background: linear-gradient(180deg, rgba(22, 22, 80, 0.92) 0%, rgba(13, 13, 48, 0.96) 100%);
+        color: var(--blanc);
+        font: 400 16px var(--titre);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .filtres-bouton svg:first-child {
+        color: var(--rose);
+    }
+
+    .filtres-compte {
+        min-width: 22px;
+        padding: 1px 7px;
+        border-radius: 20px;
+        background: var(--rose);
+        font: 600 13px var(--texte);
+        text-align: center;
+    }
+
+    .filtres-chevron {
+        margin-left: auto;
+        transition: rotate 0.3s ease;
+    }
+
+    .filtres-ouverts .filtres-chevron {
+        rotate: 180deg;
+    }
+
+    .filtres-contenu {
+        display: none;
+        margin-top: 12px;
+    }
+
+    .filtres-ouverts .filtres-contenu {
+        display: block;
+    }
+
+    /* Barre de recherche : marges et bouton compact */
+    .catalogue-recherche {
+        margin: 22px 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .catalogue-corps {
+        margin-inline: 14px;
+    }
+
+    .catalogue-recherche {
+        margin: 18px 14px;
+        gap: 8px;
+    }
+
+    .catalogue-recherche button {
+        padding-inline: 16px;
+    }
+
+    /* Un seul groupe de filtres par ligne : les libellés ne sont plus coupés */
+    .catalogue-filtres {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalogue-grille {
+        gap: 12px;
+    }
+}
+
+/* Très petits téléphones : une carte par ligne */
+@media (max-width: 360px) {
+    .catalogue-grille {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
