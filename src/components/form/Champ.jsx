@@ -31,15 +31,14 @@ import styles from "@/css/form/champs.module.css";
 export function Champ({ label, name, type = "text", autoComplete, required = false, placeholder = label, maxLength = 100, ...reste }) {
     return (
         <label className={styles.champ}>
-            {label} {required && '*'}
-            <input 
-            type={type} 
-            name={name} 
-            autoComplete={autoComplete} 
-            required={required} 
-            placeholder={placeholder} 
-            {...reste}
-            maxLength={maxLength} />
+            <span>{label} {required && <span className="requis" aria-hidden="true">*</span>}</span>            <input
+                type={type}
+                name={name}
+                autoComplete={autoComplete}
+                required={required}
+                placeholder={placeholder}
+                {...reste}
+                maxLength={maxLength} />
         </label>
     );
 }
