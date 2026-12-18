@@ -65,7 +65,7 @@ export default function ProduitsSimilaires({
 
     return (
         <section className="recos-hybrides">
-            <h2>Vous aimerez aussi</h2>
+            <h2>Prouits liés à cet article</h2>
             <div className="catalogue-grille">
                 {recos.map((reco) => {
                     // On retrouve le vrai produit WooCommerce grâce à id_csv

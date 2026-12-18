@@ -21,7 +21,7 @@ import styles from "@/css/global/header.module.css";
 const LIENS = [
     { href: "/", libelle: "Accueil" },
     { href: "/catalogue", libelle: "Catalogue" },
-    { href: "/propos", libelle: "A Propos" },
+    { href: "/propos", libelle: "À Propos" },
     { href: "/contact", libelle: "Contact" },
 ];
 
@@ -51,7 +51,7 @@ export default async function Header() {
                     ) : (
                         <div className={styles.connexion}>
                             <Link href="/connexion">Connexion</Link>
-                            <Link href="/connexion?mode=register">Register</Link>
+                            <Link href="/connexion?mode=register">Inscription</Link>
                         </div>
                     )}
                 </div>
