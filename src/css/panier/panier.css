@@ -196,42 +196,107 @@
 }
 
 /* Boutons - et + */
+.quantitePanier {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    background: none;
+    border: none;
+}
+
+/* Quand un message apparaît sous - 2 +, on limite la largeur au lieu de comprimer la carte */
+.quantitePanier:has(> [role="alert"], > p, > button:last-of-type ~ :not(input)) {
+    width: 240px;
+}
+
+/* Fond sombre en pilule uniquement derrière - 2 + */
+.quantitePanier::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 88px;
+    height: 34px;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(7, 5, 26, 0.72);
+    pointer-events: none;
+}
+
+.quantitePanier>* {
+    position: relative;
+    z-index: 1;
+}
+
 .quantitePanier button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(7, 5, 26, 0.65);
+    background-color: transparent;
     color: var(--blanc);
     font-family: var(--texte);
+    font-size: 0.95rem;
     font-weight: 700;
+    line-height: 1;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .quantitePanier button:hover:not(:disabled) {
-    border-color: var(--rose);
     background-color: rgba(227, 92, 152, 0.18);
     color: var(--rose-clair);
 }
 
 .quantitePanier button:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: not-allowed;
-    border-color: rgba(255, 255, 255, 0.08);
-    background-color: rgba(7, 5, 26, 0.3);
+    background-color: transparent;
     color: var(--gris);
 }
 
-.quantitePanier output {
+.quantitePanier output,
+.quantitePanier span {
+    width: 24px;
+    min-width: 24px;
+    text-align: center;
     font-family: var(--texte);
+    font-size: 0.88rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    min-width: 20px;
-    text-align: center;
+    color: var(--blanc);
+}
+
+/* Message d'erreur sorti sous la pilule */
+.quantitePanier>[role="alert"],
+.quantitePanier>p,
+.quantitePanier>button:last-of-type~ :not(input) {
+    flex: 1 0 100%;
+    width: auto;
+    min-width: 0;
+    max-width: 240px;
+    margin: 8px 0 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 92, 124, 0.35);
+    background-color: rgba(255, 92, 124, 0.14);
+    color: #ff8ca3;
+    font-family: var(--texte);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: right;
+    white-space: normal;
 }
 
 /*Mise en page interne de la colonne d'infos de l'article */
@@ -284,13 +349,6 @@
     h3 {
         margin: 2px 0 0;
         font-family: var(--titre);
-    }
-
-    .quantitePanier {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        margin: 0;
     }
 }
 

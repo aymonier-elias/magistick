@@ -19,6 +19,10 @@
     color: var(--gris);
 }
 
+strong {
+    color: var(--rose-clair);
+}
+
 /* ----- Bouton retour flottant en haut à gauche sous le header ----- */
 
 .bouton-retour {
@@ -255,11 +259,13 @@
     gap: 8px;
 }
 
-.produit-titre-bloc h1 {
+.produit-titre-bloc h1,
+.produit-titre-bloc h2 {
     margin: 0;
     font-family: var(--texte);
     font-size: 22px;
     line-height: 1.2;
+    font-weight: bold;
 }
 
 /* Description courte */
@@ -269,13 +275,14 @@
     font-family: var(--texte);
     font-size: 16px;
     color: var(--gris);
+    line-height: 1.55;
 }
 
 /* Lignes caractéristiques clé / valeur (produit.attributes) */
 .produit-attributs {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .produit-attribut-ligne {
@@ -283,13 +290,20 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     font-family: var(--texte);
-    font-size: 0.92rem;
+}
+
+.produit-attribut-ligne:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 .produit-attribut-nom {
     font-weight: bold;
     font-size: 16px;
+    color: var(--gris);
 }
 
 .produit-attribut-valeur {
@@ -299,19 +313,31 @@
     text-align: right;
 }
 
+/* Zone d'achat (prix + stock + boutons) */
+.produit-achat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 /* Prix rose */
 .produit-prix {
-    margin: 4px 0 0;
+    margin: 0;
     font-family: var(--texte);
     font-size: 24px;
     font-weight: bold;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    color: var(--blanc);
 }
 
 /* Prix unitaire, affiché à côté du total quand on prend plusieurs exemplaires */
 .produit-prix-unite {
+    margin-left: 8px;
     font-size: 0.9rem;
-    font-weight: normal;
+    font-weight: 400;
     color: var(--gris);
 }
 
@@ -326,66 +352,99 @@
 /* Barre d'action du bas : AjoutPanier + Personnaliser côte à côte */
 .produit-action {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+/* Conteneur éventuel autour du sélecteur et du bouton (sans étirer le - / +) */
+.produit-action>form,
+.produit-action>div:not(:has(> button:first-child)) {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
 }
 
-.produit-action > form,
-.produit-action > div {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Sélecteur de quantité éventuel (- / +) dans AjoutPanier */
+/* Sélecteur de quantité (- / +) compact en pilule */
 .produit-action div:has(> button:first-child) {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-}
-
-.produit-action div:has(> button:first-child) button {
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border-radius: 50%;
+    gap: 4px;
+    height: 48px;
+    padding: 0 6px;
+    border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(7, 5, 26, 0.65);
-    color: var(--blanc);
-    font-weight: 700;
-    cursor: pointer;
+    background-color: rgba(7, 5, 26, 0.72);
 }
 
-/* Pilule rose "Ajouter au panier" / "Se connecter" */
-.produit-action button[type="submit"],
-.produit-action > button,
-.produit-action form > button:last-of-type,
-.produit-bouton-connexion {
-    flex: 1;
+.produit-action div:has(> button:first-child)>button:not([type="submit"]) {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.produit-action div:has(> button:first-child)>button:not([type="submit"]):hover:not(:disabled) {
+    background-color: rgba(227, 92, 152, 0.18);
+    color: var(--rose-clair);
+}
+
+.produit-action div:has(> button:first-child)>span,
+.produit-action div:has(> button:first-child)>output {
+    min-width: 24px;
+    text-align: center;
+    font-family: var(--texte);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--blanc);
+}
+
+/* Bouton principal "Ajouter au panier" */
+.produit-action>button,
+.produit-action form>button[type="submit"],
+.produit-action form>button:last-of-type,
+.produit-action>div:not(:has(> button:first-child))>button {
+    flex: 1 1 180px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 13px 22px;
+    height: 48px;
+    padding: 0 24px;
     border: none;
-    border-radius: 32px;
+    border-radius: 999px;
     background-color: var(--rose, #E35C98);
     color: var(--nuit, #07051A);
     font-family: var(--texte);
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 700;
+    white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 
-.produit-action button[type="submit"]:hover:not(:disabled),
-.produit-action > button:hover:not(:disabled),
-.produit-action form > button:last-of-type:hover:not(:disabled),
+.produit-action>button:hover:not(:disabled),
+.produit-action form>button[type="submit"]:hover:not(:disabled),
+.produit-action form>button:last-of-type:hover:not(:disabled),
+.produit-action>div:not(:has(> button:first-child))>button:hover:not(:disabled),
 .produit-bouton-connexion:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 12px rgba(227, 92, 152, 0.6);
+    box-shadow: 0 0 14px rgba(227, 92, 152, 0.55);
 }
 
 .produit-action button:disabled {
@@ -393,32 +452,57 @@
     cursor: not-allowed;
 }
 
-/* Pilule secondaire "Personnaliser" à droite */
-.produit-bouton-personnaliser {
+/* Bouton "Se connecter" dans l'encart des avis */
+.produit-bouton-connexion {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 13px 20px;
-    border-radius: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background-color: rgba(22, 22, 80, 0.65);
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--rose, #E35C98);
+    color: var(--nuit, #07051A);
+    font-family: var(--texte);
+    font-size: 0.92rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+/* Bouton secondaire "Personnaliser" (pleine largeur sur la ligne 2) */
+.produit-bouton-personnaliser {
+    flex: 1 1 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 181, 214, 0.24);
+    background-color: rgba(255, 255, 255, 0.04);
     color: var(--blanc);
     font-family: var(--texte);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .produit-bouton-personnaliser:hover {
     border-color: var(--rose);
+    background-color: rgba(227, 92, 152, 0.1);
     color: var(--rose-clair);
 }
 
 /* ----- Description détaillée & Avis (dans les cartes de droite) ----- */
 
-.produit-carte > .produit-carte-titre {
+.produit-carte>.produit-carte-titre {
     padding-bottom: 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -449,7 +533,7 @@
 
 .produit-avis-entete {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 16px;
@@ -457,15 +541,21 @@
 }
 
 .produit-avis-compteur {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     font-family: var(--texte);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--gris);
+    font-variant-numeric: tabular-nums;
 }
 
 .produit-avis-liste {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -496,13 +586,44 @@
 
 .produit-avis-texte {
     font-family: var(--texte);
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.92rem;
+    line-height: 1.55;
     color: var(--gris);
 }
 
 .produit-avis-texte p {
     margin: 0;
+}
+
+/* Bouton "Voir plus d'avis" / "Réduire" */
+.produit-avis-voir-plus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 181, 214, 0.24);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--blanc);
+    font-family: var(--texte);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.produit-avis-voir-plus:hover {
+    border-color: var(--rose);
+    background-color: rgba(227, 92, 152, 0.1);
+    color: var(--rose-clair);
+}
+
+.produit-avis-voir-plus svg {
+    flex-shrink: 0;
+    color: var(--rose);
 }
 
 .produit-avis-vide {
@@ -548,7 +669,7 @@
 .produit-avis-form-col form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     padding: 20px;
     border-radius: 18px;
     background-color: rgba(7, 5, 26, 0.65);
@@ -557,7 +678,7 @@
 
 .produit-avis-form-col label {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     font-family: var(--texte);
     font-size: 0.82rem;
     font-weight: 700;
@@ -581,6 +702,11 @@
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+.produit-avis-form-col textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
 .produit-avis-form-col input:focus,
 .produit-avis-form-col textarea:focus,
 .produit-avis-form-col select:focus {
@@ -589,23 +715,135 @@
 }
 
 .produit-avis-form-col button[type="submit"] {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    /* remplace par width: 100%; si tu le veux pleine largeur */
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 12px 22px;
+    height: 44px;
+    padding: 0 24px;
+    margin-top: 6px;
     border: none;
-    border-radius: 32px;
+    border-radius: 999px;
     background-color: var(--rose);
     color: var(--nuit);
     font-family: var(--texte);
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 
+.produit-avis-form-col button[type="submit"] svg {
+    flex-shrink: 0;
+}
+
 .produit-avis-form-col button[type="submit"]:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 0 10px rgba(227, 92, 152, 0.6);
+    box-shadow: 0 0 12px rgba(227, 92, 152, 0.55);
+}
+
+.produit-avis-form-col button[type="submit"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Sélecteur de note cliquable (1 à 5) + libellé à droite */
+.avis-note-groupe {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.avis-note-groupe legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-family: var(--texte);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gris);
+}
+
+.avis-note-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.avis-note-cases {
+    display: inline-flex;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(13, 13, 48, 0.85);
+    overflow: hidden;
+}
+
+.produit-avis-form-col .avis-note-case {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 44px;
+    margin: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: var(--texte);
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--blanc);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.produit-avis-form-col .avis-note-case:last-child {
+    border-right: none;
+}
+
+.produit-avis-form-col .avis-note-case:hover {
+    background-color: rgba(227, 92, 152, 0.16);
+    color: var(--rose-clair);
+}
+
+.produit-avis-form-col .avis-note-case.active {
+    background-color: var(--rose);
+    color: var(--nuit);
+    font-weight: 700;
+}
+
+.produit-avis-form-col .avis-note-case:has(input:focus-visible) {
+    outline: 2px solid var(--rose-clair);
+    outline-offset: -2px;
+    z-index: 1;
+}
+
+/* Radio natif masqué visuellement mais toujours actif pour l'accessibilité et le clavier */
+.produit-avis-form-col .avis-note-case input,
+.produit-avis-form-col .avis-note-case input:focus {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.avis-note-libelle {
+    min-width: 82px;
+    font-family: var(--texte);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--rose-clair);
 }

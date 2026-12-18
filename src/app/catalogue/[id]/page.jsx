@@ -16,6 +16,7 @@ import { getCatalogue } from "@/bdd/produits/produits";
 
 // Composants
 import FormulaireAvis from '@/components/catalogue/avis/FormulaireAvis';
+import ListeAvis from '@/components/catalogue/avis/ListeAvis';
 import AjoutPanier from '@/components/catalogue/AjoutPanier';
 import Hero from "@/components/global/Hero";
 import Apercu3D from '@/components/catalogue/Apercu3D';
@@ -90,6 +91,12 @@ export default async function Produit({ params }) {
   const couleurBadge = couleurs_puissance[puissance?.toLowerCase()];
   const favoris = utilisateur ? await getFavoris() : [];
   const estFavoris = favoris.some((fav) => Number(fav.id || fav.product_id || fav) === Number(produit.id));
+  const avisFormates = avis.map((item, index) => ({
+    id: item.id ?? index,
+    auteur: item.reviewer || item.auteur || 'Mage anonyme',
+    note: item.rating,
+    html: sanitizeHtml(item.review || item.contenu || '', OPTIONS_SANITIZE),
+  }));
 
   // Récupère id_csv dans meta_data (ou directement sur produit s'il y est déjà)
   const idCsv = produit.meta_data?.find((m) => m.key === 'id_csv')?.value || produit.id_csv;
@@ -174,16 +181,18 @@ export default async function Produit({ params }) {
                 </div>
               ) : null}
 
-              <AjoutPanier
-                idProduit={produit.id}
-                indisponible={enRupture}
-                prix={Number(produit.price)}
-                stock={produit.manage_stock && !produit.backorders_allowed ? produit.stock_quantity : null}
-              >
-                <Link href={`/personnaliser?produit=${produit.id}`} className="produit-bouton-personnaliser">
-                  Personnaliser
-                </Link>
-              </AjoutPanier>
+              <div className="produit-achat">
+                <AjoutPanier
+                  idProduit={produit.id}
+                  indisponible={enRupture}
+                  prix={Number(produit.price)}
+                  stock={produit.manage_stock && !produit.backorders_allowed ? produit.stock_quantity : null}
+                >
+                  <Link href={`/personnaliser?produit=${produit.id}`} className="produit-bouton-personnaliser">
+                    Personnaliser
+                  </Link>
+                </AjoutPanier>
+              </div>
             </section>
 
             {/* Carte 2 : Description longue */}
@@ -203,31 +212,16 @@ export default async function Produit({ params }) {
             <section className="produit-carte aura-bordure">
               <div className="produit-avis-entete">
                 <h2 className="produit-carte-titre">
-                  Avis des acquéreurs
+                  Avis des acheteurs
                 </h2>
                 <span className="produit-avis-compteur">{avis.length} avis</span>
               </div>
 
-              {avis.length > 0 ? (
-                <ul className="produit-avis-liste">
-                  {avis.map((item, index) => (
-                    <li key={item.id || index} className="produit-avis-carte">
-                      <div className="produit-avis-carte-haut">
-                        <strong>{item.reviewer || item.auteur || 'Mage anonyme'}</strong>
-                        <Etoiles note={item.rating} />
-                      </div>
-                      <div
-                        className="produit-avis-texte"
-                        dangerouslySetInnerHTML={{
-                          __html: sanitizeHtml(item.review || item.contenu || '', OPTIONS_SANITIZE),
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
+              {avisFormates.length > 0 ? (
+                <ListeAvis avis={avisFormates} parPage={5} />
               ) : (
                 <p className="produit-avis-vide">
-                  Aucun avis n&apos;a encore été gravé pour cet artefact. Soyez le premier à partager votre expérience !
+                  Aucun avis n'a encore été gravé pour cet artefact. Soyez le premier à partager votre expérience !
                 </p>
               )}
 
