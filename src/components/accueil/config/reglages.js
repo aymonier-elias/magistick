@@ -2,7 +2,7 @@
 // distance : recul relatif ; plus petit = plus proche.
 // rotation : angle parcouru avec le scroll, en degrés.
 // height : hauteur de la caméra par rapport à sa distance.
-export const SETTINGS = { distance: 0.89, rotation: 100, height: 0.16 };
+export const SETTINGS = { distance: 0.89, rotation: 45, height: 0.16 };
 // Pendant les cartes, la caméra s'approche (cardsDistance) et se met plus à niveau (cardsHeight).
 export const CARDS_CAMERA = { distance: 0.72, height: 0.05 };
 
@@ -64,7 +64,7 @@ export const STONES = { size: 1.35, pierres: [
 
 // Réduction finale : vueArbre = recul de la caméra dans le portail (0 = proche, 1 = vue du début) ; titleStart = moment où le titre commence à apparaître.
 export const REDUCTION = { vueArbre: 0.25, titleStart: 0.45 };
-export const SCROLL = { rotationShare: 0.31, cardsShare: 0.465 };
+export const SCROLL = { rotationShare: 0.21, cardsShare: 0.533 };
 
 // Spirale de cartes autour de l'arbre (comme un escalier en colimaçon).
 // radius : éloignement du tronc ; step : angle entre deux cartes (degrés) ;

@@ -276,6 +276,13 @@ export function creerScene(container, page, elements = null) {
   indice.setAttribute('aria-hidden', 'true');
   indice.innerHTML = '<span class="indice-anneau"></span><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v5.5A6.5 6.5 0 0 1 11.5 21h-.6a6 6 0 0 1-4.6-2.2L3.6 15.4a1.6 1.6 0 0 1 2.3-2.2L9 15.5V11"/></svg><b>Clique</b>';
   container.appendChild(indice);
+  // Invitation à défiler, en bas de l'écran : s'efface dès que la caméra a commencé à tourner.
+  const inviteScroll = document.createElement('div');
+  inviteScroll.className = 'indice-scroll';
+  inviteScroll.setAttribute('aria-hidden', 'true');
+  inviteScroll.innerHTML = '<b>Défile pour découvrir</b><span class="indice-souris"></span><i></i><i></i>';
+  container.appendChild(inviteScroll);
+  let inviteVisible = null;
   let arbreClique = false, indiceVisible = null, survolPrecedent = false;
   const pointIndice = new THREE.Vector3(), droite = new THREE.Vector3();
   const burstOriginal = magic.burst.bind(magic);
@@ -330,6 +337,8 @@ export function creerScene(container, page, elements = null) {
     if (hovered !== survolPrecedent) { container.style.cursor = hovered ? 'pointer' : ''; survolPrecedent = hovered; }
     const montrer = !!model && !arbreClique && cardsState.progress < 0.02 && reduit === 0;
     if (montrer !== indiceVisible) { indice.classList.toggle('visible', montrer); indiceVisible = montrer; }
+    const inviter = pret && orbit.progress < 0.35 && cardsState.progress === 0 && reduit === 0;
+    if (inviter !== inviteVisible) { inviteScroll.classList.toggle('visible', inviter); inviteVisible = inviter; }
     if (montrer) {
       droite.setFromMatrixColumn(camera.matrixWorld, 0);
       pointIndice.copy(target).addScaledVector(droite, tailleArbre.x * 0.3);
@@ -361,7 +370,7 @@ export function creerScene(container, page, elements = null) {
   const contextLost = event => { event.preventDefault(); console.error('Connexion graphique interrompue : recharger la page.'); };
   renderer.domElement.addEventListener('webglcontextlost', contextLost);
   return () => {
-    alive = false; rendreDecor(); photo.texture?.dispose(); indice.remove(); motion.revert(); arreterEtapes(); observer.disconnect(); reduction?.dispose();
+    alive = false; rendreDecor(); photo.texture?.dispose(); indice.remove(); inviteScroll.remove(); motion.revert(); arreterEtapes(); observer.disconnect(); reduction?.dispose();
     interactions.dispose();
     magic.dispose();
     fallingLeaves.dispose();

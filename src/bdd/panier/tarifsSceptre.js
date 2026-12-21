@@ -398,6 +398,7 @@ var TARIFS = {
 		metal: 65,
 		cristal: 85,
 		verre: 70,
+		pierre: 65,
 		defaut: 45
 	},
 	taille: {
@@ -485,7 +486,8 @@ function recapitulatifPrix(s) {
 				bois: "Bois",
 				metal: "Métal",
 				cristal: "Cristal",
-				verre: "Verre"
+				verre: "Verre",
+				pierre: "Pierre"
 			}[s.materiau] || "Bois"} · ${{
 				court: "court",
 				standard: "standard",

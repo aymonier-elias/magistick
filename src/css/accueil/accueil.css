@@ -71,8 +71,8 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
 @font-face { font-family: 'Fira Accueil'; src: url('/accueil/fonts/fira-sans-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 /* Même nébuleuse que derrière l'arbre (image générée avec le shader de scene/ciel.js). */
 /* Cette hauteur invisible donne la course du scroll :
-   rotation (42 %), cartes (39 %), puis réduction de la scène dans le titre (19 %). */
-.page-accueil .journey { position: relative; height: 570svh; }
+   rotation (21 %), cartes (53 %), puis réduction de la scène dans le titre (26 %). */
+.page-accueil .journey { position: relative; height: 510svh; }
 /* Repères d'arrêt sur chaque carte (interactions/etapes.js) ; au doigt, impossible d'en sauter plusieurs d'un coup. */
 .page-accueil .etape { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 @media (pointer: coarse) {
@@ -205,6 +205,20 @@ html.a11y-texte .page-accueil .journey { zoom: calc(1 / 1.15); }
       linear-gradient(180deg, #04020c80, transparent 45%);
   }
 }
+
+/* Invitation à défiler, sous l'arbre (créée dans scene/creerScene.js) */
+.page-accueil .indice-scroll {
+  position: absolute; left: 50%; bottom: 4vh; z-index: 2; pointer-events: none; translate: -50% 10px;
+  display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .5s ease, translate .5s ease;
+}
+.page-accueil .indice-scroll.visible { opacity: 1; translate: -50% 0; }
+.page-accueil .indice-scroll b { margin-bottom: 14px; font: 400 15px var(--titre); letter-spacing: .06em; color: var(--blanc); text-shadow: 0 0 12px var(--nuit), 0 0 4px var(--nuit); }
+.page-accueil .indice-souris { position: relative; width: 28px; height: 46px; margin-bottom: 6px; border: 2px solid var(--rose); border-radius: 16px; background: rgba(7,5,26,.5); box-shadow: 0 0 16px rgba(227,92,152,.45); }
+.page-accueil .indice-souris::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--rose-clair); animation: accueil-molette 1.8s ease-in-out infinite; }
+.page-accueil .indice-scroll i { width: 11px; height: 11px; margin-top: -3px; border: solid var(--rose); border-width: 0 2px 2px 0; rotate: 45deg; animation: accueil-chevron 1.8s ease-in-out infinite; }
+.page-accueil .indice-scroll i:last-child { animation-delay: .2s; }
+@keyframes accueil-molette { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 75%, 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes accueil-chevron { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
 
 /* Indice « cliquable » sur l'arbre (créé dans scene/creerScene.js) */
 .page-accueil .indice-arbre {

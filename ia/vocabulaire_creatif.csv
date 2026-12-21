@@ -1,0 +1,170 @@
+﻿categorie,canonique,libelle,expression
+forme,crane,Tête de mort,tete de mort
+forme,crane,Tête de mort,tetes de mort
+forme,crane,Tête de mort,crane
+forme,crane,Tête de mort,cranes
+forme,crane,Tête de mort,crâne
+forme,crane,Tête de mort,skull
+forme,crane,Tête de mort,tete squelettique
+forme,crane,Tête de mort,crane de squelette
+forme,sapin,Sapin,sapin
+forme,sapin,Sapin,sapins
+forme,sapin,Sapin,sapin de noel
+forme,sapin,Sapin,arbre de noel
+forme,sapin,Sapin,conifere
+forme,sapin,Sapin,conifères
+forme,sapin,Sapin,sapin enneige
+forme,citrouille,Citrouille,citrouille
+forme,citrouille,Citrouille,citrouilles
+forme,citrouille,Citrouille,potiron
+forme,citrouille,Citrouille,potirons
+forme,citrouille,Citrouille,courge
+forme,citrouille,Citrouille,jack o lantern
+forme,citrouille,Citrouille,citrouille halloween
+forme,citrouille,Citrouille,hallowenn
+forme,citrouille,Citrouille,halloween
+forme,oeil_sauron,Œil de Sauron,oeil de sauron
+forme,oeil_sauron,Œil de Sauron,œil de sauron
+forme,oeil_sauron,Œil de Sauron,oeil de saurons
+forme,oeil_sauron,Œil de Sauron,oeil sauron
+forme,oeil_sauron,Œil de Sauron,oeil du mordor
+forme,oeil_sauron,Œil de Sauron,oeil enflamme
+forme,oeil_sauron,Œil de Sauron,oeil de feu
+forme,oeil,Œil de cyclope,oeil
+forme,oeil,Œil de cyclope,œil
+forme,oeil,Œil de cyclope,oeil de cyclope
+forme,oeil,Œil de cyclope,œil de cyclope
+forme,oeil,Œil de cyclope,cyclope
+forme,oeil,Œil de cyclope,oeil unique
+forme,oeil,Œil de cyclope,oeil mystique
+forme,oeil,Œil de cyclope,oeil magique
+forme,rune,Rune,rune
+forme,rune,Rune,runes
+forme,rune,Rune,rune magique
+forme,rune,Rune,runes magiques
+forme,rune,Rune,glyphe
+forme,rune,Rune,glyphes
+forme,rune,Rune,glyphe runique
+forme,rune,Rune,signe runique
+forme,rune,Rune,rune ancienne
+forme,lune,Lune,lune
+forme,lune,Lune,lunes
+forme,lune,Lune,croissant de lune
+forme,lune,Lune,croissant lunaire
+forme,lune,Lune,demi lune
+forme,lune,Lune,lune croissante
+forme,lune,Lune,lune decroissante
+forme,soleil,Soleil,soleil
+forme,soleil,Soleil,soleils
+forme,soleil,Soleil,disque solaire
+forme,soleil,Soleil,astre solaire
+forme,soleil,Soleil,soleil radiant
+forme,flocon,Flocon,flocon
+forme,flocon,Flocon,flocons
+forme,flocon,Flocon,flocon de neige
+forme,flocon,Flocon,neige
+forme,flocon,Flocon,cristal de neige
+forme,flocon,Flocon,givre
+forme,flocon,Flocon,hiver
+forme,flocon,Flocon,hivernal
+forme,feuille,Feuille,feuille
+forme,feuille,Feuille,feuilles
+forme,feuille,Feuille,feuille automnale
+forme,feuille,Feuille,feuille d automne
+forme,feuille,Feuille,automne
+forme,feuille,Feuille,feuillage
+forme,feuille,Feuille,feuille magique
+forme,chauve_souris,Chauve-souris,chauve souris
+forme,chauve_souris,Chauve-souris,chauve-souris
+forme,chauve_souris,Chauve-souris,chauves souris
+forme,chauve_souris,Chauve-souris,chauves-souris
+forme,chauve_souris,Chauve-souris,aile de chauve souris
+forme,fantome,Fantôme,fantome
+forme,fantome,Fantôme,fantomes
+forme,fantome,Fantôme,fantôme
+forme,fantome,Fantôme,spectre
+forme,fantome,Fantôme,spectres
+forme,fantome,Fantôme,fantome halloween
+forme,fantome,Fantôme,esprit
+forme,dragon,Dragon,dragon
+forme,dragon,Dragon,dragons
+forme,dragon,Dragon,tete de dragon
+forme,dragon,Dragon,dragonnet
+forme,dragon,Dragon,vouivre
+forme,dragon,Dragon,dragon magique
+forme,papillon,Papillon,papillon
+forme,papillon,Papillon,papillons
+forme,papillon,Papillon,papillon de printemps
+forme,papillon,Papillon,printemps
+forme,papillon,Papillon,fee papillon
+forme,fleur,Fleur,fleur
+forme,fleur,Fleur,fleurs
+forme,fleur,Fleur,fleur de printemps
+forme,fleur,Fleur,fleur magique
+forme,fleur,Fleur,floraison
+forme,fleur,Fleur,petite fleur
+forme,pique,Pointe,pique
+forme,pique,Pointe,piques
+forme,pique,Pointe,pic
+forme,pique,Pointe,pics
+forme,pique,Pointe,pointe
+forme,pique,Pointe,pointes
+forme,pique,Pointe,epine
+forme,pique,Pointe,epines
+forme,pique,Pointe,pointe aceree
+forme,pique,Pointe,dard
+forme,as_de_pique,As de pique,as de pique
+forme,as_de_pique,As de pique,pique de carte
+forme,as_de_pique,As de pique,pique de jeu de cartes
+forme,etoile,Étoile,etoile
+forme,etoile,Étoile,etoiles
+forme,etoile,Étoile,étoile
+forme,etoile,Étoile,étoiles
+forme,etoile,Étoile,etoile magique
+forme,etoile,Étoile,etoile de noel
+forme,etoile,Étoile,astre
+forme,etoile,Étoile,pentagramme
+forme,coeur,Cœur,coeur
+forme,coeur,Cœur,coeurs
+forme,coeur,Cœur,cœur
+forme,coeur,Cœur,cœurs
+forme,coeur,Cœur,coeur magique
+forme,flamme,Flamme,flamme
+forme,flamme,Flamme,flammes
+forme,flamme,Flamme,feu
+forme,flamme,Flamme,brasier
+forme,flamme,Flamme,flamme magique
+forme,flamme,Flamme,flamme infernale
+forme,sphere,Sphère,sphere
+forme,sphere,Sphère,spheres
+forme,sphere,Sphère,sphère
+forme,sphere,Sphère,boule
+forme,sphere,Sphère,orbe
+forme,sphere,Sphère,bille
+forme,sphere,Sphère,globe
+forme,poire,Goutte,poire
+forme,poire,Goutte,goutte
+forme,poire,Goutte,gouttes
+forme,poire,Goutte,larme
+forme,poire,Goutte,larmes
+forme,poire,Goutte,goutte d eau
+forme,diamant,Diamant,diamant
+forme,diamant,Diamant,diamants
+forme,diamant,Diamant,losange
+forme,diamant,Diamant,gemme facettee
+forme,prisme,Prisme,prisme
+forme,prisme,Prisme,prismes
+forme,prisme,Prisme,hexagone
+forme,prisme,Prisme,hexagonal
+forme,ovale,Ovale,ovale
+forme,ovale,Ovale,ovales
+forme,ovale,Ovale,elliptique
+forme,coussin,Coussin,coussin
+forme,coussin,Coussin,carre arrondi
+forme,allonge,Cristal allongé,allonge
+forme,allonge,Cristal allongé,allongee
+forme,allonge,Cristal allongé,cristal allonge
+forme,sauvage,Cristal brut,brut
+forme,sauvage,Cristal brut,sauvage
+forme,sauvage,Cristal brut,cristal brut
+forme,sauvage,Cristal brut,roche brute
