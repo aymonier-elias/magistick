@@ -10,7 +10,7 @@
     margin: 0 auto;
     border-radius: 0px;
     padding: 22px 48px;
-    background-color: var(--nuit);  
+    background-color: var(--nuit);
     backdrop-filter: blur(12px);
     border: 1px solid transparent;
 
@@ -32,14 +32,19 @@
 
 .header.scroll {
     top: 6px;
-    max-width: 1200px;
-    padding: 16px 48px;
+    max-width: 980px;
+    padding: 16px 28px;
     border-radius: 50px;
     background-color: rgba(15, 18, 41, 0.6);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.header.scroll>.nav {
+    gap: 28px;
+    margin-right: 8px;
 }
 
 /* Groupe de droite : panier, favoris et compte */
@@ -60,6 +65,9 @@
     align-items: center;
     gap: 64px;
     margin-right: 22px;
+    transition:
+        gap 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+        margin-right 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 
     a {
         color: var(--blanc);
@@ -102,7 +110,8 @@
 .nav a::after {
     content: "✦";
     position: absolute;
-    bottom: 1px; /* Centre du trait de 2px (bottom: 0; height: 2px) */
+    bottom: 1px;
+    /* Centre du trait de 2px (bottom: 0; height: 2px) */
     right: -8px;
     font-size: 12px;
     line-height: 1;
@@ -148,18 +157,72 @@
     filter: drop-shadow(0 0 8px var(--rose));
 }
 
-.connexion{
+.connexion {
+    position: relative;
     display: flex;
-    gap: 10px;
-    & > * {
-        color: var(--rose);
-        text-decoration: none;
-        border: 1px solid var(--rose);
-        padding: 5px 10px;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+
+    /* Petit trait de démarcation à gauche de Connexion */
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 1px;
+        height: 22px;
+        background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    &>* {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px;
+        border: 1px solid transparent;
         border-radius: 500px;
+        font-family: var(--texte);
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        color: var(--blanc);
+        transition:
+            color 0.25s ease,
+            background-color 0.25s ease,
+            border-color 0.25s ease,
+            transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+            box-shadow 0.25s ease;
+
+        &:hover {
+            color: var(--rose-clair);
+            background-color: rgba(255, 255, 255, 0.07);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--blanc);
+            outline-offset: 2px;
+        }
+
         &:last-child {
-            background: var(--rose);
-            color: var(--blanc);
+            background-color: var(--rose);
+            color: var(--nuit);
+            font-weight: bold;
+
+            &:hover {
+                background-color: var(--rose);
+                color: var(--nuit);
+                transform: translateY(-1px);
+                box-shadow: 0 0 14px rgba(227, 92, 152, 0.6);
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
         }
     }
 }

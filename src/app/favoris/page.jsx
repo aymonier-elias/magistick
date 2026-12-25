@@ -4,11 +4,13 @@ import { Heart, ArrowRight } from "lucide-react";
 // bdd
 import { getUtilisateurConnecte } from "@/bdd/auth/session";
 import { getFavorisDetailed } from "@/bdd/favoris/favoris";
+import { getCatalogue } from "@/bdd/produits/produits";
 
 // Composants
 import BoutonToutPanier from "@/components/catalogue/BoutonToutPanier";
 import ProduitCard from "@/components/catalogue/ProduitCard";
 import Hero from "@/components/global/Hero";
+import RecosHybrides from '@/components/reco_ia/RecosHybrides';
 
 // Style
 import '@/css/catalogue/catalogue.css';
@@ -18,9 +20,11 @@ export default async function favoris() {
     const favorisDetailed = await getFavorisDetailed();
     const favoris = favorisDetailed.favoris;
     const utilisateur = await getUtilisateurConnecte();
-
     const nbFavoris = favorisDetailed.favoris_count;
 
+    // Récupère tous les produits WooCommerce pour faire le lien id_csv -> vrai produit
+    const { produits: tousLesProduits } = await getCatalogue({ parPage: 100 });
+    
     return (
         <div className="favoris-page">
             <Hero
@@ -76,11 +80,18 @@ export default async function favoris() {
                     </div>
                 )}
 
-                {/* Section Recommandations */}
-                <section className="favoris-recommandations">
-                    <h2 className="favoris-sous-titre">VOUS POURRIEZ AUSSI AIMER</h2>
-                    {/* Recommendations */}
-                </section>
+                {/* Section Recommandations : affichée uniquement s'il y a au moins un favori */}
+                {nbFavoris > 0 && (
+                    <section className="favoris-recommandations">
+                        <RecosHybrides
+                            clientId={utilisateur?.id || 1}
+                            favoris={favoris}
+                            produits={tousLesProduits}
+                            connecte={Boolean(utilisateur)}
+                            nombre={4}
+                        />
+                    </section>
+                )}
             </main>
         </div>
     );

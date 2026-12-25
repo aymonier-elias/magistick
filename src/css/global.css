@@ -59,6 +59,12 @@ h1 {
     font-family: var(--audiowide);
 }
 
+/* Etoile pour le requis pour les formulaire*/
+.requis {
+    color: var(--rose);
+    font-weight: bold;
+}
+
 button:disabled {
     cursor: not-allowed !important;
 }
